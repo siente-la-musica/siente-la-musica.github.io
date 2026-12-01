@@ -867,7 +867,7 @@
         <div class="seg" role="group" aria-label="Color del estrobo"><button data-strobe="bw">Blanco y negro</button><button data-strobe="lime">Lima</button><button data-strobe="palette">Paleta</button></div>
       </div>
       <a class="tt-link" href="https://www.tiktok.com/@sientelamusicaco" target="_blank" rel="noopener"><span class="tt-dot"></span><span>Síguenos en TikTok <small>@sientelamusicaco · canciones que se ven</small></span><span aria-hidden="true">↗</span></a>
-      <div id="verNote" style="text-align:center;font-size:11px;opacity:.5;margin-top:8px">Versión 344</div>
+      <div id="verNote" style="text-align:center;font-size:11px;opacity:.5;margin-top:8px">Versión 345</div>
     </div>
   </div>
   <div class="group">
@@ -15420,16 +15420,18 @@ function drawAuto(dt) {
     if (!lanes) lanes = [auto.plan];
     const free = [0, 1, 2].filter(q => !lanes.includes(q)).sort((a, b) => Math.abs(a - auto.plan) - Math.abs(b - auto.plan) + (Math.random() - 0.5) * 0.2);
     auto.plan = lanes.includes(auto.plan) ? free[0] : auto.plan;
-    auto.rows.push({ arr, target: auto.plan });
+    const row = { arr, target: auto.plan, lead: 0 }; auto.rows.push(row);
     for (const lane of lanes) { const r = Math.random(), k = r < 0.26 ? 0 : r < 0.44 ? 1 : r < 0.6 ? 2 : r < 0.74 ? 3 : r < 0.88 ? 4 : 5;
-      auto.cars.push({ lane, b: arr + (Math.random() - 0.5) * 0.14, k, tone: Math.floor(Math.random() * 3), sw: Math.random() * 6, hw: dim(k)[0], hl: dim(k)[1], y: 2 }); }
+      auto.cars.push({ lane, b: arr + (Math.random() - 0.5) * 0.14, k, tone: Math.floor(Math.random() * 3), sw: Math.random() * 6, hw: dim(k)[0], hl: dim(k)[1], y: 2 });
+      row.lead = Math.max(row.lead, (dim(k)[1] - myHL) / V); }   /* un camión llega antes por detrás: se esquiva antes */
   }
   const place = t => auto.cars.forEach(c => { c.y = myY + (c.b - t) * V; });
   // si un carro se acerca adelante en tu carril y no hay paso, el tráfico frena suave según la distancia (no en seco)
+  const clearTo = l => l >= 0 && l <= 2 && !auto.cars.some(c => c.lane === l && c.y - myY < c.hl + myHL + 0.09 && c.y - myY > -(c.hl + myHL + 0.02));   /* solo con espacio de sobra (el que se acerca no alcanza a quedar al lado) */
   let adv = step * spd;   /* lo que avanza el tráfico en este cuadro (nunca menos de cero) */
   { let gap = 9; auto.cars.forEach(c => { const dyc = c.y - myY - (c.hl + myHL); if (dyc > -0.02 && Math.abs(laneX(c.lane) - auto.x) < c.hw + myHW + 0.007) gap = Math.min(gap, dyc); });
     auto.af = (auto.af ?? 1) + (Math.max(0, Math.min(1, (gap - 0.012) / 0.16)) - (auto.af ?? 1)) * (1 - Math.pow(0.001, dt));   /* empieza a frenar suave desde más lejos */
-    const slow = adv * (1 - auto.af); auto.hold += slow; tb -= slow; adv -= slow; }
+    const canGo = [auto.lane - 1, auto.lane + 1].some(clearTo) && auto.lane === Math.round(auto.x / LW + 1), slow = adv * (1 - (canGo ? Math.max(auto.af, 0.85) : auto.af)); auto.hold += slow; tb -= slow; adv -= slow; }
   place(tb);
   // nunca se atraviesan: si un carro quedara encima del tuyo, el tráfico deja de acercarse (tu carro frena)
   const hit = () => auto.cars.some(c => { const dyc = c.y - myY; return Math.abs(laneX(c.lane) - auto.x) < c.hw + myHW + 0.007 && dyc > -(c.hl + myHL) * 0.5 && dyc < c.hl + myHL + 0.03; });
@@ -15437,9 +15439,8 @@ function drawAuto(dt) {
   auto.stuck = blocked ? auto.stuck + dt : 0;
   auto.cars = auto.cars.filter(c => c.y > -0.3); auto.rows = auto.rows.filter(r => r.arr > tb - 1);
   // esquivar: mirando la fila que viene, me paso al carril libre en el golpe anterior a que llegue (o antes de que sea tarde)
-  const clearTo = l => l >= 0 && l <= 2 && !auto.cars.some(c => c.lane === l && c.y - myY < c.hl + myHL + 0.09 && c.y - myY > -(c.hl + myHL + 0.02));   /* solo con espacio de sobra (el que se acerca no alcanza a quedar al lado) */
   const nxt = auto.rows.find(r => r.arr > tb - 0.1);
-  if (nxt && auto.lane !== nxt.target && Math.abs(auto.x - laneX(auto.lane)) < LW * 0.3) { const to = auto.lane + Math.sign(nxt.target - auto.lane), t = nxt.arr - tb;
+  if (nxt && auto.lane !== nxt.target && Math.abs(auto.x - laneX(auto.lane)) < LW * 0.3) { const to = auto.lane + Math.sign(nxt.target - auto.lane), t = nxt.arr - tb - (nxt.lead || 0);
     if (clearTo(to) && t <= 1.45 && (pulse.on || t <= 1.15)) auto.lane = to; }
   if (auto.stuck > 0.25) { const o = [auto.lane - 1, auto.lane + 1].filter(clearTo); if (o.length) { auto.lane = o[0]; auto.stuck = 0; } }
   // el cambio de carril: un resorte ágil (más rápido cuanto más rápida la canción) y el carro se inclina hacia donde va
@@ -15477,11 +15478,16 @@ function drawAuto(dt) {
   if (night) bloom(GLX.c, 0.2 + P * 0.1);
   // ---- los vehículos (dibujados una vez cada uno) ----
   const cov = coverClean || coverAny, palKey = [0, 1, 2].map(i => Math.round(hexToHsl(rgbToHex(...RGB[i].map(Math.round)))[0] / 6)).join('.');
-  const sprKey = [W, H, night, palKey].join(); if (auto.sprKey !== sprKey || auto.cov !== cov) { auto.sprKey = sprKey; auto.cov = cov; auto.spr.clear(); }
+  const sprKey = [W, H, night, palKey].join();
+  // al cambiar los colores, los vehículos se rehacen de a uno por cuadro (antes se borraban todos y se rehacían de golpe: un tirón)
+  if (auto.sprKey !== sprKey || auto.cov !== cov) { const sizeChange = !auto.sprKey || auto.sprKey.split(',').slice(0, 3).join() !== sprKey.split(',').slice(0, 3).join();
+    auto.sprKey = sprKey; auto.cov = cov; auto.sprOld = sizeChange ? null : auto.spr; auto.spr = new Map(); }
+  auto.made = 0;
   const cols = [[tone(RGB[0], 50), tone(RGB[2], 54), tone(RGB[1], 44)], [tone(RGB[2], 56), tone(RGB[0], 60), tone(RGB[1], 52)], [[246, 194, 44], [246, 194, 44], [250, 206, 70]],
     [[232, 233, 238], [205, 210, 220], [232, 233, 238]], [[54, 58, 70], [84, 44, 52], [40, 62, 74]], [tone(RGB[0], 46), tone(RGB[2], 46), [200, 60, 50]]];
   const sprite = (k, tn, hero) => { const id = hero ? 'me' : k + '.' + tn; let s = auto.spr.get(id);
-    if (!s) { const [hw, hl] = dim(k); s = autoSprite(k, hero ? tone(RGB[1], 60, 85) : cols[k][tn], night, Math.round(hw * H), Math.round(hl * H), hero); auto.spr.set(id, s); } return s; };
+    if (!s) { const old = auto.sprOld && auto.sprOld.get(id); if (old && auto.made >= 1) return old;
+      const [hw, hl] = dim(k); s = autoSprite(k, hero ? tone(RGB[1], 60, 85) : cols[k][tn], night, Math.round(hw * H), Math.round(hl * H), hero); auto.spr.set(id, s); auto.made++; } return s; };
   const lampK = (night ? 1 : 0.3) * (0.35 + 0.65 * musicGate);
   const drawCar = (X, Y, r, s, hw, hl, brake, hero) => { const tk = 1 + TILT * (Y - myY), pxX = (cx + (X - cx) / tk) * H, pxY = (1 - (myY + (Y - myY) / tk)) * H, bw = hw * H, bl = hl * H;
     ctx.save(); ctx.translate(pxX, pxY); ctx.scale(1 / tk, 1 / (tk * tk)); ctx.rotate(r);   /* a lo lejos el suelo se acorta el doble que se angosta: el carro igual, para que pise su sombra */ ctx.drawImage(s, -s.width / 2, -s.height / 2);
@@ -15497,6 +15503,8 @@ function drawAuto(dt) {
       const hr = bw * 0.5, g2 = ctx.createRadialGradient(sg * bw * 0.6, -bl * 0.96, 0, sg * bw * 0.6, -bl * 0.96, hr); g2.addColorStop(0, `rgba(255,246,220,${(night ? 0.55 : 0.25) * (hero ? 0.8 + 0.4 * P : 0.7)})`); g2.addColorStop(1, 'rgba(255,246,220,0)');
       ctx.fillStyle = g2; ctx.fillRect(sg * bw * 0.6 - hr, -bl * 0.96 - hr, hr * 2, hr * 2); }
     ctx.restore(); };
+  // se preparan por adelantado, de a uno por cuadro, los vehículos que aún no se han dibujado (el primer camión no da tirón)
+  if (auto.made === 0) { for (let k = 0; k < 6 && auto.made === 0; k++) for (let tn = 0; tn < 3 && auto.made === 0; tn++) if (!auto.spr.has(k + '.' + tn) && !(auto.sprOld && auto.sprOld.has(k + '.' + tn))) sprite(k, tn, false); }
   shown.slice().reverse().forEach(c => drawCar(c.px, c.y, 0, sprite(c.k, c.tone), c.hw, c.hl, 0.25 + auto.brake * 0.75 * flash, false));
   drawCar(cx + auto.x, heroY, rot, sprite(1, 0, true), myHW, myHL, Math.max(auto.myBrake, 0.3 + 0.6 * P * flash), true);
   // cada 16 tiempos pasa un pórtico de señales por encima (marca las vueltas de la canción); sus luces laten con el bombo
