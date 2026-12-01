@@ -867,7 +867,7 @@
         <div class="seg" role="group" aria-label="Color del estrobo"><button data-strobe="bw">Blanco y negro</button><button data-strobe="lime">Lima</button><button data-strobe="palette">Paleta</button></div>
       </div>
       <a class="tt-link" href="https://www.tiktok.com/@sientelamusicaco" target="_blank" rel="noopener"><span class="tt-dot"></span><span>Síguenos en TikTok <small>@sientelamusicaco · canciones que se ven</small></span><span aria-hidden="true">↗</span></a>
-      <div id="verNote" style="text-align:center;font-size:11px;opacity:.5;margin-top:8px">Versión 347</div>
+      <div id="verNote" style="text-align:center;font-size:11px;opacity:.5;margin-top:8px">Versión 348</div>
     </div>
   </div>
   <div class="group">
@@ -15244,11 +15244,13 @@ function autoSetup() {
       float sw = uLW * .2, pier = smoothstep(.026, .023, abs(fract(s) - .5)) * .018;
       float inS = smoothstep(px, -px, ed - sw - pier) * (1. - inR);
       col *= 1. - mix(.5, .35, uNight) * smoothstep(.085, .0, ed - sw - (rx > 0. ? 0. : .06) * (1. - uNight)) * (1. - inS) * (1. - inR) * (rx > 0. ? 1. : uNight);
+      if (inS > 0.) {   /* (el andén y el asfalto se calculan solo donde están: antes también sobre el mar) */
       vec3 pav = mix(vec3(.7, .6, .57), vec3(.085, .09, .118), uNight) * (.93 + .1 * n(vec2(rx * 70., mod(s, 8.) * 70.)));
       pav *= 1. - .2 * smoothstep(.0022, .0008, abs(fract(s / (uLW * .5)) - .5) * uLW * .5);
       pav *= 1. - .3 * step(sw, ed);                                                // las pilas, más hondas
       pav = mix(pav, pav * 1.4 + .05, smoothstep(.0028 + px, .0028 - px, abs(ed - sw + .0045)) * (.55 + .45 * step(.5, fract(s / .035))));
-      col = mix(col, pav, inS * .97);
+      col = mix(col, pav, inS * .97); }
+      if (inR > 0.) {
       // el asfalto: con un eco del color de la portada, grano fino y las huellas de rodadura de cada carril
       vec3 asf = mix(vec3(.33, .27, .3), vec3(.034, .036, .047), uNight);
       asf = mix(asf, cov * .55, .14) * (.9 + .2 * n(vec2(rx * 110., mod(s, 8.) * 110.)));
@@ -15271,7 +15273,7 @@ function autoSetup() {
           float dot_ = exp(-dot(q, q) / .00004), halo_ = exp(-dot(q, q) / .0005);
           float ch = pow(.5 + .5 * cos((floor(s / cs) * cs * 1.5 - uRun) * 6.2832), 6.);
           vec3 cc = mix(j == 0 ? uC0 : uC2, vec3(1.), .35);
-          col += cc * (dot_ * 1.3 + halo_ * .4) * inR * (.12 + (.35 + .6 * uLoud) * ch + nWave * 1.8) * mix(.55, 1., uNight); } }
+          col += cc * (dot_ * 1.3 + halo_ * .4) * inR * (.12 + (.35 + .6 * uLoud) * ch + nWave * 1.8) * mix(.55, 1., uNight); } } }   /* fin de lo que va sobre la vía */
       // el neón de las barandas (uno de cada color de la portada): una luz corre por ellas hacia adelante, al tempo; cada bombo
       // manda una ola de luz que sale desde tu carro y viaja por los dos bordes; en el coro brillan más que en la estrofa
       { float nd = abs(ed - sw * .55), nl = exp(-pow(nd / .0026, 2.)) + exp(-nd / .016) * .35;
@@ -15291,10 +15293,11 @@ function autoSetup() {
       for (int i = 0; i < 7; i++) { vec4 c = uCar[i]; if (c.y < -.5) continue; vec2 hb = uDim[i].xy;
         vec2 d0 = p - c.xy; if (abs(d0.x) > .2 || abs(d0.y) > .25) continue;
         float ca = cos(c.z), sa = sin(c.z), sdm = 1.;
-        for (int k = 1; k <= 4; k++) { vec2 q = d0 - sdir * float(k) * .25; q = vec2(ca * q.x - sa * q.y, sa * q.x + ca * q.y); sdm = min(sdm, sdBox(q, hb * .96, hb.x * .6)); }
+        { vec2 so = sdir * .625, q = d0 - so; q = vec2(ca * q.x - sa * q.y, sa * q.x + ca * q.y); vec2 ext = abs(vec2(ca * so.x - sa * so.y, sa * so.x + ca * so.y)) * .6; sdm = sdBox(q, hb * .96 + ext, hb.x * .6); }   /* una sola caja alargada (antes cuatro): la misma sombra, mucho más liviana */
         col *= 1. - .52 * smoothstep(.01, -.005, sdm); }
       // sus luces sobre el asfalto: faros, stops, y para el tuyo las dos estelas rojas y el neón de abajo
       for (int i = 0; i < 7; i++) { vec4 c = uCar[i]; if (c.y < -.5) continue; vec2 hb = uDim[i].xy; float me = i == 0 ? 1. : 0.;
+        { vec2 dd = p - c.xy; if (i == 0 ? (abs(dd.x) > .3 || dd.y > .75 || dd.y < -.9) : (abs(dd.x) > .14 || dd.y > hb.y + .38 || dd.y < -hb.y - .06)) continue; }   /* solo donde llegan sus luces (las del tuyo, con su estela, más lejos) */
         float ca = cos(c.z), sa = sin(c.z); vec2 q = p - c.xy; q = vec2(ca * q.x - sa * q.y, sa * q.x + ca * q.y);
         vec2 v = q - vec2(0., hb.y); float wd = hb.x * .6 + max(v.y, 0.) * (.42 + .25 * uP * me);
         float cone = exp(-pow(v.x / wd, 2.)) * exp(-max(v.y, 0.) * (me > .5 ? 4.2 : 7.)) * smoothstep(-.01, .02, v.y);
@@ -15495,20 +15498,23 @@ function drawAuto(dt) {
     if (!s) { const old = auto.sprOld && auto.sprOld.get(id); if (old && auto.made >= 1) return old;
       const [hw, hl] = dim(k); s = autoSprite(k, hero ? tone(RGB[1], 60, 85) : cols[k][tn], night, Math.round(hw * H), Math.round(hl * H), hero); auto.spr.set(id, s); auto.made++; } return s; };
   const lampK = (night ? 1 : 0.3) * (0.35 + 0.65 * musicGate);
+  // las luces de los carros: tres manchas de luz preparadas una sola vez (antes se creaban ~35 degradados en cada cuadro y la
+  // memoria que dejaban obligaba al navegador a limpiar de vez en cuando: la escena se trababa)
+  if (!auto.glows) { const mk = (r, g, b, a1) => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+      gr.addColorStop(0, `rgba(${r},${g},${b},${a1})`); gr.addColorStop(1, `rgba(${r},${g},${b},0)`); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return c; };
+    auto.glows = { lamp: mk(255, 238, 205, 1), brake: mk(255, 62, 44, 1), head: mk(255, 246, 220, 1) }; }
+  const G_ = auto.glows;
   const drawCar = (X, Y, r, s, hw, hl, brake, hero) => { const tk = 1 + TILT * (Y - myY), pxX = (cx + (X - cx) / tk) * H, pxY = (1 - (myY + (Y - myY) / tk)) * H, bw = hw * H, bl = hl * H;
     ctx.save(); ctx.translate(pxX, pxY); ctx.scale(1 / tk, 1 / (tk * tk)); ctx.rotate(r);   /* a lo lejos el suelo se acorta el doble que se angosta: el carro igual, para que pise su sombra */ ctx.drawImage(s, -s.width / 2, -s.height / 2);
     // el reflejo de la farola más cercana le recorre el techo al pasar
     const li = Math.round((Y + auto.dist) / 0.5), dyL = li * 0.5 - auto.dist - Y, side = ((li % 2) + 2) % 2 === 0 ? -1 : 1, k = Math.exp(-Math.pow(dyL / 0.17, 2)) * lampK;
     ctx.globalCompositeOperation = 'lighter';
     if (k > 0.03) { ctx.save(); ctx.beginPath(); ctx.roundRect(-bw, -bl, bw * 2, bl * 2, bw * 0.6); ctx.clip();
-      const gx = side * bw * 0.45, gy = -dyL / 0.17 * bl * 0.75, g = ctx.createRadialGradient(gx, gy, 0, gx, gy, bw * 1.5); g.addColorStop(0, `rgba(255,238,205,${0.42 * k})`); g.addColorStop(1, 'rgba(255,238,205,0)');
-      ctx.fillStyle = g; ctx.fillRect(-bw, -bl, bw * 2, bl * 2); ctx.restore(); }
+      const gx = side * bw * 0.45, gy = -dyL / 0.17 * bl * 0.75, gr_ = bw * 1.5; ctx.globalAlpha = 0.42 * k; ctx.drawImage(G_.lamp, gx - gr_, gy - gr_, gr_ * 2, gr_ * 2); ctx.globalAlpha = 1; ctx.restore(); }
     // stops que se encienden (con la caja; los tuyos con el bombo) y faros
-    for (const sg of [-1, 1]) { const gr = bw * (0.5 + 0.5 * brake), g = ctx.createRadialGradient(sg * bw * 0.58, bl * 0.95, 0, sg * bw * 0.58, bl * 0.95, gr); g.addColorStop(0, `rgba(255,70,50,${0.5 * brake})`); g.addColorStop(1, 'rgba(255,40,30,0)');
-      ctx.fillStyle = g; ctx.fillRect(sg * bw * 0.58 - gr, bl * 0.95 - gr, gr * 2, gr * 2);
-      const hr = bw * 0.5, g2 = ctx.createRadialGradient(sg * bw * 0.6, -bl * 0.96, 0, sg * bw * 0.6, -bl * 0.96, hr); g2.addColorStop(0, `rgba(255,246,220,${(night ? 0.55 : 0.25) * (hero ? 0.8 + 0.4 * P : 0.7)})`); g2.addColorStop(1, 'rgba(255,246,220,0)');
-      ctx.fillStyle = g2; ctx.fillRect(sg * bw * 0.6 - hr, -bl * 0.96 - hr, hr * 2, hr * 2); }
-    ctx.restore(); };
+    for (let sg = -1; sg <= 1; sg += 2) { const gr = bw * (0.5 + 0.5 * brake); ctx.globalAlpha = 0.5 * brake; ctx.drawImage(G_.brake, sg * bw * 0.58 - gr, bl * 0.95 - gr, gr * 2, gr * 2);
+      const hr = bw * 0.5; ctx.globalAlpha = (night ? 0.55 : 0.25) * (hero ? 0.8 + 0.4 * P : 0.7); ctx.drawImage(G_.head, sg * bw * 0.6 - hr, -bl * 0.96 - hr, hr * 2, hr * 2); }
+    ctx.globalAlpha = 1; ctx.restore(); };
   // se preparan por adelantado, de a uno por cuadro, los vehículos que aún no se han dibujado (el primer camión no da tirón)
   if (auto.made === 0) { for (let k = 0; k < 6 && auto.made === 0; k++) for (let tn = 0; tn < 3 && auto.made === 0; tn++) if (!auto.spr.has(k + '.' + tn) && !(auto.sprOld && auto.sprOld.has(k + '.' + tn))) sprite(k, tn, false); }
   shown.slice().reverse().forEach(c => drawCar(c.px, c.y, 0, sprite(c.k, c.tone), c.hw, c.hl, 0.25 + auto.brake * 0.75 * flash, false));
