@@ -867,7 +867,7 @@
         <div class="seg" role="group" aria-label="Color del estrobo"><button data-strobe="bw">Blanco y negro</button><button data-strobe="lime">Lima</button><button data-strobe="palette">Paleta</button></div>
       </div>
       <a class="tt-link" href="https://www.tiktok.com/@sientelamusicaco" target="_blank" rel="noopener"><span class="tt-dot"></span><span>Síguenos en TikTok <small>@sientelamusicaco · canciones que se ven</small></span><span aria-hidden="true">↗</span></a>
-      <div id="verNote" style="text-align:center;font-size:11px;opacity:.5;margin-top:8px">Versión 340</div>
+      <div id="verNote" style="text-align:center;font-size:11px;opacity:.5;margin-top:8px">Versión 341</div>
     </div>
   </div>
   <div class="group">
@@ -15206,7 +15206,7 @@ const auto = { prog: null, rows: [], cars: [], lane: 1, plan: 1, x: 0, xv: 0, di
 // ancho y largo de cada vehículo, en carriles: sedán, cupé (el tuyo), taxi, furgoneta, camioneta y camión
 const AUTO_KIND = [{ w: 0.56, l: 1.26 }, { w: 0.56, l: 1.22 }, { w: 0.56, l: 1.26 }, { w: 0.6, l: 1.42 }, { w: 0.59, l: 1.32 }, { w: 0.66, l: 2.15 }];
 function autoSetup() {
-  auto.prog = glProgram(`uniform vec2 uRes, uRoad; uniform float uDist, uLW, uNight, uP, uTrail, uGlow, uLamp, uSpd, uT, uHi, uTilt, uDistW; uniform vec3 uBg, uMel, uC0, uC2; uniform vec4 uCar[7], uDim[7];
+  auto.prog = glProgram(`uniform vec2 uRes, uRoad; uniform float uDist, uLW, uNight, uP, uTrail, uGlow, uLamp, uSpd, uT, uHi, uTilt, uDistW, uKw, uKa, uLoud, uRun; uniform vec3 uBg, uMel, uC0, uC2; uniform vec4 uCar[7], uDim[7];
     ${GLSL_COVER} ${GLSL_NOISE}
     float sdBox(vec2 q, vec2 b, float r) { vec2 d = abs(q) - b + r; return length(max(d, 0.)) + min(max(d.x, d.y), 0.) - r; }
     float sdSeg(vec2 p, vec2 a, vec2 b) { vec2 pa = p - a, ba = b - a; return length(pa - ba * clamp(dot(pa, ba) / dot(ba, ba), 0., 1.)); }
@@ -15261,6 +15261,14 @@ function autoSetup() {
       vec3 rd = mix(asf, mix(vec3(.97, .93, .85), vec3(.6, .58, .5), uNight), line * .85);
       rd += vec3(.6) * smoothstep(.8, 1., n(vec2(rx * 260., s * 2.2))) * uSpd * .05;   // en lo fuerte, rayas de velocidad
       col = mix(col, rd, inR);
+      // el neón de las barandas (uno de cada color de la portada): una luz corre por ellas hacia adelante, al tempo; cada bombo
+      // manda una ola de luz que sale desde tu carro y viaja por los dos bordes; en el coro brillan más que en la estrofa
+      { float nd = abs(ed - sw * .55), nl = exp(-pow(nd / .0026, 2.)) + exp(-nd / .016) * .35;
+        vec3 nc = mix(rx < 0. ? uC0 : uC2, vec3(1.), .12);
+        float run = pow(.5 + .5 * cos((s * 1.5 - uRun) * 6.2832), 10.);                       // la luz que corre, más rápido que la vía
+        float wave = exp(-pow((p.y - .3 - uKw) / (.07 + uKw * .1), 2.)) * uKa;                 // la ola del bombo
+        float k = (.1 + .35 * uLoud) * (.45 + .55 * run) + wave * 2.2;
+        col += nc * (nl * k + exp(-nd / .04) * wave * .55) * mix(.55, 1., uNight) * (1. - inR * .45); }   /* la ola del golpe, ancha y luminosa */
       // farolas alternadas a los lados (una por tiempo): su charco de luz, su brazo y, al atardecer, su sombra larga
       vec2 sdir = mix(vec2(.03, -.012), vec2(.007, -.008), uNight);
       for (int k = -1; k <= 2; k++) { float li = floor(s / .5) + float(k), sd_ = mod(li, 2.) < .5 ? -1. : 1.;
@@ -15283,14 +15291,14 @@ function autoSetup() {
         float ca = cos(c.z), sa = sin(c.z); vec2 q = p - c.xy; q = vec2(ca * q.x - sa * q.y, sa * q.x + ca * q.y);
         vec2 v = q - vec2(0., hb.y); float wd = hb.x * .6 + max(v.y, 0.) * (.42 + .25 * uP * me);
         float cone = exp(-pow(v.x / wd, 2.)) * exp(-max(v.y, 0.) * (me > .5 ? 4.2 : 7.)) * smoothstep(-.01, .02, v.y);
-        col += vec3(1., .95, .82) * cone * (me > .5 ? .5 + .4 * uP : .22) * mix(.14, 1., uNight) * inR;
+        col += vec3(1., .95, .82) * cone * (me > .5 ? .4 + .22 * uP : .22) * mix(.14, 1., uNight) * inR;   /* los faros se abren con el bombo sin quemarse a blanco */
         vec2 v2 = q + vec2(0., hb.y); float brk = uDim[i].z;
         col += vec3(1., .06, .04) * exp(-dot(v2, v2) / (.0009 + .0014 * brk)) * (.22 + .6 * brk) * mix(.3, 1., uNight);
         if (i == 0) {
           for (int k = 0; k < 2; k++) { float xs = v2.x + (k == 0 ? -1. : 1.) * hb.x * .62;
             col += vec3(1., .1, .06) * exp(-pow(xs / .0045, 2.)) * exp(v2.y / (.05 + uTrail * .34)) * step(v2.y, 0.) * (.45 + .5 * uTrail) * mix(.55, 1., uNight); }
           float sdm = sdBox(q, hb, hb.x * .64);
-          col += uMel * exp(-max(sdm, 0.) / (.01 + .012 * uGlow)) * (.22 + .5 * uGlow) * inR * mix(.6, 1., uNight); } }
+          col += uMel * exp(-max(sdm, 0.) / (.01 + .012 * uGlow + .01 * uP)) * (.22 + .5 * uGlow + .6 * uP) * inR * mix(.6, 1., uNight); } }   /* el neón de abajo late con el bombo */
       col *= 1. - .3 * smoothstep(.4, 1.1, length((vUv - .5) * vec2(1., .9)) * 1.25);
       o = vec4(col, 1.);
     }`);
@@ -15430,6 +15438,9 @@ function drawAuto(dt) {
   gl.useProgram(p.pr); glCoverBind(p);
   gl.uniform2f(p.u.texel, 1 / cw, 1 / ch); gl.uniform2f(p.u.uRes, cw, ch); gl.uniform2f(p.u.uRoad, cx, halfW);
   gl.uniform1f(p.u.uDist, auto.dist % 480); gl.uniform1f(p.u.uLW, LW); gl.uniform1f(p.u.uNight, night ? 1 : 0); gl.uniform1f(p.u.uP, P * flash);
+  if (pulse.on && musicGate > 0.3) { auto.kw = 0; auto.ka = Math.min(1, 0.55 + 0.45 * pulse.k) * flash; } if (dropHit) { auto.kw = 0; auto.ka = 1.6 * flash; }   /* el drop: una ola grande por los bordes */ auto.kw = (auto.kw ?? 9) + dt * 1.5; auto.ka = (auto.ka || 0) * Math.pow(0.15, dt);
+  auto.loud = (auto.loud || 0) + (Math.min(1, dynL * 1.3) * musicGate - (auto.loud || 0)) * (1 - Math.pow(0.3, dt));
+  gl.uniform1f(p.u.uKw, auto.kw); gl.uniform1f(p.u.uKa, auto.ka); gl.uniform1f(p.u.uLoud, auto.loud); gl.uniform1f(p.u.uRun, (auto.b * 0.75) % 512);
   gl.uniform1f(p.u.uTrail, auto.trail); gl.uniform1f(p.u.uGlow, auto.glow); gl.uniform1f(p.u.uLamp, (night ? 1 : 0.3) * (0.35 + 0.65 * musicGate) * (1 + 0.9 * P * flash)); /* los postes laten con el bombo */ gl.uniform1f(p.u.uSpd, Math.max(0, loud - 0.35) * 1.5 * musicGate); gl.uniform1f(p.u.uT, time % 1000); gl.uniform1f(p.u.uHi, auto.hi); gl.uniform1f(p.u.uTilt, TILT); gl.uniform1f(p.u.uDistW, auto.dist % 32);
   gl.uniform3fv(p.u.uBg, (night ? hexToRgb(hsl(hh, 22, 7)) : hexToRgb(hsl(hh, 20, 62))).map(v => v / 255));
   gl.uniform3fv(p.u.uMel, melodyColor().map(v => v / 255)); gl.uniform3fv(p.u.uC0, tone(RGB[0], 58, 75).map(v => v / 255)); gl.uniform3fv(p.u.uC2, tone(RGB[2], 60, 75).map(v => v / 255));
