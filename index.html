@@ -867,7 +867,7 @@
         <div class="seg" role="group" aria-label="Color del estrobo"><button data-strobe="bw">Blanco y negro</button><button data-strobe="lime">Lima</button><button data-strobe="palette">Paleta</button></div>
       </div>
       <a class="tt-link" href="https://www.tiktok.com/@sientelamusicaco" target="_blank" rel="noopener"><span class="tt-dot"></span><span>Síguenos en TikTok <small>@sientelamusicaco · canciones que se ven</small></span><span aria-hidden="true">↗</span></a>
-      <div id="verNote" style="text-align:center;font-size:11px;opacity:.5;margin-top:8px">Versión 348</div>
+      <div id="verNote" style="text-align:center;font-size:11px;opacity:.5;margin-top:8px">Versión 349</div>
     </div>
   </div>
   <div class="group">
@@ -15400,7 +15400,7 @@ function drawAuto(dt) {
     auto.rt = cur + (tg - cur) * (1 - Math.pow(0.85, dt)); }   /* con calma: las oscilaciones del detector se promedian */
   const db = Math.min(0.2, dt * auto.rt * (auto.go = (auto.go || 0) + (((auto.act = audible ? 7 : Math.max(0, (auto.act || 0) - dt)) > 0 ? 1 : 0) - (auto.go || 0)) * (1 - Math.pow(0.02, dt))) * (state.via || 1)), TILT = 0.26;
   if (pulse.on) { auto.err = 0; const e = Math.round(auto.b) - auto.b; if (Math.abs(e) < 0.3) auto.err = e; }
-  const corr = db > 0 ? Math.max(-db * 0.25, Math.min(db * 0.25, auto.err * (1 - Math.pow(0.05, dt)))) : 0; auto.err -= corr;   /* se cuadra con el golpe sin frenar ni acelerar de golpe (antes parecía que los carros retrocedían) */
+  const corr = db > 0 ? Math.max(-db * 0.06, Math.min(db * 0.06, auto.err * (1 - Math.pow(0.3, dt)))) : 0; auto.err -= corr;   /* se cuadra con el golpe de a poquito: los carros nunca se mueven distinto que el asfalto */   /* se cuadra con el golpe sin frenar ni acelerar de golpe (antes parecía que los carros retrocedían) */
   const step = Math.max(0, db + corr); auto.b += step;
   // la velocidad sigue la canción: tranquila en la estrofa (nunca se detiene), acelera en el coro; cambia suave, como un
   // carro que acelera y suelta, y cada bombo da un empujoncito. El tráfico acelera con la vía (nunca parecen retroceder)
