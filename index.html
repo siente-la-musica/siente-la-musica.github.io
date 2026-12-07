@@ -867,7 +867,7 @@
         <div class="seg" role="group" aria-label="Color del estrobo"><button data-strobe="bw">Blanco y negro</button><button data-strobe="lime">Lima</button><button data-strobe="palette">Paleta</button></div>
       </div>
       <a class="tt-link" href="https://www.tiktok.com/@sientelamusicaco" target="_blank" rel="noopener"><span class="tt-dot"></span><span>Síguenos en TikTok <small>@sientelamusicaco · canciones que se ven</small></span><span aria-hidden="true">↗</span></a>
-      <div id="verNote" style="text-align:center;font-size:11px;opacity:.5;margin-top:8px">Versión 359</div>
+      <div id="verNote" style="text-align:center;font-size:11px;opacity:.5;margin-top:8px">Versión 360</div>
     </div>
   </div>
   <div class="group">
@@ -6623,50 +6623,89 @@ function drawAnillo(dt) {
     gl.uniform1f(p.u.uVo, S.vo); gl.uniform1f(p.u.uRot, S.rot); gl.uniform1f(p.u.uRun, S.beat2 * Math.PI / 4 + (S.rot * 0.3) % (Math.PI * 64)); gl.uniform1f(p.u.uAl, S.al || 0); gl.uniform1f(p.u.uWv, S.wv); gl.uniform1f(p.u.uWk, S.wk ?? 1); gl.uniform1f(p.u.uNight, night ? 1 : 0); gl.uniform1fv(p.u['uB[0]'], S.bb.map(v => Math.max(0, Math.min(1.3, v)))); });
 }
 
-// ---------- Arco: capas de vidrio de color, curvas y superpuestas, que nacen abajo (como un fondo de pantalla): cada una deja
-// una sombra suave sobre la de atrás, una sola luz les da su canto y un brillo que se desliza, ondulan sin parar con la canción y
-// cada golpe las hace respirar una tras otra, de adelante hacia atrás. ----------
+// ---------- Arco: un arcoíris sobre el mar después de la lluvia (un lugar, como en las películas de Shinkai): el gran cúmulo
+// con su borde encendido, las colinas lejanas, el mar que lo refleja con destellos y la orilla con su espuma. Una luz sube por las
+// patas del arco con cada golpe, la espuma llega más lejos, y en lo fuerte aparece el segundo arco. ----------
 PAI.arc = { ring: 9, ph: 0, grow: 0 };
 const ARCO_FS = () => `uniform vec2 uRes; uniform float uT, uP, uNight, uRing, uPh, uVo, uGrow, uDbl; uniform vec3 uLv, uC0, uC1, uC2;
   ${GLSL_NOISE}
-  vec3 pal(float t) { t = fract(t); return t < .333 ? mix(uC0, uC1, t * 3.) : t < .667 ? mix(uC1, uC2, t * 3. - 1.) : mix(uC2, uC0, t * 3. - 2.); }
+  vec3 spec(float x) { x = clamp(x, 0., 1.); return clamp(abs(fract(x * .8 + vec3(0., .667, .333)) * 6. - 3.) - 1., 0., 1.); }   // rojo → violeta
+  float bow(float d, float R, float w) { return (d - R) / w; }
+  vec3 rainbow(float t, float k) { float m = smoothstep(1.35, .6, abs(t)); return mix(vec3(.5), spec(pow(clamp(.5 - t * .5, 0., 1.), 1.35)), .85) * m * k; }   /* translúcido, con el rojo afuera y el violeta adentro bien presentes */   /* translúcido: los colores se funden con el cielo (no un sticker de neón) */
+  float cloud(vec2 q, float sh) { return fbm(q + vec2(sh, 0.)) * .6 + fbm(q * 2.3 + vec2(sh * 1.7, 3.)) * .3 + n(q * 7. + vec2(sh * 3., 9.)) * .12; }   /* con el detalle fino del borde (coliflor) */
   void main() {
-    // capas de vidrio de color, curvas y superpuestas (como un fondo de pantalla): cada una arroja una sombra suave sobre la de
-    // atrás, una sola luz desde arriba les da su brillo, y el golpe las hace respirar una tras otra, de adelante hacia atrás
-    float asp = uRes.x / uRes.y, px = 1.2 / uRes.y; vec2 uv = vUv, p = vec2(uv.x * asp, uv.y);
-    float S = asp < 1. ? asp * 1.65 : 1.12;                                    // el tamaño va con el ancho en vertical y con el alto en horizontal
-    vec2 L = normalize(vec2(-.45, 1.));                                       // la luz viene de arriba, un poco de la izquierda
-    vec3 col = vec3(0.); float al = 0.;
-    for (int i = 0; i < 6; i++) {
-      float fi = float(i), f = 5. - fi;                                        // f: 0 la del frente, 5 la del fondo
-      vec2 c = vec2(asp * .5 + S * .07 * sin(fi * 2.3 + 1.), -.12 - S * .03 * f);
-      float kk = exp(-pow(uRing * 7. - f, 2.) / .9) * max(0., 1. - uRing) * uP;   // el golpe recorre las capas
-      float r = S * (.3 + .125 * f) * (1. + .02 * sin(uPh * 1.6 - fi * 1.1) + .055 * kk + .02 * uGrow * (1. - f / 6.));
-      vec2 q = p - c; float d = length(q), an = atan(q.y, q.x);
-      // el borde ondula apenas, como vidrio soplado (nunca un círculo de compás)
-      float e = d - r * (1. + .02 * sin(an * 3. + fi * 1.7 + uPh * .8 * (mod(fi, 2.) < 1. ? 1. : -1.)) + .012 * sin(an * 5. - fi + uPh * .5));   /* cada capa ondula a su lado: nunca se queda quieta */
-      float inside = smoothstep(px, -px, e);
-      float sh = (1. - smoothstep(0., S * (.05 + .02 * f), e)) * (1. - inside); // la sombra que esta capa deja sobre la de atrás
-      col *= 1. - sh * (uNight > .5 ? .55 : .32); 
-      // su color: un degradado largo de la portada; las de atrás más hondas, las de adelante más claras
-      float tone = mix(uNight > .5 ? .6 : .74, 1.05, fi / 5.) * (uNight > .5 ? .85 : 1.);
-      vec3 lc = pal(fi * .23 + an * .06 + .05 * sin(uPh * .2)) * tone;
-      vec2 nrm = q / max(d, 1e-4);
-      float lit = .78 + .28 * dot(nrm, L) * smoothstep(-r * .45, 0., e);       // la luz baña el lado que la mira, más cerca del borde
-      lc *= lit;
-      lc += mix(lc, vec3(1., .97, .92), .5) * smoothstep(-S * .03, 0., e) * smoothstep(.2, 1., dot(nrm, L)) * (.18 + .25 * kk + .1 * uLv.z);   // el canto del vidrio encendido
-      // el brillo que se desliza: una luz ancha que pasa por las capas con la canción (más viva con el golpe)
-      float sw = an - (1.57 + .9 * sin(uPh * .55 + fi * .45));
-      lc += mix(lc, vec3(1.), .35) * exp(-sw * sw / .09) * smoothstep(-r * .7, 0., e) * (.12 + .3 * kk + .1 * uLv.y + .5 * uDbl * exp(-pow(uRing * 5. - f, 2.)));
-      col = mix(col, lc * (1. + .45 * kk), inside); al = max(al, inside);
-      al = max(al, sh * .22);
-    }
-    // el centro respira con la voz: una luz cálida al pie
-    vec2 c0 = vec2(asp * .5, -.12); float g0 = exp(-pow(length(p - c0) / (S * .3), 2.));
-    col += mix(uC2, vec3(1., .95, .85), .5) * g0 * (.06 + .22 * uVo + .12 * uP) * al;
-    col *= .97 + .06 * fbm(p * 40.);                                            // textura fina y quieta, de vidrio esmerilado
-    float mx = max(col.r, max(col.g, col.b)); if (mx > .85) col *= (.85 + .13 * (1. - exp(-(mx - .85) / .13))) / mx;
-    o = vec4(col * al, al);
+    float asp = uRes.x / uRes.y, px = 1.5 / uRes.y; vec2 uv = vUv, p = vec2(uv.x * asp, uv.y);
+    bool V = asp < 1.; float hz = V ? .36 : .3, N = uNight;
+    // el cielo después de la lluvia: hondo arriba, claro y tibio en el horizonte (de noche, la hora azul con su último rosado)
+    vec3 top = mix(vec3(.2, .42, .74), vec3(.05, .07, .2), N), mid = mix(vec3(.55, .72, .9), vec3(.22, .22, .45), N), hor = mix(vec3(1., .9, .78), vec3(.86, .52, .52), N);
+    top = mix(top, uC0 * .8, .12); mid = mix(mid, uC1, .08);
+    float sy = (uv.y - hz) / (1. - hz);
+    vec3 col = mix(hor, mid, smoothstep(0., .45, sy)); col = mix(col, top, smoothstep(.35, 1., sy));
+    if (N > .5) { vec2 g = floor(p * 110.), f = fract(p * 110.) - .5; float hh = h(g); col += vec3(.9, .92, 1.) * step(.988, hh) * smoothstep(.15, 0., length(f)) * (.5 + .5 * sin(uT * (1. + 3. * hh) + hh * 40.)) * smoothstep(.3, .7, sy); }
+    // el arcoíris: su centro está bajo el horizonte (la sombra del que mira), con su segundo arco por fuera en lo fuerte
+    vec2 C = vec2(asp * .5, hz - (V ? .07 : .1)); float R = (V ? .44 : .56) * (1. + .01 * uLv.x), w = R * .085;
+    float dd = length(p - C), an = atan(p.y - C.y, p.x - C.x);
+    float veil = abs(dd - R) < w * 1.6 || abs(dd - R * 1.24) < w * 2. ? .55 + .45 * smoothstep(.3, .7, fbm(vec2(an * 3. - uPh * .05, dd * 4.))) : 1.;          // la lluvia que lo sostiene no es pareja
+    float foot = smoothstep(hz - .005, hz + .12, uv.y);                                                  // nace en la bruma del mar
+    float sweep = exp(-pow((an - mix(.05, 1.57, clamp(uRing * 1.3, 0., 1.))) / .25, 2.)) + exp(-pow((an - mix(3.09, 1.57, clamp(uRing * 1.3, 0., 1.))) / .25, 2.));   // el golpe: una luz que sube por las dos patas
+    float bk = (.34 + .14 * uLv.x + .12 * uVo + .14 * uP + .55 * sweep * max(0., 1. - uRing) * uP) * (N > .5 ? .65 : 1.);
+    float t1 = bow(dd, R, w); vec3 rb = rainbow(t1, bk * veil * foot);
+    col += vec3(1.) * smoothstep(R - w, R - w * 4., dd) * smoothstep(R - w * 9., R - w * 4., dd) * .05 * foot * (1. - N * .5);   // por dentro del arco, el cielo se aclara
+    float R2 = R * 1.24, t2 = -bow(dd, R2, w * 1.3), dk = smoothstep(R + w, R + w * 2., dd) * smoothstep(R2 - w, R2 - w * 2., dd);
+    col *= 1. - .07 * dk * foot;                                                                         // la banda oscura entre los dos arcos
+    rb += rainbow(t2, bk * veil * foot * (.18 + .5 * uDbl));
+    // las nubes: grandes, con el borde encendido por el sol bajo que está detrás de quien mira
+    float drift = uPh * .03;
+    for (int L = 0; L < 1; L++) { float fl = float(L);
+      // 0: un gran cúmulo arriba, que entra por un lado; 1: el banco bajo de nubes sobre el horizonte, lejano y azulado
+      vec2 q = fl < .5 ? vec2((p.x - asp * (V ? .78 : .74)) * 1.6, (uv.y - 1.) * 3.) : vec2(p.x * 3., (uv.y - hz - .03) * 9.);
+      float m = fl < .5 ? smoothstep(.95, .15, length(q * vec2(.75, 1.1))) : smoothstep(.12, 0., abs(uv.y - hz - .035)) * smoothstep(-.6, .5, n(vec2(p.x * 1.4, 2.)) * 2. - 1.);
+      if (m < .02) continue;   /* solo se calcula donde puede haber nube */
+      float c = cloud(q * (fl < .5 ? 1.3 : 1.) + vec2(fl * 7., 0.), drift * (1. + fl)) * (.55 + .7 * m);
+      float c2 = cloud(q * (fl < .5 ? 1.3 : 1.) + vec2(fl * 7. - .05, -.1), drift * (1. + fl)) * (.55 + .7 * m);
+      float a = smoothstep(.55, .585, c) * (fl < .5 ? 1. : .55);
+      float lit = clamp((c - c2) * 6. + .55, 0., 1.);
+      vec3 shd = mix(mix(vec3(.6, .64, .78), vec3(.22, .22, .38), N), uC1 * .7, .1), lt = mix(vec3(1., .97, .92), vec3(.98, .72, .64), N);
+      if (fl > .5) { shd = mix(shd, mid, .5); lt = mix(lt, hor, .5); }
+      vec3 cc = mix(shd, lt, lit);
+      float rim = smoothstep(.55, .57, c) - smoothstep(.57, .64, c);
+      cc += mix(lt, vec3(1., .86, .62), .5) * rim * (.2 + .35 * uP + .15 * uLv.y);
+      col = mix(col, cc, a); rb *= 1. - a; }
+    col += rb;
+    // la cortina de lluvia bajo la nube lejana, del lado de una pata
+    { float rx = p.x - (V ? .15 : .35) * asp; float rm = exp(-rx * rx / .02) * smoothstep(hz, hz + .05, uv.y) * smoothstep(.62, .45, uv.y);
+      float st = n(vec2(p.x * 140. + uv.y * 30., uv.y * 4. - uT * 1.5)); col = mix(col, mix(col, vec3(.7, .74, .82) * (1. - N * .5), .5), rm * (.25 + .2 * st)); }
+    // las colinas lejanas: azuladas por el aire, a los lados
+    if (uv.y > hz && uv.y < hz + .05) { float hl = hz + .035 * fbm(vec2(p.x * 2.5, 1.)) * (smoothstep(.45, .05, uv.x) + smoothstep(.6, .98, uv.x) * .8) + .004;
+      if (uv.y < hl && uv.y > hz) col = mix(col, mix(hor, mid, .6) * mix(.82, .45, N), .85); }
+    // el mar: refleja el cielo y el arcoíris, ondas largas y destellos que bailan con los agudos
+    if (uv.y < hz) { float dep = hz - uv.y, pr = 1. / (dep * 14. + .25);
+      float wv = n(vec2(p.x * 6. * pr, dep * 60. * pr - uPh * .4)) - .5;
+      vec2 r = vec2(p.x + wv * .02 * dep * 3., hz + dep * (1. + .2 * wv));
+      float dr = length(r - C), ar = atan(r.y - C.y, r.x - C.x);
+      vec3 sk = mix(hor, mid, smoothstep(0., .5, dep * 2.5));
+      vec3 sea = mix(sk * .92, mix(vec3(.08, .22, .38), vec3(.05, .08, .18), N), smoothstep(0., .5, dep * 2.2));
+      sea += rainbow(bow(dr, R, w), bk * .35 * smoothstep(.0, .02, dep) * smoothstep(.25, .0, dep));
+      sea *= 1. + .22 * wv * smoothstep(.0, .05, dep);                                                  // las ondas, que se ven
+      vec2 gq = vec2(p.x * 26. * pr, dep * 160. * pr - uPh * .8), gc = floor(gq), gf = fract(gq) - .5; float gh = h(gc);
+      float gls = exp(-(gf.x * gf.x / .03 + gf.y * gf.y / .008)) * step(.9 - .05 * uLv.z - .06 * uP, gh) * (.5 + .5 * sin(uT * 3. + gh * 30.));   // destellos suaves que titilan
+      sea += mix(hor, vec3(1.), .6) * gls * smoothstep(.35, .0, dep) * (.3 + .45 * uLv.z + .5 * uP);
+      sea += mix(hor, vec3(1.), .3) * exp(-dep / .006) * .25;                                            // la línea clara del horizonte
+      // la orilla: arena mojada que refleja el cielo y una espuma que sube con la canción (y llega más lejos con el golpe)
+      float sh = (V ? .15 : .1), x_ = p.x;
+      float yf = sh + .012 * sin(x_ * 4. + uPh * .2) + .008 * n(vec2(x_ * 6., uPh * .1)) + .022 * (.5 + .5 * sin(uPh * .9)) + .025 * uP;
+      if (uv.y < yf + .012) {
+        float wet = smoothstep(yf - .07, yf, uv.y);
+        vec3 sand = mix(mix(vec3(.86, .76, .62), vec3(.46, .38, .44), N), uC2 * .6, .06) * (.92 + .1 * n(gl_FragCoord.xy * .35));
+        vec3 wetc = mix(sand * .55, sea * .9 + sk * .15, .65);
+        vec3 shore = mix(sand, wetc, wet);
+        float lace = smoothstep(.0, .012, yf + .012 - uv.y) * smoothstep(.02, .0, yf - uv.y) * (.6 + .4 * n(vec2(x_ * 40., uv.y * 60. + uPh * .3)));
+        shore = mix(shore, mix(vec3(1.), sk, .25), lace * .75);
+        sea = uv.y < yf ? shore : mix(sea, mix(vec3(1.), sk, .2), lace * .7); }
+      col = sea; }
+    col *= .985 + .03 * n(gl_FragCoord.xy * .7);
+    float mx = max(col.r, max(col.g, col.b)); if (mx > .9) col *= (.9 + .1 * (1. - exp(-(mx - .9) / .1))) / mx;
+    o = vec4(col, 1.);
   }`;
 function drawArco(dt) {
   if (!glInit()) { drawAura(dt); return; }
