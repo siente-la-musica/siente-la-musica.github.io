@@ -867,7 +867,7 @@
         <div class="seg" role="group" aria-label="Color del estrobo"><button data-strobe="bw">Blanco y negro</button><button data-strobe="lime">Lima</button><button data-strobe="palette">Paleta</button></div>
       </div>
       <a class="tt-link" href="https://www.tiktok.com/@sientelamusicaco" target="_blank" rel="noopener"><span class="tt-dot"></span><span>Síguenos en TikTok <small>@sientelamusicaco · canciones que se ven</small></span><span aria-hidden="true">↗</span></a>
-      <div id="verNote" style="text-align:center;font-size:11px;opacity:.5;margin-top:8px">Versión 357</div>
+      <div id="verNote" style="text-align:center;font-size:11px;opacity:.5;margin-top:8px">Versión 358</div>
     </div>
   </div>
   <div class="group">
@@ -6560,9 +6560,17 @@ function drawPuntosSuave(dt) {
 PAI.ring = { rot: 0 };
 const ANILLO_FS = () => `uniform vec2 uRes; uniform float uT, uP, uNight, uVo, uRot, uEn, uRun, uWv, uWk, uAl; uniform vec3 uLv, uSky0, uSky1, uC0, uC1, uC2; uniform float uB[20];
   void main() {
-    float asp = uRes.x / uRes.y, px = 1. / uRes.y; vec2 uv = vUv, p = vec2(uv.x * asp, uv.y), c = vec2(asp * .5, asp < 1. ? .58 : .55);
+    float asp = uRes.x / uRes.y, px = 1. / uRes.y; vec2 uv = vUv, p = vec2(uv.x * asp, uv.y), c = vec2(asp * .5, asp < 1. ? .6 : .63);
     vec3 sky = mix(uSky1, uSky0, smoothstep(0., 1., uv.y)); float al = .62;
-    float R = min(asp, 1.) * (asp < 1. ? .34 : .3) * (1. + .05 * uLv.x + .13 * uP), d = length(p - c)   /* el anillo entero se abre con el bombo y vuelve */, a = atan(p.y - c.y, p.x - c.x);
+    float R = min(asp, 1.) * (asp < 1. ? .34 : .3) * (1. + .05 * uLv.x + .15 * uP);   /* el anillo entero se abre con el bombo y vuelve */
+    // el lugar: el anillo flota sobre agua quieta que lo refleja (abajo se dibuja el mismo anillo, espejado y con ondas)
+    float hz = asp < 1. ? .3 : .17, dep = hz - uv.y; bool wat = dep > 0.; vec2 q = p;
+    if (wat) { q.y = 2. * hz - p.y; q.x += (.0015 + .007 * dep) * sin(p.y * 70. / (.3 + dep * 2.) + uT * 1.3) + .003 * sin(p.x * 17. - uT * .8);   /* ondas largas y suaves (no en zigzag) */
+      vec2 e = vec2(p.x - c.x, (dep - .012) * 5.5); float er = length(e), rr = uWv * R * 3.2;   /* el golpe deja una onda que corre por el agua */
+      q.x += .01 * exp(-pow((er - rr) / (R * .12), 2.)) * pow(1. - uWv, 2.) * uWk * sign(e.x + 1e-4) * smoothstep(0., .02, abs(e.x)); }
+    float d = length(q - c), a = atan(q.y - c.y, q.x - c.x);
+    if (!wat && uNight > .5) { vec2 g = floor(p * 90.), f = fract(p * 90.) - .5; float h = fract(sin(dot(g, vec2(12.9, 78.2))) * 43758.);   /* de noche, estrellas finas */
+      sky += vec3(.85, .9, 1.) * step(.985, h) * smoothstep(.12, 0., length(f)) * (.35 + .45 * sin(uT * (1. + 3. * h) + h * 40.)) * smoothstep(hz + .03, hz + .25, uv.y); }
     if (d < R) { float k = smoothstep(R, R * .7, d); sky = mix(sky, uSky0 * .7, k * .5); al = mix(al, .8, k); }
     vec3 L = vec3(0.);
     float bh = mod(uRun - a, 3.14159), run = exp(-bh * 1.6) + exp(-(3.14159 - bh) * 14.);   /* dos luces que corren por las hebras al tempo, con su estela */
@@ -6572,7 +6580,7 @@ const ANILLO_FS = () => `uniform vec2 uRes; uniform float uT, uP, uNight, uVo, u
       float k1 = 2. + mod(fi, 3.), k2 = 3. + mod(fi * 7., 4.);
       float lv = uB[i];   /* cada hebra escucha su propia parte del sonido (de graves a agudos): un espectro de seda */
       float amp = (.02 + .11 * lv + .045 * uP) * (.55 + .45 * sin(fi * 1.7));   // cada hebra ondula con su parte del sonido (el golpe la abre con orden, sin enredarla)
-      float r = R * (1. + (u - .5) * (.14 + .2 * uP + .08 * uEn) + amp * sin(k1 * a + uRot * (1. + .3 * fi) + fi * 2.1) + amp * .6 * sin(k2 * a - uRot * (.7 + .2 * fi) + fi));
+      float r = R * (1. + (u - .5) * (.14 + .3 * uP + .08 * uEn) + amp * sin(k1 * a + uRot * (1. + .3 * fi) + fi * 2.1) + amp * .6 * sin(k2 * a - uRot * (.7 + .2 * fi) + fi));
       r = mix(r, R * (1. + (u - .5) * .3 + (.07 + .06 * u) * sin(5. * a + uRot * .8 + u * 1.2)), uAl);   /* capas concéntricas y algo desfasadas: una roseta tejida (no una banda blanca) */   /* la sorpresa: las hebras se alinean en una roseta de cinco pétalos */
       float w = R * (.0035 + .002 * lv) + px * .8;
       vec3 cc = u < .5 ? mix(uC0, uC1, u * 2.) : mix(uC1, uC2, u * 2. - 1.);
@@ -6580,8 +6588,13 @@ const ANILLO_FS = () => `uniform vec2 uRes; uniform float uT, uP, uNight, uVo, u
       L += cc * (g * .42 + halo * .03) * (.35 + .9 * lv + 1.4 * uP + .2 * uEn) * (1. + (2. + 2. * lv) * run * (.45 + .55 * uEn));
     }
     { float wr = R * (1.02 + .75 * uWv), ww = R * (.012 + .05 * uWv);   /* el bombo: una onda de luz que sale del anillo y se apaga */
-      L += mix(uC0, uC2, .5 + .5 * sin(a * 2. + uRot)) * exp(-pow((d - wr) / (ww * 1.4), 2.)) * pow(1. - uWv, 2.) * .75 * uWk; }   /* del color de la portada, sin blanco (no un aro pálido) */
+      L += mix(uC0, uC2, .5 + .5 * sin(a * 2. + uRot)) * exp(-pow((d - wr) / (ww * 1.4), 2.)) * pow(1. - uWv, 2.) * 1.1 * uWk; }   /* del color de la portada, sin blanco (no un aro pálido) */
     L += mix(uC1, uC0, .5) * exp(-pow((p.y - c.y + R * 1.1) / (R * .9), 2.)) * exp(-pow((p.x - c.x) / (R * .9), 2.)) * (.05 + .35 * uVo);   // la voz: luz que cae abajo
+    if (wat) { L *= .55 * smoothstep(.0, .06, dep + .02) * (.5 + .5 * exp(-dep * 3.));   /* el reflejo, más hondo y apagado */
+      vec2 e = vec2(p.x - c.x, (dep - .012) * 5.5); float er = length(e), rr = uWv * R * 3.2;
+      L += mix(uC0, uC2, .5) * exp(-pow((er - rr) / (R * .035), 2.)) * pow(1. - uWv, 2.) * .6 * uWk;   // el anillo de la onda en el agua
+      sky = mix(sky, uSky1 * (uNight > .5 ? .35 : .75), .55); al = mix(al, .9, smoothstep(0., .05, dep)); }
+    L += mix(uC1, vec3(1.), .3) * exp(-pow((uv.y - hz) / .0025, 2.)) * exp(-abs(p.x - c.x) / (R * 1.3)) * (.25 + .5 * uP + .2 * uEn);   // la línea del horizonte, encendida bajo el anillo
     L = L / (1. + .35 * L);                                       // las hebras se suman sin quemarse a blanco
     vec3 col = sky * al + L;
     o = vec4(col, clamp(al + dot(L, vec3(.33)) * .5, 0., 1.));
@@ -6619,27 +6632,30 @@ const ARCO_FS = () => `uniform vec2 uRes; uniform float uT, uP, uNight, uRing, u
   void main() {
     float asp = uRes.x / uRes.y; vec2 uv = vUv, p = vec2(uv.x * asp, uv.y), c = vec2(asp * .5, -.06);
     // el tamaño va con la altura (en horizontal ya no llena toda la pantalla: queda el arco con cielo a los lados)
-    float R = (asp < 1. ? asp * .95 : .82) * (.8 + .22 * uGrow + .05 * uP + .03 * uLv.x), d = length((p - c) * vec2(1., 1.05)) / R;
+    float R = (asp < 1. ? asp * 1.08 : .84) * (.8 + .22 * uGrow + .05 * uP + .03 * uLv.x), d = length((p - c) * vec2(1., 1.05)) / R;
     float an = atan(p.y - c.y, p.x - c.x);
-    d += (fbm(p * 1.6 + vec2(uPh * .15, 0.)) - .5) * .02;
+    d += (fbm(p * 1.6 + vec2(uPh * .15, 0.)) - .5) * .015;
     vec3 warm = mix(vec3(1., .93, .84), uC2, .25);
-    vec3 a = mix(warm, uC0, smoothstep(.05, .5, d));
-    a = mix(a, mix(uC1, warm, .18), smoothstep(.4, .85, d));
-    a *= (uNight > .5 ? .62 : .88) + .25 * smoothstep(1., .3, d);                                                        // el cuerpo, un resplandor suave detrás
-    // los anillos que salen del centro, uno por tiempo: líneas de luz nítidas con su resplandor, cada una de otro color
+    // las bandas: cintas de color con volumen (claras al centro, más hondas en los bordes) que salen del centro, una por tiempo
     float ph = d * 4.5 - uPh * 1.6, wv = fract(ph), bnd = floor(ph);
     vec3 rc = mod(bnd, 3.) < 1. ? uC0 : mod(bnd, 3.) < 2. ? uC1 : uC2;
-    float px = 2.2 / (uRes.y * R * 4.5), line = exp(-pow((wv - .5) / max(.03, px), 2.)), glow = exp(-pow((wv - .5) / .16, 2.));
-    float fadeR = smoothstep(1.02, .12, d) * smoothstep(.02, .14, d);
-    a += mix(rc, vec3(1.), .2) * line * fadeR * (.55 + .35 * uLv.y + .6 * uP) + rc * glow * fadeR * (.16 + .2 * uP);
-    // destellos que viajan sobre cada anillo
-    float sp = pow(max(0., sin(an * 23. + bnd * 1.7 + uPh * .4)), 40.) * line * fadeR;
-    a += mix(rc, vec3(1.), .5) * sp * (.4 + .9 * uLv.z + .5 * uP);
-    a += warm * exp(-d * d * 7.) * (.05 + .22 * uVo + .2 * uP);                                    // el centro respira con la voz y el golpe (sin quemarse)
+    vec3 rn = mod(bnd + 1., 3.) < 1. ? uC0 : mod(bnd + 1., 3.) < 2. ? uC1 : uC2;
+    float tube = sin(wv * 3.1416), shade = .28 + .72 * pow(tube, .6);
+    vec3 bc = mix(rc, rn, smoothstep(.75, 1., wv) * .5) * shade;                                    // de una cinta a la otra, un borde que se ve
+    float fadeR = smoothstep(.04, .2, d);
+    // la ola de luz del golpe: recorre las cintas desde el centro hacia el borde
+    float wave = exp(-pow((d - uRing * 1.1) / .13, 2.)) * max(0., 1. - uRing);
+    vec3 a = bc * (.78 + .3 * uLv.y + .22 * uP + .8 * wave) * mix(1., fadeR, .5);
+    float spec = pow(max(0., sin((wv - .38) * 3.1416)), 26.);                                      // el brillo de cada cinta
+    a += mix(rc, vec3(1.), .45) * spec * fadeR * (.35 + .25 * uLv.z + .55 * uP + .6 * wave);
+    float gl = pow(.5 + .5 * sin(an * 3. + uPh * (.5 + .25 * fract(sin(bnd * 12.9) * 437.)) * (mod(bnd, 2.) < 1. ? 1. : -1.) + bnd * 2.1), 4.);
+    a += mix(rc, vec3(1.), .55) * pow(max(0., sin((wv - .38) * 3.1416)), 12.) * gl * fadeR * (.35 + .7 * uLv.z + .4 * uP);   // un brillo que se desliza por cada cinta (unas al derecho, otras al revés)
+    a = mix(a, warm * (.95 + .25 * uVo + .3 * uP), exp(-d * d * 22.));                              // el centro, un sol pequeño que respira con la voz
+    a += warm * exp(-d * d * 6.) * (.04 + .15 * uVo + .15 * uP);
     float m = smoothstep(1.04, .9, d);
     a += mix(uC1, warm, .35) * exp(-pow((d - .975) / (.012 + .01 * uP), 2.)) * (.35 + .5 * uP + .45 * uLv.z);   // el filo del arco, de su color
     float rg = exp(-pow((d - uRing) / .14, 2.)) * max(0., 1. - uRing) * uP;                          // el velo de luz del golpe
-    vec3 col = a + warm * rg * .3;
+    vec3 col = a * smoothstep(1.1, .96, d) + warm * rg * .3;   /* las cintas solo dentro del arco (antes se colaban al cielo por los rayos, en escalones) */
     // los rayos que salen del arco hacia el cielo (llenan la parte de arriba y giran despacio con la canción)
     float sky = smoothstep(.99, 1.06, d), ry = pow(.5 + .5 * sin(an * 16. + uPh * .25), 3.) * (.75 + .25 * sin(an * 7. - uPh * .4));
     float rays = sky * max(0., ry) * exp(-(d - 1.) * 1.1) * (.2 + .12 * uLv.x + .25 * uP) * (uNight > .5 ? 1. : 1.5);
@@ -6650,7 +6666,7 @@ const ARCO_FS = () => `uniform vec2 uRes; uniform float uT, uP, uNight, uRing, u
     vec3 dc = mix(mix(uC1, uC0, smoothstep(.9, 1., d2)), vec3(1.), .35);
     col += dc * (dl * .9 + dg * .45) * smoothstep(1., 1.05, d) * uDbl;
     float al = clamp(m * (.92 + .08 * uLv.x) + rg * .15 + db * uDbl + rays * .6, 0., 1.);
-    float mx = max(col.r, max(col.g, col.b)); col *= (1. - exp(-mx * 1.35)) / max(mx, 1e-4) * 1.05;   /* la luz se comprime: nunca se quema a blanco */
+    float mx = max(col.r, max(col.g, col.b)); if (mx > .82) col *= (.82 + .16 * (1. - exp(-(mx - .82) / .16))) / mx;   /* lo más claro se comprime: guarda su color y nunca se quema a blanco */
     o = vec4(col * al, al);
   }`;
 function drawArco(dt) {
@@ -6663,7 +6679,7 @@ function drawArco(dt) {
   if (pulse.on) S.ring = 0.02; S.ring += dt * S.rt / 0.55;   // el destello del golpe, corto: cae justo en el bombo
   S.enS = (S.enS ?? 0) + (S.en - (S.enS ?? 0)) * (1 - Math.exp(-dt / 0.8));
   // un anillo por tiempo: tranquilo en la estrofa, más vivo en el coro (sin temblar)
-  if (pulse.on) nudgeAdd('arcPh', 0.05); S.ph = (S.ph + dt * S.go * S.rt * 0.625 * (0.7 + 0.6 * S.enS) + nudgeTake('arcPh', dt)) % 6000;   /* sin reinicio visible: una hora de canción no llega */
+  if (pulse.on) nudgeAdd('arcPh', 0.16 + 0.08 * (pulse.k || 0)); S.ph = (S.ph + dt * S.go * S.rt * 0.3 * (0.7 + 0.6 * S.enS) + nudgeTake('arcPh', dt)) % 6000;   /* sin reinicio visible: una hora de canción no llega */
   if (pulse.on) S.nb = (S.nb || 0) + 1;
   if (dropHit || (pulse.on && S.nb % 32 === 0 && dynL > 0.5)) S.dbT = 1;   // la sorpresa: el doble arco
   S.dbT = Math.max(0, (S.dbT || 0) - dt * S.rt / 6); S.dbl = (S.dbl || 0) + (Math.min(1, S.dbT * 2.5) - (S.dbl || 0)) * (1 - Math.pow(0.03, dt));
