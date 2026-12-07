@@ -867,7 +867,7 @@
         <div class="seg" role="group" aria-label="Color del estrobo"><button data-strobe="bw">Blanco y negro</button><button data-strobe="lime">Lima</button><button data-strobe="palette">Paleta</button></div>
       </div>
       <a class="tt-link" href="https://www.tiktok.com/@sientelamusicaco" target="_blank" rel="noopener"><span class="tt-dot"></span><span>Síguenos en TikTok <small>@sientelamusicaco · canciones que se ven</small></span><span aria-hidden="true">↗</span></a>
-      <div id="verNote" style="text-align:center;font-size:11px;opacity:.5;margin-top:8px">Versión 351</div>
+      <div id="verNote" style="text-align:center;font-size:11px;opacity:.5;margin-top:8px">Versión 352</div>
     </div>
   </div>
   <div class="group">
@@ -7486,7 +7486,7 @@ function drawLago3D(dt) {
 // agudos hacen titilar las estrellas; la voz tiñe la luna. En silencio, quieto.
 const fr3 = { prog: null, t: 0, ph: 0, pw: 0.5, kk: 0, fl: 0, foam: 0 };
 function fr3Setup() {
-  fr3.prog = glProgram(`uniform vec2 uRes; uniform float uGray, uNight, uT, uPh, uPw, uKick, uFl, uHi, uVo, uFoam;
+  fr3.prog = glProgram(`uniform vec2 uRes; uniform float uGray, uNight, uT, uPh, uPw, uKick, uFl, uHi, uVo, uFoam; uniform vec3 uStar; uniform vec4 uGul;
     uniform vec3 uSkyT, uSkyH, uCloud, uRock, uGrass, uWarm, uMel, uFog, uDeep, uAcc;
     float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
     float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h2(i), h2(i + vec2(1., 0.)), f.x), mix(h2(i + vec2(0., 1.)), h2(i + vec2(1., 1.)), f.x), f.y); }
@@ -7496,8 +7496,9 @@ function fr3Setup() {
     vec3 Ldir() { return normalize(vec3(.32, uNight > .5 ? .2 : .09, -1.)); }
     // el acantilado: un cabo que entra al mar con paredes casi verticales, pasto arriba, y una costa baja a lo lejos
     float cliff(vec2 xz) {
-      vec2 c = (xz - vec2(-6.5, -21.)) * vec2(1., .7); float d = min(length(c) - 6., (xz.x + 11.) * .8) + 2.4 * fb3(xz * .12);   // un cabo que sale de la costa
-      float top = 4.6 + .6 * vn(xz * .3), wall = smoothstep(1.2, -1.4, d);
+      vec2 c = (xz - vec2(-6.5, -21.)) * vec2(1., .7); float d = min(length(c) - 6., (xz.x + 11.) * .8) + 2.4 * fb3(xz * .12) + .9 * (vn(xz * .45 + 3.) - .5);   // un cabo que sale de la costa, de contorno quebrado
+      float top = 4.5 + .6 * vn(xz * .3), wall = smoothstep(.55, -.75, d);   /* paredes de acantilado casi verticales (antes un domo liso) */
+      wall += .06 * smoothstep(-.2, -1.4, d) * sin((xz.x + xz.y) * 1.7 + d * 3.);   /* repisas y caras talladas en la pared (una onda: liviana) */
       float far_ = smoothstep(55., 90., -xz.y) * (1.5 + 4. * fb3(xz * .03));
       return max(top * wall, far_) - 1.2 + (1. - wall) * .5 * vn(xz * .9) * smoothstep(3., 0., d);   // y piedras sueltas al pie
     }
@@ -7527,13 +7528,17 @@ function fr3Setup() {
     }
     vec3 shadeCliff(vec3 p, vec3 rd, float t) {
       vec2 e = vec2(.3, 0.); vec3 n = normalize(vec3(cliff(p.xz - e.xy) - cliff(p.xz + e.xy), 2. * e.x, cliff(p.xz - e.yx) - cliff(p.xz + e.yx)));
-      float top = smoothstep(.55, .8, n.y) * smoothstep(1.5, 3., p.y);
-      vec3 rk = uRock * (.8 + .28 * smoothstep(.3, .7, vn(vec2((p.x + p.z) * .25, p.y * 2.4)))) * (.94 + .08 * vn(vec2(p.x - p.z, p.y * 3.) * .8));   // la roca en estratos horizontales, pintada en masas
+      float top = smoothstep(.45 + .25 * vn(p.xz * 1.8), .78, n.y) * smoothstep(1.5, 3., p.y);   /* el pasto de arriba, con borde irregular que cuelga sobre la roca */
+      // la roca pintada: estratos horizontales, caras talladas con luz y sombra de color, y grietas verticales hondas
+      float strata = smoothstep(.25, .75, vn(vec2((p.x + p.z) * .16, p.y * 1.7))), face = vn(vec2((p.x - p.z) * .55, p.y * .35) + 7.);
+      float crack = smoothstep(.05, .0, abs(vn(vec2((p.x - p.z) * 1.5 + .25 * sin(p.y * .9), 3.)) - .5)) * (1. - top) * smoothstep(.6, .2, abs(n.y));   /* grietas casi verticales, solo en las paredes */
+      vec3 rk = uRock * (.72 + .34 * strata) * (.86 + .26 * smoothstep(.3, .7, face));
+      rk = mix(rk, rk * mix(vec3(.55, .5, .75), vec3(.6, .45, .5), 1. - uNight), crack * .5);
       vec3 alb = mix(rk, uGrass * (.75 + .4 * vn(p.xz * 1.5)), top);
       vec3 L = Ldir(); float dr = dot(n, normalize(vec3(L.x + .3, .6, L.z + .5))), dif = smoothstep(.0, .35, dr) * .75 + .25 * smoothstep(-.4, .8, dr);
       vec3 c = alb * ((uNight > .5 ? vec3(.14, .17, .34) : vec3(.42, .45, .7)) * (.5 + .5 * n.y) + (uNight > .5 ? vec3(.5, .58, .92) : vec3(1., .8, .58)) * dif * .85);
       // la espuma donde la ola pega contra la roca (la caja la levanta)
-      float foam = smoothstep(.55, .0, p.y) * smoothstep(.45, .75, vn(p.xz * 1.6 + uT * .5) + .35 * uFoam);   // la espuma, solo al pie y en manchas suaves
+      float foam = smoothstep(.45, .0, p.y) * (.35 + .35 * vn(vec2(p.x + p.z, uT * .6) * 1.3) + .3 * uFoam);   /* la espuma: una franja continua que rompe contra la roca (no manchas) */
       c = mix(c, vec3(.92, .95, 1.) * (uNight > .5 ? .7 : 1.), foam * .45);
       float fg = 1. - exp(-t * .012); return mix(c, uFog, fg * fg * .9);
     }
@@ -7569,9 +7574,15 @@ function fr3Setup() {
         vec3 L = Ldir(); float sp = pow(max(dot(rr, L), 0.), 90.) * smoothstep(.4, .9, vn(w * vec2(2.5, 12.) + uT * vec2(.6, 0.)));
         col += (uNight > .5 ? vec3(1., .95, .85) : vec3(1., .82, .55)) * sp * (1.3 + 3. * uFl + 3. * uKick);
         // la espuma blanca al pie del acantilado
-        float near_ = cliff(w); col = mix(col, vec3(.9, .94, 1.) * (uNight > .5 ? .65 : 1.), smoothstep(-.9, -.1, near_) * smoothstep(.25, .95, vn(w * 2.2 + uT * .5) + .3 * uFoam) * .42);   /* espuma suave, sin manchas blancas */
+        float near_ = cliff(w); col = mix(col, vec3(.9, .94, 1.) * (uNight > .5 ? .65 : 1.), smoothstep(-.9, -.1, near_) * (.25 + .25 * vn(w * 1.1 + uT * .4) + .3 * uFoam) * .55);   /* la espuma que rodea la roca: continua y suave */
         float fg = 1. - exp(-tW * .016); col = mix(col, uFog, fg * fg * .85);
-      } else col = sky(rd);
+      } else { col = sky(rd);
+        vec2 sp_ = vec2(vUv.x * asp, vUv.y);
+        if (uStar.z > 0.) { vec2 dir = vec2(-.42, -.2), hd = uStar.xy + dir * uStar.z, dn_ = normalize(dir), v_ = sp_ - hd; float len = .24 * sin(3.1416 * uStar.z) + .01, tt_ = clamp(dot(v_, -dn_) / len, 0., 1.), dd = length(v_ + dn_ * tt_ * len);
+          col += vec3(.95, .97, 1.) * (smoothstep(mix(.0045, .0007, tt_), 0., dd) * pow(1. - tt_, 1.6) + exp(-dot(v_, v_) / .00003)) * sin(3.1416 * uStar.z) * uNight; }   /* la estrella fugaz del coro */
+        if (uGul.w > 0. && uNight < .5) for (int i = 0; i < 3; i++) { float fi = float(i); vec2 c = uGul.xy + vec2(-.07 * fi, .03 * sin(fi * 2.1) - .02 * fi), q = (sp_ - c) / (.018 - .003 * fi);
+          float fl = sin(uT * 7. + fi * 1.7) * .35, yw = abs(q.x) * (.3 + fl) - q.x * q.x * .45, dd = abs(q.y - yw);   /* gaviotas: dos alas curvas que aletean */
+          col = mix(col, vec3(.25, .22, .3), smoothstep(.16, .06, dd) * step(abs(q.x), 1.) * uGul.w * .85); } }
       // el haz del faro: gira, atraviesa la bruma (con polvo de luz) y crece con los graves
       float tMax = min(min(tH, tW), min(tT, 140.));
       for (int k = 0; k < 2; k++) {   // dos haces opuestos, como los faros de verdad
@@ -7598,7 +7609,15 @@ function drawLuz3D(dt) {
   fr3.t += dt * musicGate * (0.6 + 0.6 * energy);
   if (pulse.hit) { fr3.kk = Math.min(1, fr3.kk + (0.7 + 0.3 * pulse.k) * pulse.w); nudgeAdd('faro', (0.35 + 0.25 * pulse.k) * pulse.w); }
   fr3.kk = ease(fr3.kk, 0, 0.3);
-  fr3.ph += dt * musicGate * (Math.PI * 2 / (per * 8)) + nudgeTake('faro', dt);   // el haz va y viene cada dos compases, con un empujón en cada bombo
+  { let tg = 1 / Math.max(0.25, Math.min(1.2, tempo.period || 0.5)); const cur = fr3.rt || 2;   /* el tempo en la misma octava y con calma: el haz nunca frena ni acelera de golpe */
+    while (tg < 1.25) tg *= 2; while (tg > 2.6) tg /= 2;
+    for (const c of [tg / 2, tg * 2]) if (c >= 1 && c <= 3 && Math.abs(Math.log(c / cur)) < Math.abs(Math.log(tg / cur))) tg = c;
+    fr3.rt = cur + (tg - cur) * (1 - Math.pow(0.85, dt)); }
+  fr3.ph += dt * musicGate * (Math.PI * 2 * fr3.rt / 8) + nudgeTake('faro', dt);
+  // sorpresas del coro: de noche una estrella fugaz, de día una bandada de gaviotas (cada tanto, nunca seguidas)
+  if (pulse.on && dynL > 0.6 && musicGate > 0.5 && time - (fr3.surAt ?? -99) > 14) { fr3.surAt = time; if (night) fr3.star = { x: (0.35 + Math.random() * 0.5) * (W / H), y: 0.82 + Math.random() * 0.1, t: 0.001 }; else fr3.gul = { x: -0.1, y: 0.72 + Math.random() * 0.15, t: 0 }; }
+  if (fr3.star) { fr3.star.t += dt / ((1 / fr3.rt) * 1.6) * musicGate; if (fr3.star.t >= 1) fr3.star = null; }
+  if (fr3.gul) { fr3.gul.t += dt / 9; fr3.gul.x += dt * 0.085 * (W / H < 1 ? 0.8 : 1.2); if (fr3.gul.t >= 1) fr3.gul = null; }   // el haz va y viene cada dos compases, con un empujón en cada bombo
   fr3.pw = ease(fr3.pw, (0.35 + 0.65 * Math.min(1, bandX(0, 10) * 1.3)) * musicGate, 0.25);
   fr3.fl = Math.max(fr3.fl * Math.exp(-dt / 0.3), attHit(10, 40));
   fr3.foam = Math.max(fr3.foam * Math.exp(-dt / 0.4), hits.snare ? 1 : 0, attHit(40, BANDS) * 0.6);
@@ -7610,7 +7629,7 @@ function drawLuz3D(dt) {
   const [cw, ch] = glCanvas(0.9), p = fr3.prog;
   gl.useProgram(p.pr); gl.uniform1f(p.u.uGray, Math.min(1, colorTick.gray || 0));
   gl.uniform2f(p.u.texel, 1 / cw, 1 / ch); gl.uniform2f(p.u.uRes, cw, ch); gl.uniform1f(p.u.uNight, night ? 1 : 0); gl.uniform1f(p.u.uT, fr3.t);
-  gl.uniform1f(p.u.uPh, fr3.ph); gl.uniform1f(p.u.uPw, fr3.pw); gl.uniform1f(p.u.uKick, fr3.kk * (state.noFlash ? 0.5 : 1)); gl.uniform1f(p.u.uFl, fr3.fl); gl.uniform1f(p.u.uHi, bandX(38, BANDS) * musicGate); gl.uniform1f(p.u.uVo, Math.min(1, voice * 1.4)); gl.uniform1f(p.u.uFoam, fr3.foam);
+  gl.uniform1f(p.u.uPh, fr3.ph); gl.uniform3f(p.u.uStar, fr3.star ? fr3.star.x : 0, fr3.star ? fr3.star.y : 0, fr3.star ? fr3.star.t : 0); gl.uniform4f(p.u.uGul, fr3.gul ? fr3.gul.x : 0, fr3.gul ? fr3.gul.y : 0, 0, fr3.gul ? Math.sin(Math.PI * fr3.gul.t) * 1.4 : 0); gl.uniform1f(p.u.uPw, fr3.pw); gl.uniform1f(p.u.uKick, fr3.kk * (state.noFlash ? 0.5 : 1)); gl.uniform1f(p.u.uFl, fr3.fl); gl.uniform1f(p.u.uHi, bandX(38, BANDS) * musicGate); gl.uniform1f(p.u.uVo, Math.min(1, voice * 1.4)); gl.uniform1f(p.u.uFoam, fr3.foam);
   gl.uniform3fv(p.u.uSkyT, U.skyT); gl.uniform3fv(p.u.uSkyH, U.skyH); gl.uniform3fv(p.u.uCloud, U.cloud); gl.uniform3fv(p.u.uRock, U.rock); gl.uniform3fv(p.u.uGrass, U.grass);
   gl.uniform3fv(p.u.uWarm, U.warm); gl.uniform3fv(p.u.uMel, melodyColor().map(v => v / 255)); gl.uniform3fv(p.u.uFog, U.fog); gl.uniform3fv(p.u.uDeep, U.deep); gl.uniform3fv(p.u.uAcc, bl([0.6, 0.19, 0.15], tone(RGB[0], 36, 40, 60), 0.25));   /* rayas de faro clásico: rojo ladrillo apagado y crema */
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);
