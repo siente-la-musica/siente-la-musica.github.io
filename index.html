@@ -867,7 +867,7 @@
         <div class="seg" role="group" aria-label="Color del estrobo"><button data-strobe="bw">Blanco y negro</button><button data-strobe="lime">Lima</button><button data-strobe="palette">Paleta</button></div>
       </div>
       <a class="tt-link" href="https://www.tiktok.com/@sientelamusicaco" target="_blank" rel="noopener"><span class="tt-dot"></span><span>Síguenos en TikTok <small>@sientelamusicaco · canciones que se ven</small></span><span aria-hidden="true">↗</span></a>
-      <div id="verNote" style="text-align:center;font-size:11px;opacity:.5;margin-top:8px">Versión 354</div>
+      <div id="verNote" style="text-align:center;font-size:11px;opacity:.5;margin-top:8px">Versión 355</div>
     </div>
   </div>
   <div class="group">
@@ -6359,14 +6359,14 @@ const DUNAS_FS = () => `uniform vec2 uRes; uniform float uT, uP, uNight, uVo, uF
   ${GLSL_NOISE}
   ${GLSL_COVER}
   // el perfil de una duna: ladera larga al viento y cresta suave; avanza solo con la música
-  float D_(float x, float fk) { float a = (x + uPh * (.04 + fk * .035)) * (1.1 + fk * .13) + fk * 3.7;   /* las dunas quietas; la vista avanza: las cercanas pasan más rápido (profundidad) */
+  float D_(float x, float fk) { float a = (x + uPh * (.04 + fk * .035)) * (1.1 + (6. - fk) * .28) + fk * 3.7;   /* las lejanas, más pequeñas y seguidas (la del fondo era casi una línea) */   /* las dunas quietas; la vista avanza: las cercanas pasan más rápido (profundidad) */
     return .55 * (1. - pow(abs(sin(a)), 1.6)) + .3 * (1. - pow(abs(sin(a * .53 + 1.3)), 2.)) + .08 * sin(a * 2.3 + fk); }
   float meteor(vec2 pq, vec2 hd, vec2 dir, float len) { vec2 dn_ = normalize(dir), v_ = pq - hd; float t = clamp(dot(v_, -dn_) / max(len, 1e-4), 0., 1.), dd = length(v_ + dn_ * t * len);
     return smoothstep(mix(.0042, .0006, t), 0., dd) * pow(1. - t, 1.6) + exp(-dot(v_, v_) / .00003) * 1.2 + exp(-dot(v_, v_) / .0005) * .25; }
   void main() {
     float asp = uRes.x / uRes.y, px = 1.5 / uRes.y; vec2 uv = vUv, p = vec2(uv.x * asp, uv.y);
     // de día, el calor del desierto: el aire ondula sobre el horizonte (más con los agudos)
-    { float hb = exp(-pow((uv.y - .6) / .07, 2.)) * (1. - uNight); p.x += hb * (.0016 + .003 * uLv.z) * sin(uv.y * 260. + uT * 7. + sin(p.x * 30.) * 2.); }
+    float shx = exp(-pow((uv.y - .6) / .07, 2.)) * (1. - uNight) * (.0016 + .003 * uLv.z) * sin(uv.y * 260. + uT * 7. + sin(p.x * 30.) * 2.);   /* el calor ondula la arena del horizonte (no el sol) */
     // el cielo: degradado del atardecer (de noche, azul hondo con estrellas) y la portada asomando
     vec3 col = mix(uSky0, uSky1, smoothstep(.45, 1., uv.y));
     col = mix(col, withCover(col), .35);
@@ -6378,23 +6378,25 @@ const DUNAS_FS = () => `uniform vec2 uRes; uniform float uT, uP, uNight, uVo, uF
     col = mix(col, mix(uSun, vec3(1., .97, .9), .35 + .3 * uNight), smoothstep(R + px, R - px, sd));
     if (uStar.z > 0.) { vec2 dir = vec2(-.42, -.2); col += vec3(.95, .97, 1.) * meteor(p, uStar.xy + dir * uStar.z, dir, .22 * sin(3.1416 * uStar.z) + .01) * sin(3.1416 * uStar.z) * uNight; }   /* la estrella fugaz del coro */
     // el destello de calor del bombo: una franja de luz cálida que recorre el horizonte
-    col += mix(uSun, vec3(1.), .25) * exp(-pow((uv.y - .62) / .05, 2.)) * uP * (.35 + .25 * (1. - uNight)) * (.6 + .4 * sin(p.x * 3. - uPh * .3));
+    col += mix(uSun, vec3(1.), .25) * exp(-pow((uv.y - .62) / .08, 2.)) * uP * (.35 + .25 * (1. - uNight)) * (.6 + .4 * sin(p.x * 3. - uPh * .3));
     if (uNight > .5) { vec2 g = p * 70.; vec2 id = floor(g); float st = step(.985, h(id)) * smoothstep(.3, 0., length(fract(g) - .5)) * smoothstep(.5, .75, uv.y) * smoothstep(R * 1.3, R * 2., sd);   /* sin estrellas sobre la luna */
       col += vec3(.9, .92, 1.) * st * (.4 + .6 * sin(uT * (1. + h(id + 3.) * 3.) + h(id) * 30.) * .5 + .3 * uLv.z); }
     // las dunas, de adelante hacia atrás: se dibuja solo lo que se ve (la de adelante tapa a las demás) y el viento queda sobre su cresta
     vec3 acc = vec3(0.); float al = 0.;
-    for (int k = 6; k >= 0; k--) { float fk = float(k), base = .6 - fk * .085, lk = uL[k + 1], far = fk / 6.;
-      float amp = (.075 + .05 * fk), top = base - amp * .35 + amp * D_(p.x, fk);   /* la arena no sube ni baja con la música */
-      float xs = p.x + uPh * (.04 + fk * .035), hz = uv.y - top;
+    for (int k = 6; k >= 0; k--) { float fk = float(k), base = .6 - fk * .085, lk = uL[k + 1], far = 1. - fk / 6.;   /* la 0 es la del fondo (antes al revés: el fondo sin bruma y el frente lavado) */
+      vec2 pq = vec2(p.x + shx, p.y);
+      float amp = (.075 + .05 * fk), top = base - amp * .35 + amp * D_(pq.x, fk);   /* la arena no sube ni baja con la música */
+      float xs = pq.x + uPh * (.04 + fk * .035), hz = uv.y - top;
       if (hz > px) {   // por encima de esta cresta: el viento que el bombo levanta de ella (arena como humo dorado)
         float wk = uP * exp(-pow((fk - uBeat) / 1.2, 2.));
         if (wk > .02 && hz < .16) { float wind = smoothstep(.0, .012, hz) * exp(-hz / (.035 + .02 * fk)) * (.45 + .55 * fbm(vec2(xs * 9. - uPh * 1.2 - hz * 30., hz * 40. + fk)));
           float wa = clamp(wind * wk * .95 * (1. - far * .4), 0., .85); acc += (1. - al) * wa * mix(uW0, uSun, .35); al += (1. - al) * wa; }
         continue; }
-      float d = -hz, e = .004;
-      float sl = (D_(p.x + e, fk) - D_(p.x - e, fk)) / (2. * e) * amp;                 // la pendiente
-      vec2 nrm = normalize(vec2(-sl, 1.)), Ld = normalize(vec2(sc.x - p.x, sc.y - top + .25));   /* luz de verdad desde el sol: continua, sin cortes */
-      float lit = smoothstep(.55, 1., dot(nrm, Ld));
+      float d = -hz, e = .022;   /* la pendiente sobre un tramo más ancho: suave */
+      float sl = (D_(pq.x + e, fk) - D_(pq.x - e, fk)) / (2. * e) * amp;                 // la pendiente
+      vec2 nrm = normalize(vec2(-sl, 1.)), Ld = normalize(vec2(sc.x - pq.x, sc.y - top + .25));   /* luz de verdad desde el sol: continua, sin cortes */
+      float lit = mix(.55, smoothstep(.45, 1., dot(nrm, Ld)), .5 * (1. - smoothstep(.02, .22, d)))   /* la pendiente solo marca cerca de la cresta (si no, la sombra caía en franjas verticales) */
+                + .2 * exp(-pow((pq.x - sc.x) / (.55 * max(asp, .6)), 2.)) - .08;   /* y la arena se aclara hacia el sol, en un degradado suave */
       vec3 sand = mix(uW1, uW0, lit);                                                  // lado al sol cálido, lado en sombra de color
       sand = mix(sand, uW2, smoothstep(.0, .25, d) * .5);                              // más abajo, la arena más honda
       float rp = sin(d * 55. + 1.6 * sin(xs * 4. + fk) + 3. * n(vec2(xs * 3., d * 8.) + fk) - uPh * .4);   /* ondulaciones del viento: curvas y suaves */
@@ -6405,7 +6407,7 @@ const DUNAS_FS = () => `uniform vec2 uRes; uniform float uT, uP, uNight, uVo, uF
       // la cresta: un filo de luz que brilla con el bombo; granos que destellan con los agudos
       float crest = exp(-d / (px * 3.)) * (.25 + .5 * lit);
       sand += mix(uSun, vec3(1.), .4) * crest * (.25 + .9 * uP * exp(-pow((fk - uBeat) / .8, 2.)) + .2 * lk);
-      sand *= 1. + .16 * uP * (.4 + .6 * lit);   /* cada bombo: la luz del sol baña las dunas (más el lado que lo mira) */
+      sand *= 1. + .26 * uP * (.4 + .6 * lit);   /* cada bombo: la luz del sol baña las dunas (más el lado que lo mira) */
       vec2 gq = vec2(xs, d) * uRes.y * .11, gi = floor(gq); float gr = step(.985, h(gi + fk * 7.)) * smoothstep(.35, .05, length(fract(gq) - .5)) * smoothstep(.012, 0., d) * (.5 + .5 * sin(uT * 6. + h(gi) * 40.));
       sand += uSun * gr * uLv.z * .8;
       sand = mix(sand, mix(uSky0, uSun, .2), far * far * .35);                          // la bruma de la distancia
@@ -6422,7 +6424,8 @@ function drawDunas(dt) {
   const S = PAI.dun, night = state.theme === 'dark', P = Math.max(0, pulse.x); paiLevels(S, dt);
   const cov = (t, l) => paiTone(mix(t), l, 50, 85);
   if (pulse.on && musicGate > 0.3) S.sg = 1; S.sg = (S.sg || 0) * Math.exp(-dt * 7);   // cada bombo da un empujón suave al viento de las dunas
-  S.ph = (S.ph || 0) + dt * S.go * (0.35 + 0.9 * S.en) * (1 + 0.35 * S.sg);   /* avance parejo que sigue la energía; el bombo apenas empuja (sin acelerones) */
+  S.spd = (S.spd ?? 0.6) + ((0.35 + 0.9 * S.en) - (S.spd ?? 0.6)) * (1 - Math.exp(-dt / 1.2));   /* la fuerza, suavizada: acelera y suelta sin temblar */
+  S.ph = (S.ph || 0) + dt * S.go * S.spd * (1 + 0.35 * S.sg);   /* avance parejo que sigue la energía; el bombo apenas empuja (sin acelerones) */
   if (pulse.on) S.beat = 7; S.beat = Math.max(-3, (S.beat ?? -3) - dt * 30);   /* el golpe toca enseguida la duna de adelante */   // el golpe cruza las olas en ~0,3 s (cae en su tiempo)
   S.L = S.L || new Float32Array(9); for (let k = 0; k < 9; k++) { const a = Math.floor((8 - k) / 9 * BANDS * 0.85), v = bandX(a, a + Math.ceil(BANDS / 10)); S.L[k] += (v - S.L[k]) * (1 - Math.pow(v > S.L[k] ? 0.001 : 0.05, dt)); const h = attHit(a, a + Math.ceil(BANDS / 10)); if (h > 0) S.L[k] = Math.min(1.4, S.L[k] + 0.35 + 0.35 * h); }   // cada nota de su parte (piano, sinte, voz) levanta su ola
   const pal = night ? { s0: [0.1, 0.12, 0.28], s1: [0.02, 0.03, 0.1], sun: [0.85, 0.88, 1], w0: [0.42, 0.46, 0.72], w1: [0.1, 0.1, 0.26] }   // de noche: desierto azul bajo la luna
