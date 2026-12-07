@@ -867,7 +867,7 @@
         <div class="seg" role="group" aria-label="Color del estrobo"><button data-strobe="bw">Blanco y negro</button><button data-strobe="lime">Lima</button><button data-strobe="palette">Paleta</button></div>
       </div>
       <a class="tt-link" href="https://www.tiktok.com/@sientelamusicaco" target="_blank" rel="noopener"><span class="tt-dot"></span><span>Síguenos en TikTok <small>@sientelamusicaco · canciones que se ven</small></span><span aria-hidden="true">↗</span></a>
-      <div id="verNote" style="text-align:center;font-size:11px;opacity:.5;margin-top:8px">Versión 350</div>
+      <div id="verNote" style="text-align:center;font-size:11px;opacity:.5;margin-top:8px">Versión 351</div>
     </div>
   </div>
   <div class="group">
@@ -12405,7 +12405,7 @@ function drawIcons(dt) {
 // de luz que recorre la ciudad; el vuelo va al ritmo de la canción y la voz tiñe la luna. En silencio, quieta.
 const city = { prog: null, t: 0, lv: new Float32Array(6), fl: new Float32Array(6), wave: -9, wk: 0, bank: 0, glow: 0, lan: [], birds: [], beats: 0 };
 function citySetup() {
-  city.prog = glProgram(`uniform vec2 uRes; uniform float uGray, uNight, uT, uKick, uWave, uHi, uVo, uBank, uGlow, uBar; uniform float uLv[6]; uniform float uFl[6];
+  city.prog = glProgram(`uniform vec2 uRes; uniform float uGray, uNight, uT, uKick, uWave, uHi, uVo, uBank, uGlow, uBar; uniform vec4 uFw[4]; uniform vec3 uFwC[4], uFlash; uniform float uLv[6]; uniform float uFl[6];
     uniform vec3 uSkyT, uSkyH, uCloud, uR0, uR1, uR2, uWall, uWarm, uMel, uFog;
     const float S = 5.;
     float h1(float n) { return fract(sin(n * 127.1) * 43758.5453); }
@@ -12443,10 +12443,10 @@ function citySetup() {
         if (rf < .01) {   // techo plano: una cornisa que sobresale un poco
           // la azotea: un pretil alrededor del borde (terraza) y, en algunas, una jardinera con plantas
           roof = sdBox(q - vec3(0., hh + .05, 0.), vec3(hb.x + .04, .05, hb.y + .04));
-          if (r2.z > .45) { float pl = sdBox(q - vec3(0., hh + .2, (r.y > .5 ? 1. : -1.) * (hb.y - .2)), vec3(hb.x - .2, .1, .1)) - .03; if (pl < res.x) res = vec2(pl, 4.); }
-          if (r2.y > .2 && hb.x > .7 && hb.y > .7) { vec2 tc = vec2((r.x > .6 ? 1. : -1.) * (hb.x - .42), (r.z > .5 ? 1. : -1.) * (hb.y - .42));   /* en la azotea: el tanque del agua y el cuarto de la escalera */
-            float tk = max(length(q.xz - tc) - .24, abs(q.y - (hh + .5)) - .28) - .02; if (tk < res.x) res = vec2(tk, 7.);
-            float sb = sdBox(q - vec3(-tc.x * .45, hh + .34, -tc.y * .55), vec3(.3, .26, .34)) - .02; if (sb < res.x) res = vec2(sb, 5.); }
+          if (r2.z > .62) { float pl = sdBox(q - vec3(0., hh + .2, (r.y > .5 ? 1. : -1.) * (hb.y - .2)), vec3(hb.x * (.45 + .4 * r2.x) - .2, .1, .1)) - .03; if (pl < res.x) res = vec2(pl, 4.); }   /* jardinera solo en algunas, de distinto largo */
+          if (hb.x > .7 && hb.y > .7) { vec3 r3 = h3(id + 41.); vec2 tc = vec2((r3.x > .5 ? 1. : -1.) * (hb.x - .38 - .25 * r3.y), (r3.z > .5 ? 1. : -1.) * (hb.y - .38 - .2 * r.z));   /* cada azotea distinta: tanque, cuarto de escalera, los dos o ninguno, en su propio sitio */
+            if (r3.y > .35) { float tr = .19 + .08 * r3.z, th = .22 + .1 * r3.x; float tk = max(length(q.xz - tc) - tr, abs(q.y - (hh + .22 + th)) - th) - .02; if (tk < res.x) res = vec2(tk, 7.); }
+            if (r3.z > .45) { vec2 sc_ = vec2(-tc.x * (.3 + .4 * r3.x), -tc.y * (.35 + .3 * r3.y)); float sb = sdBox(q - vec3(sc_.x, hh + .3 + .06 * r3.y, sc_.y), vec3(.24 + .12 * r3.x, .22 + .06 * r3.y, .26 + .1 * r3.z)) - .02; if (sb < res.x) res = vec2(sb, 5.); } }
           if (roof < res.x) res = vec2(roof, 2.); roof = 1e3;
         } else if (tw > .5) {   // techo en punta de cuatro aguas
           roof = max(sdBox(rq - vec3(0., hh + rf * .5, 0.), vec3(rb.x, rf * .5, rb.y)), (max(abs(rq.x) / rb.x, abs(rq.z) / rb.y) * rf + rq.y - hh - rf) / sqrt(1. + rf * rf / (rb.x * rb.x)));
@@ -12483,6 +12483,7 @@ function citySetup() {
         float n = fbm(cp * .07), sh = fbm(cp * .07 + vec2(.05, -.08)), ew = .03 + .22 * (1. - smoothstep(.06, .4, y)), m = smoothstep(.55 - ew * .3, .58 + ew, n) * smoothstep(.07, .32, y);   /* lejos, el borde se suaviza (sin escalones) */
         vec3 cc = mix(uCloud * .7, uCloud * 1.08, clamp((n - sh) * 5. + .55, 0., 1.)) + uWarm * (.05 + .25 * uNight) * smoothstep(.35, .05, y);
         c = mix(c, cc, m * .9); cm_ = m; }
+      c += uFlash * (.08 + .55 * cm_) * smoothstep(.0, .35, y);   /* los fuegos iluminan las nubes */
       if (uNight > .5) { vec2 g = rd.xz / max(y, .05) * 30.; vec2 id = floor(g); float st = step(.985, h2(id)) * smoothstep(.35, 0., length(fract(g) - .5)) * smoothstep(.08, .3, y);
         c += vec3(1., .95, .85) * st * (.3 + .7 * h2(id + floor(uT * 2.)) * (.4 + uHi)) * (1. - .95 * cm_); }   /* las estrellas, detrás de las nubes */
       // la luna (de noche) o el sol bajo de la tarde
@@ -12505,7 +12506,15 @@ function citySetup() {
       for (int i = 0; i < 120; i++) { vec3 q = ro + rd * t; h = map(q); if (h.x < .0035 * t) { hit = true; break; } if (t > 125.) break;   /* a lo lejos, la bruma tapa el detalle: menos precisión */
         vec2 l = mod(q.xz, S) - S * .5, te = (sgn * S * .5 - l) / (rd.xz + sgn * 1e-6); t += min(h.x * .9, min(te.x, te.y) + .03); }
       vec3 col;
-      if (!hit) col = mix(sky(rd), mix(uFog, uSkyH, .6), (1. - smoothstep(-.02, .12, rd.y)) * .9);
+      if (!hit) { col = mix(sky(rd), mix(uFog, uSkyH, .6), (1. - smoothstep(-.02, .12, rd.y)) * .9);
+        // los fuegos artificiales del coro: estallan en anillos de chispas que caen, con los colores de la portada
+        for (int k = 0; k < 4; k++) { vec4 F = uFw[k]; if (F.z <= 0. || F.z >= 1.) continue;
+          float ag = F.z, sz = min(asp, 1.) * (.1 + .045 * fract(F.w * 7.3)); vec2 c0 = vec2(F.x, F.y - ag * ag * .035);
+          vec2 d = (vUv - c0) * vec2(asp, 1.); float ln = length(d), r = sz * (1. - pow(1. - ag, 2.2)), an = atan(d.y, d.x);
+          float spk = pow(.5 + .5 * cos(an * 22. + F.w * 6.2832), 40.) + .5 * pow(.5 + .5 * cos(an * 13. - F.w * 3.), 50.);   /* chispas en puntos */
+          float ring = exp(-pow((ln - r) / (.004 + .01 * ag), 2.)) * spk, trail = exp(-pow((ln - r * .9) / (.008 + .02 * ag), 2.)) * spk * .3 * smoothstep(.15, .5, ag);   /* la chispa y una estela corta que cae */
+          float fade = pow(1. - ag, 1.8), core = exp(-ln * ln / (.0012 + .02 * ag)) * pow(1. - ag, 5.);
+          col += uFwC[k] * ((ring + trail) * 2.4 + core * 1.4) * fade + mix(uFwC[k], vec3(1.), .5) * ring * .5 * fade * step(ag, .4); } }
       else {
         vec3 p = ro + rd * t, n = nrm(p); float mat = h.y;
         vec2 id = floor(p.xz / S), l = mod(p.xz, S) - S * .5; vec3 r = h3(id), r2 = h3(id + 17.);
@@ -12600,7 +12609,9 @@ function citySetup() {
           vec2 cid = floor(p.xz / S + .5); int li = int(h2(cid * 1.7) * 5.99); float llv = uLv[0];   /* cada farol escucha su parte de la música */
           for (int k = 1; k < 6; k++) if (k == li) llv = uLv[k];
           float lon = smoothstep(0., .12, .08 + .72 * llv + .12 * uGlow - h2(cid + floor(uBar) * vec2(2.3, 5.1)));   /* en cada compás unos se apagan y otros se prenden */
-          col += uWarm * exp(-ld * ld * .8) * (.06 + lon * (.25 + .8 * llv + .55 * uKick + .9 * uKick * exp(-pow((p.z - uWave) / 9., 2.)))) * (mat < 1.5 ? 1. : .35); }
+          float rs_ = .75 + .5 * h2(cid + 3.1), ik_ = .7 + .55 * h2(cid + 8.3);   /* cada farol con su tamaño y su fuerza (no una cuadrícula de círculos iguales) */
+          col += uWarm * exp(-ld * ld * .8 / (rs_ * rs_)) * ik_ * (.06 + lon * (.25 + .8 * llv + .55 * uKick + .9 * uKick * exp(-pow((p.z - uWave) / 9., 2.)))) * (mat < 1.5 ? 1. : .35); }
+        col += uFlash * .07 * (.4 + .6 * max(n.y, 0.));   /* el resplandor de los fuegos sobre los techos */
         // la bruma: profundidad (lo lejano se funde con el cielo del horizonte)
         float fg = 1. - exp(-t * (uNight > .5 ? .02 : .014));
         vec3 fogC = mix(uFog, uSkyH, .6);
@@ -12621,7 +12632,12 @@ function drawCity(dt) {
   const per = Math.max(0.3, Math.min(1, tempo.period || 0.5));
   // el vuelo va al ritmo de la canción: más rápido en lo fuerte; cada bombo lo empuja (repartido, sin tirones)
   if (pulse.hit) { nudgeAdd('city', (0.05 + 0.06 * pulse.k) * pulse.w); city.wave = -city.t - 42; city.wk = Math.min(1, city.wk + (0.7 + 0.3 * pulse.k) * pulse.w); }   // la ola de luz nace al fondo del pueblo
-  city.t += dt * musicGate * (0.12 + 0.55 * energy + 0.2 * dynL) * (0.5 / per) + nudgeTake('city', dt);
+  { let tg = 1 / Math.max(0.25, Math.min(1.2, tempo.period || 0.5)); const cur = city.rt || 2;   /* el tempo en la misma octava y con calma (sin cambios bruscos del vuelo) */
+    while (tg < 1.25) tg *= 2; while (tg > 2.6) tg /= 2;
+    for (const c of [tg / 2, tg * 2]) if (c >= 1 && c <= 3 && Math.abs(Math.log(c / cur)) < Math.abs(Math.log(tg / cur))) tg = c;
+    city.rt = cur + (tg - cur) * (1 - Math.pow(0.85, dt)); }
+  city.en = ease(city.en || 0, 0.12 + 0.55 * Math.min(1, energy) + 0.2 * dynL, 1.2);   // la fuerza de la canción, suavizada: el vuelo acelera y suelta sin tirones
+  city.t += dt * musicGate * city.en * 0.5 * city.rt + nudgeTake('city', dt);
   city.wave += dt * 48; city.wk = ease(city.wk, 0, 0.6);   // y viaja por las calles hacia la cámara (~1,3 s)
   const bands = [[38, BANDS], [30, 40], [22, 32], [14, 24], [6, 16], [0, 8]];   // de lejos (agudos) a cerca (graves)
   for (let i = 0; i < 6; i++) { const [a, b] = bands[i]; city.lv[i] = ease(city.lv[i], Math.min(1, Math.pow(bandX(a, b), 1.2) * (0.4 + 1.0 * dynL)) * musicGate, 0.15);   /* sigue más de cerca la fuerza de la música */
@@ -12635,16 +12651,26 @@ function drawCity(dt) {
     ? { skyT: bl([0.03, 0.05, 0.15], tone(RGB[1], 12), 0.35), skyH: bl([0.22, 0.15, 0.32], tone(RGB[0], 26), 0.35), cloud: bl([0.3, 0.33, 0.48], tone(RGB[1], 42), 0.3),
         r0: bl([0.3, 0.17, 0.2], tone(RGB[0], 24, 20, 40), 0.3), r1: bl([0.16, 0.22, 0.26], tone(RGB[1], 22, 20, 40), 0.3), r2: bl([0.24, 0.2, 0.26], tone(RGB[2], 22, 20, 40), 0.3),   // de noche, tejados más neutros: así se lee el cálido de las ventanas contra el frío de la luna
         wall: [0.38, 0.36, 0.46], warm: [1, 0.7, 0.36], fog: bl([0.1, 0.1, 0.22], tone(RGB[1], 18), 0.3) }   /* la noche, honda: así brillan las ventanas */
-    : { skyT: bl([0.3, 0.52, 0.88], tone(RGB[1], 58), 0.2), skyH: bl([0.98, 0.88, 0.74], tone(RGB[0], 84), 0.2), cloud: [1, 0.97, 0.94],
+    : { skyT: bl([0.2, 0.42, 0.86], tone(RGB[1], 52), 0.18), skyH: bl([0.96, 0.82, 0.66], tone(RGB[0], 80), 0.18), cloud: [0.98, 0.95, 0.92],   /* cielo de día azul arriba y cálido abajo (no lavado) */
         r0: bl([0.8, 0.36, 0.24], tone(RGB[0], 46), 0.2), r1: bl([0.24, 0.54, 0.56], tone(RGB[1], 44), 0.2), r2: bl([0.66, 0.3, 0.26], tone(RGB[2], 44), 0.15),
         wall: [0.96, 0.9, 0.8], warm: [1, 0.82, 0.5], fog: bl([0.8, 0.84, 0.92], tone(RGB[1], 84), 0.2) };
-  const [cw, ch] = glCanvas(state.theme === 'dark' ? 0.78 : 1), p = city.prog;   /* de día, a resolución completa: sin escalones en los bordes */   /* con el suavizado al ampliar no se nota y va más fluida */
+  const [cw, ch] = glCanvas(state.theme === 'dark' ? 0.78 : 0.9), p = city.prog;   /* de día al 90 % (suavizado al ampliar): sin escalones y bastante más liviana */   /* de día, a resolución completa: sin escalones en los bordes */   /* con el suavizado al ampliar no se nota y va más fluida */
   gl.useProgram(p.pr); gl.uniform1f(p.u.uGray, Math.min(1, colorTick.gray || 0));
   gl.uniform2f(p.u.texel, 1 / cw, 1 / ch); gl.uniform2f(p.u.uRes, cw, ch); gl.uniform1f(p.u.uNight, night ? 1 : 0);
   if (pulse.on && !pulse.melo) city.beats = (city.beats || 0) + 1; gl.uniform1f(p.u.uBar, Math.floor((city.beats || 0) / 4));
   gl.uniform1f(p.u.uT, city.t); gl.uniform1f(p.u.uKick, city.wk * (state.noFlash ? 0.5 : 1)); gl.uniform1f(p.u.uWave, city.wave);
   gl.uniform1f(p.u.uHi, bandX(38, BANDS) * musicGate); gl.uniform1f(p.u.uVo, Math.min(1, voice * 1.4)); gl.uniform1f(p.u.uBank, city.bank); gl.uniform1f(p.u.uGlow, city.glow);
   gl.uniform1fv(p.u['uLv[0]'], city.lv); gl.uniform1fv(p.u['uFl[0]'], city.fl);
+  // fuegos artificiales de noche: en lo fuerte del coro, cada dos golpes uno (y tres juntos en el drop); se apagan solos
+  city.fw = city.fw || [];
+  if (night && musicGate > 0.5) {
+    const spawn = () => { const ci = Math.floor(Math.random() * 3), c = RGB[ci].map(v => v / 255), l = Math.max(...c); city.fw.push({ x: 0.18 + Math.random() * 0.64, y: (W < H ? 0.72 : 0.74) + Math.random() * 0.14, t: 0, s: Math.random(), c: c.map(v => Math.min(1, v / Math.max(l, 0.3)) * 0.95) }); if (city.fw.length > 4) city.fw.shift(); };
+    if (dropHit) { spawn(); spawn(); spawn(); city.fwAt = performance.now(); }
+    else if (pulse.on && dynL > 0.6 && (city.beats || 0) % 2 === 0 && performance.now() - (city.fwAt || 0) > 900) { spawn(); city.fwAt = performance.now(); } }
+  city.fw.forEach(f => f.t += dt / 1.7); city.fw = city.fw.filter(f => f.t < 1);
+  const FW = new Float32Array(16), FC = new Float32Array(12), FL = [0, 0, 0];
+  city.fw.forEach((f, i) => { FW.set([f.x, f.y, f.t, f.s], i * 4); FC.set(f.c, i * 3); const k = Math.pow(1 - f.t, 3) * (state.noFlash ? 0.4 : 1); for (let j = 0; j < 3; j++) FL[j] += f.c[j] * k * 0.6; });
+  gl.uniform4fv(p.u['uFw[0]'], FW); gl.uniform3fv(p.u['uFwC[0]'], FC); gl.uniform3fv(p.u.uFlash, FL.map(v => Math.min(0.8, v)));
   gl.uniform3fv(p.u.uSkyT, U.skyT); gl.uniform3fv(p.u.uSkyH, U.skyH); gl.uniform3fv(p.u.uCloud, U.cloud); gl.uniform3fv(p.u.uR0, U.r0); gl.uniform3fv(p.u.uR1, U.r1); gl.uniform3fv(p.u.uR2, U.r2);
   gl.uniform3fv(p.u.uWall, U.wall); gl.uniform3fv(p.u.uWarm, U.warm); gl.uniform3fv(p.u.uFog, U.fog); gl.uniform3fv(p.u.uMel, melodyColor().map(v => v / 255));
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);
