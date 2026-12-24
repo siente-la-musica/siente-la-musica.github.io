@@ -531,7 +531,8 @@
   .ar-fact p { margin: .45em 0 0; font-size: 1.15em; line-height: 1.45; transition: opacity .35s, transform .35s, filter .35s; }
   .ar-fact p.out { opacity: 0; transform: translateY(-.4em); filter: blur(4px); }
   .ar-now { color: var(--muted); font-size: .9em; margin-top: .4em; }
-  .ar-msg { position: absolute; inset: 0; }
+  .ar-msg { position: absolute; inset: 0; align-content: center; }
+  .ar-msg button { flex: none; align-self: center; height: auto; }
   @media (max-width: 700px) {
     .artistView { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: calc(14vw + 12px); align-content: center; }
     .ar-photo { width: 42vw; }
@@ -750,6 +751,7 @@
         <button data-mode="autopista">Autopista</button>
         <button data-mode="light">Luz</button>
         <button data-mode="lago">Lago</button>
+        <button data-mode="fiordo">Fiordo</button>
         <button data-mode="dunas">Dunas</button>
         <button data-mode="anillo">Anillo</button>
         <button data-mode="arco">Arco</button>
@@ -867,7 +869,7 @@
         <div class="seg" role="group" aria-label="Color del estrobo"><button data-strobe="bw">Blanco y negro</button><button data-strobe="lime">Lima</button><button data-strobe="palette">Paleta</button></div>
       </div>
       <a class="tt-link" href="https://www.tiktok.com/@sientelamusicaco" target="_blank" rel="noopener"><span class="tt-dot"></span><span>Síguenos en TikTok <small>@sientelamusicaco · canciones que se ven</small></span><span aria-hidden="true">↗</span></a>
-      <div id="verNote" style="text-align:center;font-size:11px;opacity:.5;margin-top:8px">Versión 360</div>
+      <div id="verNote" style="text-align:center;font-size:11px;opacity:.5;margin-top:8px">Versión 361</div>
     </div>
   </div>
   <div class="group">
@@ -1169,7 +1171,7 @@ document.getElementById('introSp').onclick = e => { e.stopPropagation(); documen
 // en el celular no se puede oír el audio de otras apps: ahí lo principal es conectar Spotify
 // en un celular o tableta (pantalla táctil sin ratón) no se puede capturar el audio del equipo: Spotify va primero y el micrófono como alternativa
 if ((matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches) || !('getDisplayMedia' in (navigator.mediaDevices || {}))) { document.getElementById('introAudio').hidden = true; document.getElementById('introSp').classList.add('main'); document.getElementById('introHint').hidden = true; document.getElementById('introMic').hidden = false; }
-{ const CATS = { esc: ['navidad', 'ruta', 'ciudad', 'autopista', 'light', 'lago', 'dunas', 'mirador', 'aurora', 'mountains', 'rain', 'stars', 'clouds'],
+{ const CATS = { esc: ['navidad', 'ruta', 'ciudad', 'autopista', 'light', 'lago', 'fiordo', 'dunas', 'mirador', 'aurora', 'mountains', 'rain', 'stars', 'clouds'],
     luz: ['anillo', 'arco', 'cuencos', 'vitral', 'bloques', 'lenses', 'disco', 'globes', 'icons', 'reeds', 'halos', 'beam', 'liquid', 'layers', 'portal', 'tunnel', 'pills', 'sphere', 'glass', 'bokeh', 'curtain', 'harp', 'eclipse', 'crystal'],
     por: ['cover', 'livecover', 'lyrics', 'artist', 'strobe', 'vinyl'] };
   const inCat = (m, c) => c === 'all' || (c === 'abs' ? !CATS.esc.includes(m) && !CATS.luz.includes(m) && !CATS.por.includes(m) : CATS[c].includes(m));
@@ -4588,7 +4590,7 @@ function drawRecOverlay() { const time = ltime;
 }
 const artistClean = new Map();
 const LYRIC_LOW = new Set(['disco', 'halos', 'beam', 'liquid', 'layers', 'portal', 'tunnel', 'pills', 'sphere', 'vinyl', 'vitral', 'lenses', 'icons', 'reeds', 'globes', 'eclipse', 'loop', 'comet', 'infinity', 'light', 'aura', 'anillo']);
-const LYRIC_HIGH = new Set(['arco', 'autopista', 'bars', 'fire', 'mountains', 'tubes', 'cats', 'puffs', 'harp']);
+const LYRIC_HIGH = new Set(['fiordo', 'arco', 'autopista', 'bars', 'fire', 'mountains', 'tubes', 'cats', 'puffs', 'harp']);
 
 // ================= Director automático =================
 // Elige la animación según cómo es la canción: tranquila, media o enérgica. Mide la energía
@@ -6445,6 +6447,128 @@ function drawDunas(dt) {
     gl.uniform3fv(p.u.uW0, gy(paiBl(pal.w0, cov(.5, night ? 50 : 72), 0.22))); gl.uniform3fv(p.u.uW1, gy(paiBl(pal.w1, cov(.2, night ? 16 : 40), 0.3))); gl.uniform3fv(p.u.uW2, gy(paiBl(pal.w1, cov(.8, night ? 12 : 34), 0.4)));   /* arena con un toque de la portada */
     gl.uniform1fv(p.u['uL[0]'], S.L); gl.uniform1f(p.u.uPh, S.ph); gl.uniform1f(p.u.uBeat, S.beat); gl.uniform1f(p.u.uProg, S.sunP); gl.uniform3f(p.u.uStar, S.star ? S.star.x : 0, S.star ? S.star.y : 0, S.star ? S.star.t : 0);
     gl.uniform1f(p.u.uP, P); gl.uniform1f(p.u.uNight, night ? 1 : 0); gl.uniform1f(p.u.uVo, S.vo); gl.uniform1f(p.u.uFlow, 0.5 + S.en); });
+}
+
+// ================= Escena: Fiordo =================
+// Un vuelo sin final sobre el agua, entre montañas que levanta la canción: cada cordillera nace en el horizonte con la
+// forma de lo que suena en ese momento (graves junto al agua, agudos hacia afuera) y viene hacia quien mira. Al fondo,
+// siempre el sol: es el centro. La velocidad sigue la fuerza de la canción; el golpe enciende las crestas y corre por el agua.
+PAI.fio = {};
+const FIO_N = 20, FIO_B = 16, FIO_SP = 0.55;
+const FIORDO_FS = () => `uniform vec2 uRes; uniform float uT, uP, uNight, uVo, uCam, uWave, uEn; uniform vec3 uLv, uSky0, uSky1, uSun, uM0, uM1, uStar; uniform sampler2D uHist;
+  ${GLSL_NOISE}
+  ${GLSL_COVER}
+  const float SP = ${FIO_SP}; const float HZ = .43, CH = .17;
+  float curva(float w) { return .34 * sin(w * .31) + .16 * sin(w * .73 + 1.); }
+  float rumbo(float z) { return curva(uCam + z) - curva(uCam) - z * .12 * cos(uCam * .31) * .8; }   // el canal serpentea y la vista gira con él
+  // altura de la cordillera k en x (0 = el centro del canal): lisa, con cimas grandes y otra más fina
+  float alto(float x, float k) { float a = abs(x); if (a < .16) return 0.; float s = fract(k * .61803) * 97. + (x < 0. ? 40. : 0.);
+    float orilla = smoothstep(.25, 1.15, a + .16 * (n(vec2(s, 3.)) - .5));
+    float son = texture(uHist, vec2(clamp((a - .2) / 2.6, 0., 1.) * .94 + .03, (mod(k, ${FIO_N}.) + .5) / ${FIO_N}.)).r;
+    float q_ = 2. * n(vec2(a * 1.05 + s, s * .37)) - 1., cima = 1. - sqrt(q_ * q_ + .0012) * 1.25; cima = max(cima, 0.); cima = mix(cima, cima * cima, .55);   /* cimas en punta, faldas tendidas */
+    float fr_ = 2. * n(vec2(a * 3.1 + s, s)) - 1., fina = 1. - sqrt(fr_ * fr_ + .004);
+    return max(0., orilla * (.08 + .8 * cima + .15 * fina) * (.62 + .85 * son) - .06); }   /* la falda se hunde en el agua: la orilla es firme, sin puntas que floten */
+  vec3 cielo(vec2 p, vec2 sc) {
+    vec3 c = mix(uSky0, uSky1, smoothstep(HZ - .02, .98, p.y)); c = mix(c, withCover(c), .3);
+    float d = length(p - sc);
+    c += uSun * (exp(-d * d / (.05 + .035 * uP)) * (.3 + .3 * uVo + .24 * uP) + exp(-d / .3) * (.16 + .1 * uLv.x));
+    // el coro abre el cielo: rayos que giran despacio desde el sol y velos de los colores de la portada
+    { float an = atan(p.y - sc.y, p.x - sc.x), ab = smoothstep(.42, .9, uEn);
+      float ry = pow(.5 + .5 * sin(an * 11. + uCam * .16), 5.) * .6 + pow(.5 + .5 * sin(an * 17. - uCam * .11 + 1.), 7.) * .5;
+      c += uSun * ry * exp(-d * 2.6) * smoothstep(.06, .2, d) * ab * (.24 + .3 * uP);
+      float ve = p.y - .8 - .07 * sin(p.x * 4. + uCam * .13) - .05 * sin(p.x * 9. - uCam * .2), cor = .55 + .45 * n(vec2(p.x * 16. + uCam * .12, 2.));
+      c += mix(uM0, uSun, .35) * exp(-ve * ve / (ve > 0. ? .02 : .0022)) * cor * ab * (.2 + .3 * uNight + .2 * uP + .25 * uLv.y); }
+    float nb = fbm(vec2(p.x * 1.7 + uCam * .012, p.y * 7. - uCam * .006)); nb = smoothstep(.5, .78, nb) * smoothstep(HZ + .05, HZ + .2, p.y) * smoothstep(1.05, .7, p.y);
+    c = mix(c, mix(c, uSun, .55) * (1.05 - .35 * uNight), nb * (.55 - .25 * uNight));
+    return c; }
+  // una vista de las montañas (se usa dos veces: de frente y en el reflejo). w = color y cuánto tapa
+  vec4 montes(vec2 p, vec2 sc, vec3 bruma, float esp) {   // esp: 1 de frente, -1 en el reflejo (la vista desde debajo del agua: así cada reflejo nace donde la montaña toca el agua)
+    float k0 = floor(uCam / SP) + 1., px = 1.4 / uRes.y; vec3 acc = vec3(0.); float al = 0.;
+    for (int i = 0; i < ${FIO_N - 2}; i++) { float k = k0 + float(i), z = k * SP - uCam; if (z < .17) continue;
+      float pie = HZ - esp * CH / z; if (p.y < pie || p.y > pie + 1.7 / z) continue;   /* lo que no puede tapar este punto no se calcula */
+      float x = (p.x - sc.x) * z - rumbo(z), H_ = alto(x, k);
+      float nace = smoothstep(${((FIO_N - 2) * FIO_SP).toFixed(1)}, ${((FIO_N - 6) * FIO_SP).toFixed(1)}, z), cresta = exp(-pow((z - uWave) / 1.1, 2.));
+      float top = pie + H_ * nace * (1. + .05 * uP + .07 * cresta * uP) / z;
+      if (H_ <= 0. || p.y > top) continue;
+      float e = .035, sl = (alto(x + e, k) - alto(x - e, k)) / (2. * e), h_ = (p.y - pie) / max(top - pie, 1e-4), dz = (top - p.y) * z;
+      float lz = smoothstep(-.9, .9, sl * sign(x) * -1. + .15);                    // la cara que mira al sol (al centro)
+      float sk = fract(k * .61803) * 61., des = n(vec2(x * 2.2 + sk, dz * 2.6)) - .5, veta = n(vec2((x + dz * .55 * sign(x) + des * .22) * 5.2 + sk * 2., dz * .9 + sk)), lad = smoothstep(.40, .56, veta + .22 * (lz - .5));   /* caras talladas que bajan de la cima: luz de un lado, sombra del otro */
+      vec3 m = mix(uM1, uM0, clamp(lad * .62 + lz * .38, 0., 1.) * (.3 + .7 * h_));
+      m = mix(m, mix(uM0, uSun, .55), smoothstep(.3, .04, dz + des * .3) * smoothstep(.4, .75, H_) * (.25 + .75 * lad) * .75);   // la luz (o la nieve) en las cimas altas
+      float dp = (top - p.y) / sqrt(1. + sl * sl), gr_ = max(px * 3.5, .011 / (1. + .25 * z)); m += mix(uM0, uSun, .6) * exp(-dp / gr_) * step(0., esp) * (.05 + .14 * lz) * (.45 + 1.7 * uP * cresta + .5 * uLv.y);   // la cresta: un resplandor suave del color del sol (nunca un filo blanco) que recorre el golpe; en el agua no, ahí titilaría
+      m *= 1. + .22 * uP * (.3 + lz);
+      float f = 1. - exp(-pow(z * .135, 1.35)); f = max(f, 1. - nace);
+      f = max(f, (1. - smoothstep(0., .3, h_)) * (.25 + .45 * smoothstep(1., 5., z)));   // niebla baja al pie: separa una cordillera de otra
+      float a_ = smoothstep(0., px, (top - p.y) / sqrt(1. + sl * sl)) * smoothstep(0., .012, p.y - pie);   // borde suave, y la orilla se funde con el agua
+      acc += (1. - al) * a_ * mix(m, bruma, f); al += (1. - al) * a_; if (al > .99) break; }   /* en el borde asoma la montaña de atrás (antes se colaba el cielo: una línea clara y punteada) */
+    return vec4(acc / max(al, 1e-4), al); }
+  float meteor(vec2 pq, vec2 hd, vec2 dir, float len) { vec2 dn_ = normalize(dir), v_ = pq - hd; float t = clamp(dot(v_, -dn_) / max(len, 1e-4), 0., 1.), dd = length(v_ + dn_ * t * len);
+    return smoothstep(mix(.004, .0006, t), 0., dd) * pow(1. - t, 1.6) + exp(-dot(v_, v_) / .0004) * .3; }
+  vec3 vista(vec2 p, vec2 sc, float esp) {
+    vec3 c = cielo(p, sc); float R = .078 * (1. + .07 * uLv.x + .1 * uP), d = length(p - sc), px = 1.5 / uRes.y;
+    if (uNight > .5 && esp > 0.) { vec2 g = p * 62.; vec2 id = floor(g); float st = step(.97, h(id)) * smoothstep(.22, 0., length(fract(g) - .5)) * smoothstep(HZ + .12, .75, p.y);
+      c += vec3(.9, .93, 1.) * st * (.3 + .5 * h(id + 3.) + .8 * uLv.z * h(id + 9.)); }
+    if (uStar.z > 0.) c += mix(uSun, vec3(1.), .6) * meteor(p, uStar.xy + vec2(-.4, -.2) * uStar.z, vec2(-.4, -.2), .2 * sin(3.1416 * uStar.z) + .01) * sin(3.1416 * uStar.z);
+    { float mx = max(c.r, max(c.g, c.b)); if (mx > .9) c *= (.9 + .08 * (1. - exp(-(mx - .9) / .3))) / mx; }
+    c = mix(c, mix(mix(uSun, vec3(1., .55, .45), .25), vec3(1., .97, .88), smoothstep(-R, R * .5, p.y - sc.y) * .75 + .2), smoothstep(R + px, R - px, d));   /* el sol es lo más claro del cuadro: cálido abajo, casi blanco arriba */
+    vec3 bruma = mix(uSky0, uSun, .26 * exp(-abs(p.x - sc.x) * 2.6) + .1 * uP);
+    vec4 m = montes(p, sc, bruma, esp); return mix(c, m.rgb, m.a); }
+  void main() {
+    float asp = uRes.x / uRes.y; vec2 p = vec2(vUv.x * asp, vUv.y), sc = vec2(asp * .5, HZ + .085); vec3 col;
+    if (p.y >= HZ) col = vista(p, sc, 1.);
+    else { float z = CH / max(HZ - p.y, .0012), xw = (p.x - sc.x) * z, zw = uCam + z, lejos = smoothstep(1.2, 9., z);
+      vec4 m = montes(p, sc, mix(uSky0, uSun, .26 * exp(-abs(p.x - sc.x) * 2.6)), 1.);
+      // el agua: olas en perspectiva que vienen hacia quien mira; doblan el reflejo
+      float o1 = n(vec2(xw * 3.2 + uT * .12, zw * 7.)) - .5, o2 = n(vec2(xw * 9. - uT * .2, zw * 19.)) - .5, ol = (o1 + .6 * o2) * (1. - .75 * lejos);
+      vec2 q = vec2(p.x + ol * .03, 2. * HZ - p.y + ol * .075); q.y = max(q.y, HZ + .002);
+      vec3 r = vista(q, sc, -1.); float fr = mix(.5, .93, smoothstep(0., .75, 1. - (HZ - p.y) / HZ));
+      col = mix(uM1 * .55, r, fr) * .93;
+      // el camino del sol: destellos que se encienden con los agudos y la onda que lanza el bombo
+      float cam_ = exp(-pow((p.x - sc.x) / (.045 + .2 * (HZ - p.y)), 2.)), ch = smoothstep(.1, .42, ol + .12 * uLv.z + .16 * uP);
+      col += uSun * cam_ * ch * (.42 + .7 * uLv.z + .8 * uP);
+      float on = exp(-pow((z - uWave) / (.1 + .16 * z), 2.)); col += mix(uSun, uM0, .25) * on * uP * (.22 + .8 * ch) * exp(-abs(p.x - sc.x) * 1.4);
+      col = mix(col, mix(uSky0, uSun, .3), exp(-(HZ - p.y) / .012) * .55);
+      col = mix(col, m.rgb, m.a); }
+    { float mx = max(col.r, max(col.g, col.b)); if (mx > .95) col *= (.95 + .05 * (1. - exp(-(mx - .95) / .3))) / mx; }
+    col *= 1. - .3 * smoothstep(.5, 1.1, length((vUv - .5) * vec2(1., .92)) * 1.25);
+    o = vec4(col, 1.);
+  }`;
+function drawFiordo(dt) {
+  if (!glInit()) { drawMountains(dt); return; }
+  const S = PAI.fio, gl = GLX.gl, night = state.theme === 'dark', P0 = Math.max(0, pulse.x); paiLevels(S, dt);
+  const P = S.p = (S.p || 0) + (P0 - (S.p || 0)) * (1 - Math.exp(-dt / (P0 > (S.p || 0) ? 0.032 : 0.06)));   /* el golpe entra en 2 o 3 cuadros y se suelta suave: un acento, nunca un destello de estrobo */
+  const cov = (t, l) => paiTone(mix(t), l, 50, 88);
+  // el avance: continuo, sigue la fuerza de la parte (pasea en la estrofa, vuela en el coro); el bombo solo da un empujoncito
+  if (pulse.on && musicGate > 0.3) S.sg = 1; S.sg = (S.sg || 0) * Math.exp(-dt * 7);
+  S.spd = (S.spd ?? 0.7) + ((0.42 + 1.25 * S.en * (0.35 + 0.65 * dynL)) - (S.spd ?? 0.7)) * (1 - Math.exp(-dt / 1.1));
+  S.cam = (S.cam || 0) + dt * S.go * S.spd * (1 + 0.4 * S.sg);
+  if (S.cam > 4000) { S.cam -= FIO_SP * FIO_N * 300; S.last = null; }
+  // el golpe nace cerca de quien mira y corre hacia el sol en un tiempo
+  if (pulse.on) S.wave = 0.5; S.wave = Math.min(30, (S.wave ?? 30) + dt / Math.max(0.3, S.per) * 6);
+  // la historia de la canción: cada cordillera guarda lo que sonaba al nacer y sigue viva con lo que suena ahora
+  if (!S.hist) { S.hist = new Float32Array(FIO_N * FIO_B).fill(0.35); S.now = new Float32Array(FIO_B); S.buf = new Float32Array(FIO_N * FIO_B * 4); }
+  for (let b = 0; b < FIO_B; b++) { const a = Math.floor(b / FIO_B * BANDS * 0.88), w = Math.ceil(BANDS / FIO_B), v = Math.min(1.1, bandX(a, a + w) * 1.35) * S.go, nh = attHit(a, a + w);
+    S.now[b] += (v - S.now[b]) * (1 - Math.pow(v > S.now[b] ? 0.0008 : 0.04, dt)); if (nh > 0) S.now[b] = Math.min(1.25, S.now[b] + 0.2 * nh); }
+  const kf = Math.floor(S.cam / FIO_SP) + FIO_N - 3;
+  if (S.last == null) S.last = kf;
+  while (S.last < kf) { S.last++; const r = ((S.last % FIO_N) + FIO_N) % FIO_N; for (let b = 0; b < FIO_B; b++) S.hist[r * FIO_B + b] = 0.15 + 0.85 * S.now[b]; }
+  for (let r = 0; r < FIO_N; r++) for (let b = 0; b < FIO_B; b++) { const i = r * FIO_B + b, l = S.now[Math.max(0, b - 1)] * 0.25 + S.now[b] * 0.5 + S.now[Math.min(FIO_B - 1, b + 1)] * 0.25; S.buf[i * 4] = S.hist[i] * 0.6 + l * 0.4; }
+  const fresh = !S.tex; if (fresh) S.tex = gl.createTexture();
+  gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, S.tex); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+  if (fresh) for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, FIO_B, FIO_N, 0, gl.RGBA, gl.FLOAT, S.buf); gl.activeTexture(gl.TEXTURE0);
+  // la sorpresa: una estrella fugaz en el drop y cada 32 golpes de lo fuerte
+  if (pulse.on) S.nb = (S.nb || 0) + 1;
+  if (!S.star && (dropHit || (pulse.on && S.nb % 32 === 0 && dynL > 0.6))) S.star = { x: W / H * (0.75 + Math.random() * 0.2), y: 0.9 + Math.random() * 0.05, t: 0.001 };
+  if (S.star) { S.star.t += dt / (S.per * 2.5) * S.go; if (S.star.t >= 1) S.star = null; }
+  const pal = night ? { s0: [0.42, 0.2, 0.46], s1: [0.03, 0.03, 0.13], sun: [1, 0.72, 0.58], m0: [0.36, 0.26, 0.6], m1: [0.05, 0.04, 0.15] }
+    : { s0: [1, 0.74, 0.6], s1: [0.38, 0.52, 0.86], sun: [1, 0.72, 0.42], m0: [0.78, 0.5, 0.62], m1: [0.2, 0.16, 0.4] };
+  const gr = Math.min(1, colorTick.gray || 0), gy = c => { const l = c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11; return c.map(v => v + (l - v) * gr * 0.92); };
+  paiRun(S, FIORDO_FS, (gl, p) => { glCoverBind(p); gl.uniform1i(p.u.uHist, 3);
+    gl.uniform3fv(p.u.uSky0, gy(paiBl(pal.s0, cov(0.8, night ? 34 : 78), 0.5))); gl.uniform3fv(p.u.uSky1, gy(paiBl(pal.s1, cov(0.25, night ? 9 : 58), 0.5)));
+    gl.uniform3fv(p.u.uSun, gy(paiBl(pal.sun, cov(0.95, 68), 0.3))); gl.uniform3fv(p.u.uM0, gy(paiBl(pal.m0, cov(0.5, night ? 46 : 62), 0.5))); gl.uniform3fv(p.u.uM1, gy(paiBl(pal.m1, cov(0.15, night ? 11 : 26), 0.5)));
+    gl.uniform3f(p.u.uStar, S.star ? S.star.x : 0, S.star ? S.star.y : 0, S.star ? S.star.t : 0);
+    gl.uniform1f(p.u.uCam, S.cam); gl.uniform1f(p.u.uWave, S.wave); gl.uniform1f(p.u.uP, P); gl.uniform1f(p.u.uNight, night ? 1 : 0); gl.uniform1f(p.u.uVo, S.vo); gl.uniform1f(p.u.uEn, S.en); });
 }
 
 // ================= Abstractas suaves (Cuencos, Anillo, Arco) =================
@@ -9308,8 +9432,8 @@ function glCoverBind(p, unit = 5) {
 // al grabar: si el equipo no llega a 30 cuadros por segundo, las capas de luz suave (que no tienen bordes nítidos)
 // se calculan algo más pequeñas; el texto, la letra y lo dibujado a mano siguen a resolución completa
 let recGL = 1, recSlow = 0, recFast = 0, recDropped = false;
-const REC_SHARP = new Set(['cuencos', 'anillo', 'arco', 'dunas', 'lago', 'ruta', 'autopista', 'light', 'aurora', 'mirador', 'disco', 'vitral', 'bloques', 'lenses', 'globes', 'reeds', 'icons', 'tubos', 'circles']);
-const REC_HEAVY = new Set(['ciudad', 'ruta', 'lago', 'autopista', 'aurora', 'light', 'mirador', 'disco', 'bust', 'tubes', 'bokeh', 'fluid', 'eclipse']);
+const REC_SHARP = new Set(['cuencos', 'anillo', 'arco', 'fiordo', 'dunas', 'lago', 'ruta', 'autopista', 'light', 'aurora', 'mirador', 'disco', 'vitral', 'bloques', 'lenses', 'globes', 'reeds', 'icons', 'tubos', 'circles']);
+const REC_HEAVY = new Set(['fiordo', 'ciudad', 'ruta', 'lago', 'autopista', 'aurora', 'light', 'mirador', 'disco', 'bust', 'tubes', 'bokeh', 'fluid', 'eclipse']);
 function recPerf(ms, dt) {
   if (!recording) { recGL = 1; recSlow = recFast = 0; recDropped = false; return; }
   const budget = 1000 / recFps;   // lo que puede tardar un cuadro para no retrasar el siguiente
@@ -15697,7 +15821,7 @@ function drawAuto(dt) {
   ctx.restore();
 }
 
-const scenes = { bloques: drawBloques, ciudad: drawCity, pills: drawPills, tunnel: drawTunnel, portal: drawPortal, layers: drawLayers, liquid: drawLiquid, beam: drawBeam, halos: drawHalos, reeds: drawReeds, navidad: drawNavidad, dunas: drawDunas, anillo: drawAnillo, arco: drawArco, cuencos: drawPuntosSuave, lago: drawLago3D, mirador: drawMirador, aurora: drawAurora, autopista: drawAuto, ruta: drawRuta, circles: drawCircles, tubos: drawTubos, gallery: drawGallery, pixels: drawPixels, corales: drawCorales, nudo: drawNudo, iris: drawIris, vidrios: drawVidrios, disco: drawDisco, icons: drawIcons, columns: drawColumns, traces: drawTraces, fan: drawFan, globes: drawGlobes, vitral: drawVitral, lenses: drawLenses, sphere: drawSphere, capsules: drawCapsules, livecover: drawLiveCover, loop: drawLoop, comet: drawComet, silk: drawSilk, crystal: drawCrystal, fire: drawFire, paint: drawPaint, harp: drawHarp, eclipse: drawEclipse, orbs: drawDrops, curtain: drawCurtain, cats: drawCats, bust: drawBust, puffs: drawPuffs, dots: drawSakura, lava: drawLava, glass: drawGlass, tubes: drawTubes, tiles: drawTilesMosaic, vinyl: drawVinyl, stars: drawStars, magnet: drawMagnet, cover: drawCover, fluid: drawFluid, light: drawLuz3D, rain: drawRain, strobe: drawStrobe, artist: drawArtistScene, flowers: drawFlowers, clouds: drawClouds, lyrics: drawLyricsScene, bars: drawBars, mountains: drawMountains, ink: drawInk, bokeh: drawBokeh, aura: drawAura, infinity: drawInfinity };
+const scenes = { bloques: drawBloques, ciudad: drawCity, pills: drawPills, tunnel: drawTunnel, portal: drawPortal, layers: drawLayers, liquid: drawLiquid, beam: drawBeam, halos: drawHalos, reeds: drawReeds, navidad: drawNavidad, fiordo: drawFiordo, dunas: drawDunas, anillo: drawAnillo, arco: drawArco, cuencos: drawPuntosSuave, lago: drawLago3D, mirador: drawMirador, aurora: drawAurora, autopista: drawAuto, ruta: drawRuta, circles: drawCircles, tubos: drawTubos, gallery: drawGallery, pixels: drawPixels, corales: drawCorales, nudo: drawNudo, iris: drawIris, vidrios: drawVidrios, disco: drawDisco, icons: drawIcons, columns: drawColumns, traces: drawTraces, fan: drawFan, globes: drawGlobes, vitral: drawVitral, lenses: drawLenses, sphere: drawSphere, capsules: drawCapsules, livecover: drawLiveCover, loop: drawLoop, comet: drawComet, silk: drawSilk, crystal: drawCrystal, fire: drawFire, paint: drawPaint, harp: drawHarp, eclipse: drawEclipse, orbs: drawDrops, curtain: drawCurtain, cats: drawCats, bust: drawBust, puffs: drawPuffs, dots: drawSakura, lava: drawLava, glass: drawGlass, tubes: drawTubes, tiles: drawTilesMosaic, vinyl: drawVinyl, stars: drawStars, magnet: drawMagnet, cover: drawCover, fluid: drawFluid, light: drawLuz3D, rain: drawRain, strobe: drawStrobe, artist: drawArtistScene, flowers: drawFlowers, clouds: drawClouds, lyrics: drawLyricsScene, bars: drawBars, mountains: drawMountains, ink: drawInk, bokeh: drawBokeh, aura: drawAura, infinity: drawInfinity };
 let last = performance.now();
 // Ruido muy leve encima de todo: evita las "bandas" que se ven en los degradados
 // oscuros de las pantallas de 8 bits y hace que se vean continuos.
