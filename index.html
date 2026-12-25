@@ -869,7 +869,7 @@
         <div class="seg" role="group" aria-label="Color del estrobo"><button data-strobe="bw">Blanco y negro</button><button data-strobe="lime">Lima</button><button data-strobe="palette">Paleta</button></div>
       </div>
       <a class="tt-link" href="https://www.tiktok.com/@sientelamusicaco" target="_blank" rel="noopener"><span class="tt-dot"></span><span>Síguenos en TikTok <small>@sientelamusicaco · canciones que se ven</small></span><span aria-hidden="true">↗</span></a>
-      <div id="verNote" style="text-align:center;font-size:11px;opacity:.5;margin-top:8px">Versión 361</div>
+      <div id="verNote" style="text-align:center;font-size:11px;opacity:.5;margin-top:8px">Versión 362</div>
     </div>
   </div>
   <div class="group">
@@ -1059,7 +1059,9 @@ function colorTick(dt) {
     fade = Math.max(0, Math.min(1, 1 - left / 5000));   // últimos 5 s
   }
   // sin música (en pausa, o en silencio un par de segundos) todo pasa a blanco y negro; vuelve el color al sonar
-  const paused = typeof sp !== 'undefined' && sp.item && !sp.playing && (typeof spConnected !== 'function' || spConnected());
+  const sounding = audible && analyser && deaf === 0;   // si de verdad se oye, un «en pausa» viejo de Spotify no apaga nada
+  const paused = !sounding && typeof sp !== 'undefined' && sp.item && !sp.playing && (typeof spConnected !== 'function' || spConnected());
+  if (sounding && nowSource() === 'spotify' && !sp.playing && performance.now() > (sp.lockUntil || 0) && performance.now() - (sp.nudgeAt || -1e9) > 2500) { sp.nudgeAt = performance.now(); spLoop(); }   // suena y Spotify aún no lo dijo: se le pregunta ya
   colorTick.quiet = audible ? 0 : (colorTick.quiet || 0) + dt;
   const still = paused || colorTick.quiet > 2.5 ? 1 : 0;
   colorTick.gray = (colorTick.gray || 0) + (still - (colorTick.gray || 0)) * (1 - Math.pow(still ? 0.25 : 0.02, dt));   // se apaga en ~1 s, se enciende rápido
@@ -1460,7 +1462,9 @@ const flux = { bass: { prev: 0, avg: 0.02, cd: 0 }, mid: { prev: 0, avg: 0.02, c
 
 function avg(arr, a, b) { let s = 0; for (let i = a; i < b; i++) s += arr[i]; return s / (b - a); }
 
+let deaf = 0;   // segundos que el audio conectado lleva mudo
 function analyse(dt) {
+  let ear = analyser;
   if (!analyser) beatTick = false;   // sin audio, solo el ritmo de la canción (si lo hay) marca el compás
   if (analyser) {
     analyser.getByteFrequencyData(freqData);
@@ -1486,12 +1490,18 @@ function analyse(dt) {
     // la sensibilidad solo ayuda cuando el sonido llega débil (baja el suelo de la ganancia); ya no multiplica
     // lo que suena normal, que llenaba todas las bandas y aplanaba las animaciones
     for (let i = 0; i < BANDS; i++) raw[i] = Math.min(1, raw[i] / peak);
-  } else if (songBeatOn()) {
+    // audio conectado pero mudo mientras Spotify dice que suena (por ejemplo, suena en el celular y se captura el PC):
+    // manda el ritmo de la canción (a los 1,5 s si esta canción no se ha oído nunca; a los 8 s si ya se oía: puede ser un silencio suyo), y el sonido de verdad vuelve a mandar en cuanto llega
+    deaf = analyser.getFloatTimeDomainData && dynLe < 3e-6 ? deaf + dt : 0;
+    if (!deaf && sp.item) analyse.heard = sp.item.id;
+    if (deaf > (sp.item && analyse.heard === sp.item.id ? 8 : 1.5) && synthOn()) { ear = null; beatTick = false; songBeatSynth(); }
+  } else if (synthOn()) {
     songBeatSynth();
   } else {
     // Sin música no se inventa nada: si no suena, nada se enciende ni late
     raw.fill(0);
   }
+  if (!!ear !== analyse.ear) { analyse.ear = !!ear; dynPeak = 1e-4; dynLs = 0; }   // cada fuente mide el volumen a su escala
   for (let i = 0; i < BANDS; i++) {
     const k = raw[i] > spec[i] ? 1 - Math.pow(0.00001, dt) : 1 - Math.pow(0.006, dt); // sube al instante, baja rápido pero suave
     spec[i] += (raw[i] - spec[i]) * k;
@@ -1502,7 +1512,7 @@ function analyse(dt) {
     lvCeil[i] = Math.max(lvCeil[i] * Math.pow(0.93, dt), v, lvFloor[i] + 0.12);   // el techo baja despacio: tras un estribillo, la estrofa se ve suave
     lvx[i] = Math.min(1, Math.max(0, (v - lvFloor[i]) / (lvCeil[i] - lvFloor[i])));
   }
-  { let le = dynLe; if (!analyser) { le = 0; for (let i = 0; i < BANDS; i++) le += Math.pow(10, (spec[i] - 1) * 3.3); le /= BANDS; }   // 66 dB de rango → volumen lineal
+  { let le = dynLe; if (!ear) { le = 0; for (let i = 0; i < BANDS; i++) le += Math.pow(10, (spec[i] - 1) * 3.3); le /= BANDS; }   // 66 dB de rango → volumen lineal
     // el volumen de la parte (suavizado ~0,3 s) comparado con lo más fuerte que ha sonado en los últimos minutos:
     // así la estrofa se ve como estrofa y el estribillo como estribillo (antes se reajustaba en segundos y todo
     // parecía igual de fuerte)
@@ -1511,20 +1521,20 @@ function analyse(dt) {
     const t_ = Math.sqrt(dynLs / dynPeak); dynL += (t_ - dynL) * (1 - Math.pow(t_ > dynL ? 0.001 : 0.1, dt)); }
   // ¿Suena algo? Se mide el volumen real de la señal (no la energía, que se escala con lo fuerte de la canción):
   // un piano suave después de un drop sigue siendo música, y solo un silencio de verdad apaga y pasa a gris
-  audible = analyser && analyser.getFloatTimeDomainData ? dynLs > 3e-6 : energy > 0.015;
+  audible = ear && ear.getFloatTimeDomainData ? dynLs > 3e-6 : energy > 0.015;
   attackTick(dt);
   bass = avg(raw, 0, 10); mid = avg(raw, 10, 38); high = avg(raw, 38, BANDS);
   energy = (bass * 0.5 + mid * 0.3 + high * 0.2) * (0.3 + 0.7 * dynL);   // la energía también sabe si la parte es suave o fuerte
   // reloj de la música, en tiempos: corre al tempo de la canción solo mientras suena (en silencio se detiene)
   groove += dt * (tempo.period > 0.25 ? 1 / tempo.period : 2) * Math.min(1, energy * 2.5);
-  if (analyser) { tempoTick(); keyTick(dt); }
+  if (ear) { tempoTick(); keyTick(dt); }
   voiceTick(dt);
   // Golpes de este fotograma (todas las animaciones leen los mismos) y un "latido" que decae rápido
   // el bombo se busca banda por banda (lo que sube en cada una), no en el promedio: así un bajo
   // continuo no lo tapa y se oye cada golpe aunque la mezcla vaya llena
   let lowF = 0; for (let i = 0; i < 12; i++) { lowF += Math.max(0, raw[i] - lowPrev[i]) * (i < 6 ? 1.3 : 0.8); lowPrev[i] = raw[i]; }
   lowF /= 12;
-  if (kickAn && analyser) {
+  if (kickAn && ear) {
     // la fuerza de los graves en los últimos 23 ms; el golpe es lo que sube respecto a lo más bajo de
     // los fotogramas anteriores (así el bajo continuo no cuenta y el ataque no se reparte en varios)
     // se mira el último trozo de audio (186 ms) en pasos de 6 ms, con la fuerza de cada ventana de 23 ms,
@@ -1555,11 +1565,11 @@ function analyse(dt) {
   if (hits.snare && (vox.noisy < 0.03 || (hits.hat && hBand > sBand))) hits.snare = 0;   // si no suena a ruido o domina arriba, no era la caja
   // ¿Los golpes reales caen en la rejilla del tempo? Solo entonces el tempo puede rellenar alguno que
   // falte; si la canción va por otro lado (o el tempo se equivocó), no se inventa ningún golpe
-  if (hits.bass && analyser && tempo.period) {
+  if (hits.bass && ear && tempo.period) {
     const ph = (((performance.now() / 1000 - tempo.phaseRef) / tempo.period) % 1 + 1) % 1, off = Math.min(ph, 1 - ph) * tempo.period;
     tempo.lock += ((off < 0.06 ? 1 : 0) - tempo.lock) * 0.2;
   }
-  const locked = !analyser || tempo.lock > 0.65, perMs = tempo.period ? tempo.period * 1000 : 500;
+  const locked = !ear || tempo.lock > 0.65, perMs = tempo.period ? tempo.period * 1000 : 500;
   if (hits.bass) { beatRaw = Math.max(beatRaw, 0.55 + hits.bass * 0.45); lastBassHit = performance.now(); }
   // El pulso «previsto» solo cubre un golpe que faltó justo después de uno real, y solo si van a tiempo
   if (beatTick && !hits.bass && locked && performance.now() - lastBassHit < perMs * 1.6) beatRaw = Math.max(beatRaw, 0.3 * Math.min(1, tempo.conf * 1.5));
@@ -1581,7 +1591,7 @@ function analyse(dt) {
   pulse.on = false; pulse.hit = false;   /* hit: el golpe o una nota (solo para los efectos que la reciben con peso) */
   // la percusión también marca el pulso (en salsa, cumbia o acústico el bombo no lleva el ritmo); si un bajo
   // o un bombo acaba de sonar, ese golpe ya cuenta
-  const percP = !hits.bass && hits.perc > 0.12 && analyser && nowP - lastBassHit > Math.max(170, per * 1.6) && nowP - pulse.at > 170;   // si hay bombo constante (house, EDM, pop), él marca el pulso: el hat y el bajo a contratiempo no lo duplican
+  const percP = !hits.bass && hits.perc > 0.12 && ear && nowP - lastBassHit > Math.max(170, per * 1.6) && nowP - pulse.at > 170;   // si hay bombo constante (house, EDM, pop), él marca el pulso: el hat y el bajo a contratiempo no lo duplican
   const real = (hits.bass || percP) && nowP - pulse.at > 120;
   // El tempo avisa de que toca un golpe, pero se espera un instante por si llega el de verdad: así un
   // golpe previsto un poco antes de tiempo nunca tapa al real (que es el que se oye)
@@ -1594,7 +1604,7 @@ function analyse(dt) {
   }
   // Partes sin bombo (piano y voz, subidas, baladas): si hace rato que no suena un bombo, las notas fuertes del
   // piano, cada sílaba cantada y la caja marcan el pulso, más suave. Así nada se congela cuando la batería calla.
-  const melo = !real && !fill && analyser && nowP - lastBassHit > 1500 && nowP - pulse.at > 230 && (hits.mid > 0.22 || hits.voice > 0.2 || hits.snare > 0);
+  const melo = !real && !fill && ear && nowP - lastBassHit > 1500 && nowP - pulse.at > 230 && (hits.mid > 0.22 || hits.voice > 0.2 || hits.snare > 0);
   if (real || fill || melo) {
     pulse.on = true; pulse.hit = true; pulse.at = nowP; pulse.count++; pulse.melo = !!melo; pulse.w = melo ? 0.4 : 1;   /* (partes sin batería: la nota manda más) */ pulse.k = hits.bass ? 0.55 + hits.bass * 0.45 : percP ? 0.45 + hits.perc * 0.4 : melo ? 0.3 + Math.max(hits.mid, hits.voice, hits.snare ? 0.5 : 0) * 0.4 : 0.5;
     pulse.k = Math.min(1, pulse.k * (0.5 + (melo ? bandX(10, 40) : bandX(0, 12)) * 0.65));   // (una nota de piano se mide en su registro, no en los graves)   // el mismo bombo pega menos en la estrofa que en el estribillo
@@ -1606,7 +1616,7 @@ function analyse(dt) {
   // Es más suave que el bombo (el golpe sigue mandando) y se limita a ~8 por segundo (un arpegio no parpadea).
   pulse.note = 0;
   { const nh = Math.max(attHit(8, BANDS), hits.voice ? 0.6 : 0);
-    if (!pulse.on && nh > 0 && analyser && nowP - pulse.at > 100 && nowP - (pulse.nAt || 0) > 120) {
+    if (!pulse.on && nh > 0 && ear && nowP - pulse.at > 100 && nowP - (pulse.nAt || 0) > 120) {
       pulse.nAt = nowP; pulse.note = nh;
       if (nh > 0.4 && nowP - pulse.at > 190) { pulse.hit = true; pulse.w = 0.2; pulse.k = 0.25 + 0.3 * nh; }   /* la nota no es un golpe: no acelera lo que va al ritmo del bombo */   /* con batería, la nota es un acento leve: el bombo sigue mandando */   /* una nota clara entre bombos es un golpe suave (como en las partes sin batería) */
       const a = (0.1 + 0.12 * nh) * (state.noFlash ? 0.3 : 0.6) * (0.7 + 0.6 * Math.min(1, bandX(8, BANDS) * 1.5));
@@ -1844,6 +1854,7 @@ function songBpmFor(item) {
       const hit = (sr?.data || []).find(x => norm(x.title).startsWith(norm(item.name).slice(0, 10))) || sr?.data?.[0];
       if (hit) tr = await jsonp('https://api.deezer.com/track/' + hit.id);
     }
+    if (!tr) songBeat.cache.delete(key);   // fue la red, no que falte el dato: la próxima vez se intenta de nuevo
     return tr && tr.bpm > 40 ? Math.round(tr.bpm * 10) / 10 : 0;
   })());
   return songBeat.cache.get(key);
@@ -1866,9 +1877,12 @@ function lyricPhase(P) {
   return ((Math.atan2(cy, cx) / (Math.PI * 2)) * P + P) % P;
 }
 const songBeatOn = () => !analyser && spConnected() && sp.item && songBeat.id === sp.item.id && songBeat.bpm > 0;
+// hay canción sonando aunque no se oiga aquí: si aún no se sabe su tempo (o Deezer no lo tiene), las animaciones fluyen igual,
+// con uno provisional y sin inventar golpes. Nunca se quedan quietas y en gris mientras suena una canción
+const synthOn = () => !!(spConnected() && sp.item && sp.playing && nowSource() !== 'file');
 function songBeatSynth() {
-  const P = 60000 / songBeat.bpm;
-  if (songBeat.offset == null && songBeat.lyr !== lyrics) { songBeat.lyr = lyrics; songBeat.lyrOff = lyricPhase(P); }
+  const P = 60000 / (songBeat.bpm || 100);
+  if (songBeat.bpm && songBeat.offset == null && songBeat.lyr !== lyrics) { songBeat.lyr = lyrics; songBeat.lyrOff = lyricPhase(P); }
   const off = songBeat.offset ?? songBeat.lyrOff ?? 0;
   const pos = sp.progress + (sp.playing ? performance.now() - sp.at : 0) - off + 45;   // +45 ms: compensa lo que tarda el detector
   const b = pos / P, idx = Math.floor(b), tms = (b - idx) * P;
@@ -1892,7 +1906,7 @@ function songBeatSynth() {
     v += sing * Math.exp(-Math.pow((x - 0.28) / 0.12, 2)) * (0.6 + 0.4 * Math.sin(time * 9 + i * 0.7));
     raw[i] = Math.max(0, Math.min(1, v * (0.88 + Math.random() * 0.12)));
   }
-  tempo.bpm = songBeat.bpm; tempo.period = P / 1000; tempo.conf = sure;
+  tempo.bpm = songBeat.bpm || 100; tempo.period = P / 1000; tempo.conf = sure;
 }
 // Marcar el ritmo tocando: con 4 toques o más se calcula el tempo y dónde cae el pulso
 const tapper = { taps: [], timer: 0 };
@@ -2234,6 +2248,7 @@ const spotifyOn = () => !!sp.refresh;
 const spConnected = () => !!(fileTrack || sp.refresh || (lf.user && LASTFM_KEY));
 const nowSource = () => fileTrack ? 'file' : sp.refresh ? 'spotify' : lf.user && LASTFM_KEY ? 'lastfm' : null;
 // Renueva el permiso de Spotify antes de que caduque, para que el primer toque no tenga que esperar
+document.addEventListener('visibilitychange', () => { sp.idleAt = 0; });
 setInterval(() => { if (sp.refresh && sp.expires - Date.now() < 5 * 60e3 && !document.hidden) spRefresh().catch(() => {}); }, 60e3);
 function spSave() { store.set('sp.token', sp.token); store.set('sp.refresh', sp.refresh); store.set('sp.expires', sp.expires); }
 function spButton() {
@@ -2283,7 +2298,7 @@ function spLogout(message) {
 }
 async function spToken(params) {
   const r = await fetch('https://accounts.spotify.com/api/token', {
-    method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: AbortSignal.timeout ? AbortSignal.timeout(10000) : undefined,
     body: new URLSearchParams({ client_id: SPOTIFY_CLIENT_ID, ...params })
   });
   const d = await r.json().catch(() => ({}));
@@ -2409,30 +2424,32 @@ async function spPoll() {
   const tAsk = performance.now();
   let r; try { r = await fetch('https://api.spotify.com/v1/me/player?additional_types=episode', { headers: { Authorization: 'Bearer ' + sp.token }, signal: ctl.signal }); } finally { clearTimeout(to); }
   const fast = performance.now() < (sp.burstUntil || 0);
-  if (r.status === 204) { if (!fast) spUpdate(null); return fast ? 600 : document.hidden ? 20000 : 8000; }
+  const idle = () => document.hidden ? 20000 : performance.now() - (sp.idleAt ||= performance.now()) < 120000 ? 3000 : 8000;   // en pausa: cada 3 s los primeros 2 minutos
+  if (r.status === 204) { if (!fast) spUpdate(null); return fast ? 1000 : idle(); }
   if (r.status === 401) { sp.expires = 0; return 500; }
   if (r.status === 403) {
     spLogout('<div class="meta"><div class="title">Tu cuenta no tiene acceso</div><div class="note">Pide a quien creó la página que añada tu correo de Spotify a la lista de usuarios.</div></div>');
     return null;
   }
-  if (r.status === 429) return (Number(r.headers.get('Retry-After')) || 30) * 1000;
-  if (!r.ok) return 15000;
+  if (r.status === 429) { const w = Number(r.headers.get('Retry-After')) || 10; if (w > 20) spToast('Spotify pidió esperar ' + (w > 90 ? Math.round(w / 60) + ' min' : w + ' s') + ' (demasiadas consultas).'); return w * 1000; }
+  if (!r.ok) return 4000;
   const d = await r.json();
   // el segundo que dice Spotify es de cuando contestó, no de cuando llegó la respuesta: se toma la mitad del viaje
   if (d) d.__at = tAsk + (performance.now() - tAsk) / 2;
   sp.deviceId = d?.device?.id || null;
   if (d?.device && d.device.volume_percent != null && !(performance.now() < (sp.volLock || 0))) sp.volume = d.device.volume_percent;
   spUpdate(d);
-  if (fast) return 600;
+  if (sp.playing) sp.idleAt = 0;
+  if (fast) return 1000;
   if (document.hidden) return 15000;
   // Si suena, se vuelve a preguntar justo al terminar la canción (o cada 5 s como mucho)
-  return sp.playing && sp.duration ? Math.max(1000, Math.min(5000, sp.duration - sp.progress + 800)) : 8000;
+  return sp.playing && sp.duration ? Math.max(1000, Math.min(webDev() ? 8000 : 4000, sp.duration - spPos() + 500)) : idle();
 }
 async function spLoop() {
   clearTimeout(sp.timer);
   if (!spotifyOn()) return;
   let delay;
-  try { delay = await spPoll(); } catch (e) { delay = 15000; }
+  try { delay = await spPoll(); sp.fails = 0; } catch (e) { sp.fails = (sp.fails || 0) + 1; delay = Math.min(15000, 1500 * 2 ** sp.fails); }   // un tropiezo de la red no deja la pantalla parada 15 s
   if (delay != null && spotifyOn()) sp.timer = setTimeout(spLoop, delay);
 }
 
@@ -2876,6 +2893,27 @@ async function libDevices() {
 }
 libDev.onfocus = libDevices;
 libDev.onchange = () => store.set('sp.device', libDev.value);
+// El reproductor de esta página dice al instante qué suena y en qué segundo: se le cree sin esperar la consulta por internet
+function sdkState(st) {
+  const ct = st && st.track_window && st.track_window.current_track;
+  if (!ct || nowSource() !== 'spotify') { clearTimeout(sp.timer); sp.timer = setTimeout(spLoop, 800); return; }
+  if (st.loading || recording) return;   // al grabar manda la cuenta exacta de la grabación
+  const same = sp.item && (ct.id === sp.item.id || ct.linked_from?.id === sp.item.id || ct.uri === sp.item.uri || (sp.expectId && ct.name === sp.item.name));
+  if (sp.expectId && !same) return;   // todavía es la canción anterior
+  if (st.paused && (sp.expectId || !same || st.position === 0)) return;   // pausas de paso mientras carga la siguiente
+  sp.deviceId = lib.webId;
+  if (same) {
+    const was = sp.playing; sp.playing = !st.paused; sp.progress = st.position; sp.at = performance.now(); sp.expectId = null; sp.idleAt = 0;
+    if (was !== sp.playing) spPatch();
+  } else {
+    const idOf = u => (u || '').split(':').pop();
+    sp.expectId = null; sp.lockUntil = 0;
+    spUpdate({ is_playing: true, progress_ms: st.position, __at: performance.now(), item: { id: ct.id, uri: ct.uri, name: ct.name, type: 'track', duration_ms: ct.duration_ms || st.duration,
+      artists: (ct.artists || []).map(x => ({ name: x.name, uri: x.uri, id: idOf(x.uri) })), album: { ...ct.album, id: idOf(ct.album?.uri), images: ct.album?.images || [] } } });
+  }
+  sp.lockUntil = performance.now() + 2500;   // las respuestas viejas de internet no lo pisan
+  clearTimeout(sp.timer); sp.timer = setTimeout(spLoop, 2600);   // y luego se completa con los datos de Spotify
+}
 function libSdk() {
   if (lib.sdk) return; lib.sdk = true; lib.sdkState = 'cargando';
   window.onSpotifyWebPlaybackSDKReady = () => {
@@ -2885,7 +2923,7 @@ function libSdk() {
     pl.addListener('account_error', () => { lib.sdkState = 'necesita Premium'; });
     pl.addListener('authentication_error', () => { lib.sdkState = 'sin permiso (pulsa «Dar permiso»)'; });
     pl.addListener('initialization_error', e => { lib.sdkState = 'este navegador no puede reproducir Spotify (' + e.message + ')'; });
-    pl.addListener('player_state_changed', () => setTimeout(spLoop, 300));
+    pl.addListener('player_state_changed', sdkState);
     pl.connect(); lib.web = pl;
   };
   const sc = document.createElement('script'); sc.src = 'https://sdk.scdn.co/spotify-player.js'; sc.async = true;
@@ -2924,13 +2962,16 @@ async function libPlay(body, row, track) {
     try { await play(); }
     catch (e) {
       if (!(e.status === 404 || e.reason === 'NO_ACTIVE_DEVICE' || (e.status === 403 && /restriction/i.test(e.message)) || e.status === 502)) throw e;
-      await spApi('/me/player', { method: 'PUT', body: JSON.stringify({ device_ids: [dev], play: false }) });   // despierta el dispositivo
-      await new Promise(r => setTimeout(r, 700));
-      await play();
+      await spApi('/me/player', { method: 'PUT', body: JSON.stringify({ device_ids: [dev], play: false }) }).catch(() => {});   // despierta el dispositivo
+      // se insiste enseguida y cada vez con más calma (antes siempre se perdían 0,7 s y solo había un intento)
+      let last = e, ok = false;
+      for (const w of [150, 350, 700, 1200]) { await new Promise(r => setTimeout(r, w)); try { await play(); ok = true; break; } catch (e2) { last = e2; if (e2.status !== 404 && e2.status !== 502 && e2.status !== 403) break; } }
+      if (!ok) throw last;
     }
     libNoteShow(`▶ Sonando en <b>${esc(info ? (info.web ? 'este navegador' : info.name) : 'tu Spotify')}</b>` + (analyser ? '' : ' · pulsa <b>Audio → Audio del PC</b> para que las animaciones lo sigan.'));
     sp.dismissed = false;
-    spBurst(); setTimeout(libDevices, 1500);
+    if (dev !== lib.webId) spBurst();   // si suena aquí, el reproductor avisa solo: menos consultas, menos esperas
+    setTimeout(libDevices, 3000);
   } catch (e) {
     if (track && sp.expectId) { sp.expectId = null; sp.lockUntil = 0; if (before) spUpdate({ item: before, is_playing: sp.playing, progress_ms: spPos() }); spLoop(); } libNoteShow(spErrorText(e) + ' <button id="libDiag">Revisar conexión</button>'); const dg = document.getElementById('libDiag'); if (dg) dg.onclick = libDiagnose; }
   finally { if (row) row.classList.remove('busy'); }
