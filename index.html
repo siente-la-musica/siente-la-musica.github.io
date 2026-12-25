@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://i.scdn.co">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Syne:wght@600;700;800&family=Unbounded:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Syne:wght@600;700;800&family=Unbounded:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="theme-color" content="#000000">
@@ -173,7 +173,7 @@
   .brand canvas { width: 38px; height: 38px; border-radius: 50%; box-shadow: 0 4px 18px color-mix(in srgb, var(--c1, #888) 45%, transparent); }
   .brand-name { font-family: var(--font-brand); font-size: 15px; font-weight: 500; letter-spacing: -.01em; }
   .brand:hover canvas { transform: scale(1.06); } .brand canvas { transition: transform .3s; }
-  .intro-logo { width: clamp(96px, 13vw, 150px); height: auto; aspect-ratio: 1; border-radius: 50%; display: block; margin: 0 auto 22px;
+  .intro-logo { background: url(icons/icon.svg) center / cover; width: clamp(96px, 13vw, 150px); height: auto; aspect-ratio: 1; border-radius: 50%; display: block; margin: 0 auto 22px;
     box-shadow: 0 18px 60px color-mix(in srgb, var(--c1, #888) 55%, transparent), 0 0 0 1px rgba(255,255,255,.06); }
   .intro .handle { pointer-events: auto; display: inline-block; margin: -2px 0 14px; font-family: var(--font-brand); font-size: 14px; color: var(--muted); text-decoration: none; }
   .intro .handle:hover { color: var(--fg); }
@@ -656,6 +656,14 @@
     <p class="hint" id="introHint">Al compartir, elige la pestaña donde suena la música (o Pantalla completa) y activa <b>Compartir audio</b>.</p>
   </div>
 </div>
+<script>
+  // Antes de que llegue el programa entero, el menú avisa que está cargando y recuerda lo que se tocó
+  { const h = document.getElementById('introHint'), t0 = h.innerHTML; h.textContent = 'Cargando…';
+    const q = e => { const b = e.target.closest && e.target.closest('.intro-go .go'); if (!b) return; e.preventDefault(); window.__tap = b.id; h.textContent = 'Un momento, ya casi…'; };
+    document.addEventListener('click', q, true);
+    const slow = setTimeout(() => { h.innerHTML = 'Está tardando más de lo normal. <a href="" style="color:inherit;font-weight:700">Recargar</a>'; }, 15000);
+    window.__ready = () => { document.removeEventListener('click', q, true); clearTimeout(slow); h.innerHTML = t0; const b = window.__tap && document.getElementById(window.__tap); if (b && !b.hidden && b.id !== 'introAudio') b.click(); }; }
+</script>
 
 <div class="song" id="song" hidden aria-live="polite"></div>
 <aside class="lib" id="lib" hidden aria-label="Tu música">
@@ -869,7 +877,7 @@
         <div class="seg" role="group" aria-label="Color del estrobo"><button data-strobe="bw">Blanco y negro</button><button data-strobe="lime">Lima</button><button data-strobe="palette">Paleta</button></div>
       </div>
       <a class="tt-link" href="https://www.tiktok.com/@sientelamusicaco" target="_blank" rel="noopener"><span class="tt-dot"></span><span>Síguenos en TikTok <small>@sientelamusicaco · canciones que se ven</small></span><span aria-hidden="true">↗</span></a>
-      <div id="verNote" style="text-align:center;font-size:11px;opacity:.5;margin-top:8px">Versión 362</div>
+      <div id="verNote" style="text-align:center;font-size:11px;opacity:.5;margin-top:8px">Versión 363</div>
     </div>
   </div>
   <div class="group">
@@ -903,6 +911,9 @@ const PALETTES = [
   { id: 'mono',     night: ['#ffffff', '#d9dcff', '#aab2ff'], day: ['#0a0a0f', '#22232c', '#3a3c48'] },
 ];
 
+// si la vez pasada la página no alcanzó a arrancar con la animación guardada (muy pesada para ese equipo), se abre con una liviana
+if (store.get('boot', null) && store.get('boot', null) === store.get('mode', 'bars')) store.set('mode', 'bars');
+store.set('boot', store.get('mode', 'bars'));
 const state = {
   mode: ((m) => m === 'dancers' ? 'bars' : m === 'circles' ? 'halos' : m === 'comet' ? 'beam' : ['columns', 'capsules', 'tubos', 'fan'].includes(m) ? 'reeds' : m)(store.get('mode', 'bars')),
   palette: store.get('palette', 'aurora'),
@@ -1181,7 +1192,7 @@ if ((matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)
     document.querySelectorAll('.mode-cats button').forEach(x => x.setAttribute('aria-pressed', x === b));
     document.querySelectorAll('#modes button[data-mode]').forEach(mb => mb.classList.toggle('cat-off', !inCat(mb.dataset.mode, c))); }); }
 document.getElementById('introMic').onclick = e => { e.stopPropagation(); document.getElementById('btnMic').click(); };
-document.getElementById('btnSee').onclick = e => { e.stopPropagation(); document.getElementById('btnMode').click(); }; bindPop('btnSettings', 'popSettings'); bindPop('btnRec', 'popRec');
+document.getElementById('btnSee').onclick = e => { e.stopPropagation(); seen = true; refreshChrome(); document.getElementById('btnMode').click(); }; bindPop('btnSettings', 'popSettings'); bindPop('btnRec', 'popRec');
 // Ajustes
 const sensEl = document.getElementById('sens'), noFlashEl = document.getElementById('noFlash');
 sensEl.value = state.sens; noFlashEl.checked = state.noFlash;
@@ -1236,7 +1247,7 @@ function setSource(label) {
   b.textContent = label ? label + ' ✓' : 'Audio'; b.setAttribute('aria-pressed', !!label);
 }
 
-document.querySelectorAll('#modes button').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+document.querySelectorAll('#modes button').forEach(b => b.onclick = () => { seen = true; setMode(b.dataset.mode); });
 
 // Favoritos: combinaciones guardadas de animación, colores y ajustes
 const FAV_KEYS = ['mode', 'palette', 'custom', 'theme', 'strobe', 'lyricStyle', 'sens', 'coverBg'];
@@ -1395,7 +1406,7 @@ function setupAnalyser() {
 
 function useStream(stream, label) {
   if (fileTrack) { clearInterval(fileTrack.timer); fileTrack = null; sp.item = null; spButton(); if (spotifyOn()) spLoop(); else if (lf.user) { lf.key = ''; lfLoop(); } }
-  setupAnalyser();
+  setupAnalyser(); earMin = /micr/i.test(label) ? 3e-6 : 1e-9;
   currentStream = stream;
   source = audioCtx.createMediaStreamSource(stream);
   source.connect(analyser); source.connect(recDest); // sin conectar a los altavoces: evita eco
@@ -1435,7 +1446,7 @@ document.getElementById('btnFile').onclick = () => fileInput.click();
 fileInput.onchange = () => {
   const f = fileInput.files[0]; if (!f) return;
   if (fileTrack) { clearInterval(fileTrack.timer); fileTrack = null; }
-  setupAnalyser(); currentStream = null;
+  setupAnalyser(); earMin = 1e-9; currentStream = null;
   audioEl = new Audio(URL.createObjectURL(f)); audioEl.loop = true;
   source = audioCtx.createMediaElementSource(audioEl);
   source.connect(analyser); source.connect(recDest); analyser.connect(audioCtx.destination);
@@ -1462,6 +1473,7 @@ const flux = { bass: { prev: 0, avg: 0.02, cd: 0 }, mid: { prev: 0, avg: 0.02, c
 
 function avg(arr, a, b) { let s = 0; for (let i = a; i < b; i++) s += arr[i]; return s / (b - a); }
 
+let earMin = 1e-9;   // por debajo de esto no hay sonido: en el audio del PC o un archivo el silencio es cero de verdad (así un volumen bajito sigue contando como música); el micrófono sí tiene ruido de fondo
 let deaf = 0;   // segundos que el audio conectado lleva mudo
 function analyse(dt) {
   let ear = analyser;
@@ -1492,7 +1504,7 @@ function analyse(dt) {
     for (let i = 0; i < BANDS; i++) raw[i] = Math.min(1, raw[i] / peak);
     // audio conectado pero mudo mientras Spotify dice que suena (por ejemplo, suena en el celular y se captura el PC):
     // manda el ritmo de la canción (a los 1,5 s si esta canción no se ha oído nunca; a los 8 s si ya se oía: puede ser un silencio suyo), y el sonido de verdad vuelve a mandar en cuanto llega
-    deaf = analyser.getFloatTimeDomainData && dynLe < 3e-6 ? deaf + dt : 0;
+    deaf = analyser.getFloatTimeDomainData && dynLe < earMin ? deaf + dt : 0;
     if (!deaf && sp.item) analyse.heard = sp.item.id;
     if (deaf > (sp.item && analyse.heard === sp.item.id ? 8 : 1.5) && synthOn()) { ear = null; beatTick = false; songBeatSynth(); }
   } else if (synthOn()) {
@@ -1501,7 +1513,7 @@ function analyse(dt) {
     // Sin música no se inventa nada: si no suena, nada se enciende ni late
     raw.fill(0);
   }
-  if (!!ear !== analyse.ear) { analyse.ear = !!ear; dynPeak = 1e-4; dynLs = 0; }   // cada fuente mide el volumen a su escala
+  if (!!ear !== analyse.ear) { analyse.ear = !!ear; dynPeak = ear ? Math.min(1e-4, earMin * 30) : 1e-4; dynLs = 0; }   // cada fuente mide el volumen a su escala
   for (let i = 0; i < BANDS; i++) {
     const k = raw[i] > spec[i] ? 1 - Math.pow(0.00001, dt) : 1 - Math.pow(0.006, dt); // sube al instante, baja rápido pero suave
     spec[i] += (raw[i] - spec[i]) * k;
@@ -1517,11 +1529,12 @@ function analyse(dt) {
     // así la estrofa se ve como estrofa y el estribillo como estribillo (antes se reajustaba en segundos y todo
     // parecía igual de fuerte)
     dynLs += (le - dynLs) * (1 - Math.pow(0.04, dt));
-    dynPeak = Math.max(dynPeak * Math.pow(0.996, dt), dynLs, 1e-4);
+    dynPeak = Math.max(dynPeak * Math.pow(0.996, dt), dynLs, ear ? Math.min(1e-4, earMin * 30) : 1e-4);
     const t_ = Math.sqrt(dynLs / dynPeak); dynL += (t_ - dynL) * (1 - Math.pow(t_ > dynL ? 0.001 : 0.1, dt)); }
   // ¿Suena algo? Se mide el volumen real de la señal (no la energía, que se escala con lo fuerte de la canción):
   // un piano suave después de un drop sigue siendo música, y solo un silencio de verdad apaga y pasa a gris
-  audible = ear && ear.getFloatTimeDomainData ? dynLs > 3e-6 : energy > 0.015;
+  analyse.mute = ear && dynLe < earMin ? (analyse.mute || 0) + dt : 0;   // un segundo de silencio de verdad es silencio, sin esperar a que baje el promedio
+  audible = ear && ear.getFloatTimeDomainData ? dynLs > earMin && analyse.mute < 1 : energy > 0.015;
   attackTick(dt);
   bass = avg(raw, 0, 10); mid = avg(raw, 10, 38); high = avg(raw, 38, BANDS);
   energy = (bass * 0.5 + mid * 0.3 + high * 0.2) * (0.3 + 0.7 * dynL);   // la energía también sabe si la parte es suave o fuerte
@@ -1879,19 +1892,21 @@ function lyricPhase(P) {
 const songBeatOn = () => !analyser && spConnected() && sp.item && songBeat.id === sp.item.id && songBeat.bpm > 0;
 // hay canción sonando aunque no se oiga aquí: si aún no se sabe su tempo (o Deezer no lo tiene), las animaciones fluyen igual,
 // con uno provisional y sin inventar golpes. Nunca se quedan quietas y en gris mientras suena una canción
-const synthOn = () => !!(spConnected() && sp.item && sp.playing && nowSource() !== 'file');
+const demoOn = () => !analyser && !spConnected();   // nada conectado: una demostración que sí se mueve (se apaga al conectar música)
+let seen = false;   // ya eligió «Ver las animaciones»: el menú de bienvenida no vuelve a taparlas
+const synthOn = () => demoOn() || !!(spConnected() && sp.item && sp.playing && nowSource() !== 'file');
 function songBeatSynth() {
-  const P = 60000 / (songBeat.bpm || 100);
-  if (songBeat.bpm && songBeat.offset == null && songBeat.lyr !== lyrics) { songBeat.lyr = lyrics; songBeat.lyrOff = lyricPhase(P); }
-  const off = songBeat.offset ?? songBeat.lyrOff ?? 0;
-  const pos = sp.progress + (sp.playing ? performance.now() - sp.at : 0) - off + 45;   // +45 ms: compensa lo que tarda el detector
+  const demo = demoOn(), playing = demo || sp.playing, P = 60000 / (demo ? 104 : songBeat.bpm || 100);
+  if (!demo && songBeat.bpm && songBeat.offset == null && songBeat.lyr !== lyrics) { songBeat.lyr = lyrics; songBeat.lyrOff = lyricPhase(P); }
+  const off = demo ? 0 : songBeat.offset ?? songBeat.lyrOff ?? 0;
+  const pos = demo ? performance.now() : sp.progress + (sp.playing ? performance.now() - sp.at : 0) - off + 45;   // +45 ms: compensa lo que tarda el detector
   const b = pos / P, idx = Math.floor(b), tms = (b - idx) * P;
-  beatTick = sp.playing && idx !== songBeat.lastIdx; songBeat.lastIdx = idx;
-  if (!sp.playing) { for (let i = 0; i < BANDS; i++) raw[i] = 0.015; return; }   // en pausa, quieto
+  beatTick = playing && idx !== songBeat.lastIdx; songBeat.lastIdx = idx;
+  if (!playing) { for (let i = 0; i < BANDS; i++) raw[i] = 0.015; return; }   // en pausa, quieto
   const n4 = ((idx % 4) + 4) % 4;
   // la batería sintética solo golpea fuerte si se sabe dónde cae el pulso (marcado a mano); si la fase
   // es una estimación (por la letra), golpea suave; si no se sabe, no golpea: mejor respirar que ir a destiempo
-  const sure = songBeat.offset != null ? 1 : songBeat.lyrOff != null ? 0.45 : 0;
+  const sure = demo ? 0.85 : songBeat.offset != null ? 1 : songBeat.lyrOff != null ? 0.45 : 0;
   const kick = Math.exp(-tms / 110) * (n4 === 0 ? 1 : 0.8) * sure;
   const snare = n4 % 2 === 1 ? Math.exp(-tms / 150) * sure : 0;
   const hat = Math.exp(-(((b * 2) % 1) * P / 2) / 55) * 0.6 * sure;
@@ -1906,7 +1921,7 @@ function songBeatSynth() {
     v += sing * Math.exp(-Math.pow((x - 0.28) / 0.12, 2)) * (0.6 + 0.4 * Math.sin(time * 9 + i * 0.7));
     raw[i] = Math.max(0, Math.min(1, v * (0.88 + Math.random() * 0.12)));
   }
-  tempo.bpm = songBeat.bpm || 100; tempo.period = P / 1000; tempo.conf = sure;
+  tempo.bpm = 60000 / P; tempo.period = P / 1000; tempo.conf = sure;
 }
 // Marcar el ritmo tocando: con 4 toques o más se calcula el tempo y dónde cae el pulso
 const tapper = { taps: [], timer: 0 };
@@ -2264,7 +2279,7 @@ function spButton() {
 }
 // Ajusta los textos de ayuda a lo que haya conectado
 function refreshChrome() {
-  intro.hidden = !!analyser || spConnected() || ['lyrics', 'artist', 'cover'].includes(state.mode);
+  intro.hidden = !!analyser || spConnected() || (typeof songBeat !== 'undefined' && seen) || ['lyrics', 'artist', 'cover'].includes(state.mode);
   if (!analyser) {
     const mobile = !navigator.mediaDevices?.getDisplayMedia;
     if (typeof songBeat !== 'undefined' && songBeatOn()) setStatus(`Ritmo de la canción · ${Math.round(songBeat.bpm)} BPM` + (songBeat.user ? ' (marcado por ti)' : '') + ' · sin audio', true);
@@ -5364,7 +5379,7 @@ function lightning(cl, strength) {   // el relámpago nace en un bulto y se prop
 }
 function drawClouds(dt) {
   drawClouds.t = (drawClouds.t || 0) + dt * (0.05 + Math.min(1, energy * 2.5) * 0.95);
-  if (glInit()) { try { drawSkyClouds(dt); return; } catch (e) { console.error(e); } }
+  if (glInit()) { try { drawSkyClouds(dt); return; } catch (e) { if (e === GL_WAIT) throw e; console.error(e); } }
   drawCloudsPuffs(dt);
 }
 function drawCloudsPuffs(dt) {
@@ -5443,7 +5458,7 @@ function glInit() {
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   c.addEventListener('webglcontextlost', e => { e.preventDefault(); GLX.ok = null; glReset(); });
-  Object.assign(GLX, { gl, c, ok: true });
+  Object.assign(GLX, { gl, c, ok: true, par: gl.getExtension('KHR_parallel_shader_compile') });
   return true;
 }
 const GL_VS = `#version 300 es
@@ -5458,22 +5473,29 @@ void main() {
 // Compila un programa de dibujo. Con GL_DEFER (calentamiento en segundo plano) no espera a que el navegador termine:
 // la revisión y la lista de parámetros se hacen la primera vez que se usa, cuando ya está listo y no congela nada.
 let GL_DEFER = false;
+const GL_WAIT = { glWait: true };
 function glProgram(fs) {
   const gl = GLX.gl, mk = (t, src) => { const sh = gl.createShader(t); gl.shaderSource(sh, src); gl.compileShader(sh); return sh; };
   const pr = gl.createProgram(), vs = mk(gl.VERTEX_SHADER, GL_VS), fsh = mk(gl.FRAGMENT_SHADER, '#version 300 es\nprecision highp float; precision highp sampler2D;\nin vec2 vUv, vL, vR, vT, vB;\nout vec4 o;\n' + fs);
   gl.attachShader(pr, vs); gl.attachShader(pr, fsh); gl.linkProgram(pr);
-  const o = { pr, _u: null, get u() {
+  // con la compilación en paralelo del navegador, el programa se pide y se sigue: mientras no esté listo, usarlo lanza GL_WAIT,
+  // y la página muestra el fondo (o la animación anterior) en vez de congelarse
+  let ready = !GLX.par; const t0 = performance.now();
+  const check = () => { if (ready) return; if (gl.isContextLost() || gl.getProgramParameter(pr, GLX.par.COMPLETION_STATUS_KHR)) { if (window.__glDelay && performance.now() - t0 < window.__glDelay) throw GL_WAIT; ready = true; } else throw GL_WAIT; };
+  const o = { get pr() { check(); return pr; }, _u: null, get u() {
     if (this._u) return this._u;
+    check();
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getShaderInfoLog(fsh) || gl.getProgramInfoLog(pr));
     const u = {}, n = gl.getProgramParameter(pr, gl.ACTIVE_UNIFORMS);
     for (let i = 0; i < n; i++) { const name = gl.getActiveUniform(pr, i).name; u[name] = gl.getUniformLocation(pr, name); }
     return (this._u = u); } };
-  if (!GL_DEFER) void o.u;
+  if (!GL_DEFER && !GLX.par) void o.u;
   return o;
 }
 function glWarmup() {
   if (glWarmup.done) return; glWarmup.done = true;
   if (!GLX.gl && !glInit()) return;
+  if (GLX.par) return;   // ya nada congela al compilar: preparar de más solo le robaba fuerza a la animación elegida
   try { GLX.gl.getExtension('KHR_parallel_shader_compile'); } catch (e) {}
   const jobs = [() => { if (!ruta.prog) rutaSetup(); if (!ruta.treeAtlas) ruta.treeAtlas = rutaTreeAtlas(); }, () => { if (!mir.prog) miradorSetup(); }, () => { if (!city.prog) citySetup(); }, () => { if (!lk.prog) lk3Setup(); }, () => { if (!fr3.prog) fr3Setup(); },   // las escenas 3D nuevas (Ciudad, Lago, Luz) se preparan en segundo plano: al abrirlas ya están listas
     () => { if (!auto.prog) autoSetup(); }, () => { if (!aur.prog) auroraSetup(); }];
@@ -5718,7 +5740,7 @@ addEventListener('pointermove', e => {
 });
 function drawFluid(dt) {
   if (!glInit()) { drawInk(dt); return; }   // sin WebGL2: se usa la tinta
-  if (!fluid.ready) { try { fluidSetup(); } catch (e) { console.error(e); GLX.ok = false; return; } }
+  if (!fluid.ready) { try { fluidSetup(); } catch (e) { if (e === GL_WAIT) throw e; console.error(e); GLX.ok = false; return; } }
   fluidSize();
   const night = state.theme === 'dark', R = r => r / 100;
   // La música inyecta tinta
@@ -5995,7 +6017,7 @@ function drawCover(dt) {
     ctx.beginPath(); ctx.roundRect(cx - h, cy - h, h * 2, h * 2, S * (0.025 + e * 0.04)); ctx.stroke(); ctx.restore();
   }
   if (false) {  } else if (cover3d.img && glInit()) {
-    if (!cover3d.prog) { try { cover3dSetup(); } catch (e) { console.error(e); GLX.ok = false; return; } }
+    if (!cover3d.prog) { try { cover3dSetup(); } catch (e) { if (e === GL_WAIT) throw e; console.error(e); GLX.ok = false; return; } }
     const gl = GLX.gl, sz = Math.round(Math.min(S, 1400));
     if (GLX.c.width !== sz || GLX.c.height !== sz) { GLX.c.width = sz; GLX.c.height = sz; fluid.key = ''; }
     if (cover3d.upFor !== cover3d.url) { glUpload(cover3d.tImg, cover3d.img); cover3d.upFor = cover3d.url; }
@@ -15905,13 +15927,17 @@ function frame(now) {
   frame.last = now;
   try { render(now); frameErrors = 0; if (recording && recTrack) recTrack.requestFrame(); }
   catch (e) {
+    if (e === GL_WAIT) { ctxClean(); return; }
     console.error(e);
     // Si una escena falla, se limpia su estado para que el siguiente fotograma arranque limpio
     if (++frameErrors > 3) { blobs.length = 0; lights.length = 0; streaks.length = 0; pulses.length = 0; spec.fill(0); frameErrors = 0; }
     for (const c of [ctx, lctx, ictx]) { c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.filter = 'none'; c.setLineDash([]); }
   }
 }
+let glWaitT = 0;
+function ctxClean() { for (const c of [ctx, lctx, ictx]) { for (let i = 0; i < 12; i++) c.restore(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.filter = 'none'; c.shadowBlur = 0; c.shadowColor = 'transparent'; c.setLineDash([]); } }
 function render(now) {
+  if (render.k === 40) store.set('boot', null);   // arrancó bien
   if ((render.k = (render.k || 0) + 1) % 2 === 0 && dockEl) dockEl.style.setProperty('--beat', Math.max(0, Math.min(1, pulse.x || 0)).toFixed(2));   // el dock respira con el ritmo
   let dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); const raw_ = (now - last) / 1000; last = now;
   // al grabar, el movimiento avanza en pasos parejos de 1/30 s (o 1/60): el temblor de los refrescos de pantalla (75 o 144 Hz,
@@ -15946,7 +15972,13 @@ function render(now) {
     ctx.save(); ctx.translate(W / 2, H / 2); ctx.rotate(Math.sin(cam.t * 0.21) * 0.006 * cam.g); ctx.scale(sc, sc); ctx.translate(-W / 2, -H / 2); }
   if (state.mode !== 'strobe') drawBackdrop(dt);
   const tScene = performance.now();
-  try { (scenes[state.mode] || drawBars)(dt); } finally { if (camOn) ctx.restore(); }
+  try { (scenes[state.mode] || drawBars)(dt); if (glWaitT) { glWaitT = 0; setTimeout(refreshChrome, 0); } if (camOn) ctx.restore(); }
+  catch (e) {
+    if (e !== GL_WAIT) { if (camOn) ctx.restore(); throw e; }
+    ctxClean(); glWaitT += dt; if (transC.width === W && transA > 0) transA = 1;   // se sostiene la animación anterior hasta que la nueva esté lista
+    if (glWaitT > 1 && glWaitT - dt <= 1) setStatus('Preparando la animación…');
+    if (glWaitT > 12 && glWaitT - dt <= 12) setStatus('Esta animación es pesada para este equipo: sigue preparándose. Puedes elegir otra.');
+  }
   lyricFxTick(dt);
   logoTick(dt);
   liquidTick(dt); lvFrame(); arFrame();
@@ -15969,6 +16001,7 @@ function render(now) {
   liveUI();
 }
 requestAnimationFrame(frame);
+window.__ready();
 setTimeout(glWarmup, 1500);   // prepara en segundo plano las escenas pesadas: al abrirlas ya no se traba
 </script>
 </body>
