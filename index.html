@@ -886,7 +886,7 @@
         <div class="seg" role="group" aria-label="Color del estrobo"><button data-strobe="bw">Blanco y negro</button><button data-strobe="lime">Lima</button><button data-strobe="palette">Paleta</button></div>
       </div>
       <a class="tt-link" href="https://www.tiktok.com/@sientelamusicaco" target="_blank" rel="noopener"><span class="tt-dot"></span><span>Síguenos en TikTok <small>@sientelamusicaco · canciones que se ven</small></span><span aria-hidden="true">↗</span></a>
-      <div id="verNote" style="text-align:center;font-size:11px;opacity:.5;margin-top:8px">Versión 366</div>
+      <div id="verNote" style="text-align:center;font-size:11px;opacity:.5;margin-top:8px">Versión 367</div>
     </div>
   </div>
   <div class="group">
@@ -2463,7 +2463,7 @@ async function spPoll() {
     spLogout('<div class="meta"><div class="title">Tu cuenta no tiene acceso</div><div class="note">Pide a quien creó la página que añada tu correo de Spotify a la lista de usuarios.</div></div>');
     return null;
   }
-  if (r.status === 429) return spLimited(r) * 1000;
+  if (r.status === 429) return spLimited(r, 'suena') * 1000;
   if (!r.ok) return 4000;
   const d = await r.json();
   // el segundo que dice Spotify es de cuando contestó, no de cuando llegó la respuesta: se toma la mitad del viaje
@@ -2480,7 +2480,7 @@ async function spPoll() {
 async function spLoop() {
   clearTimeout(sp.timer);
   if (!spotifyOn()) return;
-  const left = (sp.waitUntil || 0) - performance.now(); if (left > 0) { sp.timer = setTimeout(spLoop, left + 200); return; }
+  const left = spLeft('suena'); if (left > 0) { sp.timer = setTimeout(spLoop, left + 200); return; }
   if (sp.asking) { sp.again = true; return; }   // ya hay una consulta en camino
   sp.asking = true; sp.again = false;
   let delay;
@@ -2861,11 +2861,16 @@ const LIB_ICON = {
 };
 // Llamada a la API de Spotify: renueva el permiso si caducó y reintenta una vez si Spotify
 // pide esperar (429) o si el permiso dejó de valer (401)
-// Cuando Spotify dice «espera», esperan todas las consultas: insistir alarga el bloqueo y las canciones dejan de cargar
-function spLimited(r) { const h = +r.headers.get('Retry-After'); sp.hits = (sp.hits || 0) + 1; const w = h || Math.min(120, 5 * 2 ** sp.hits); sp.waitUntil = Math.max(sp.waitUntil || 0, performance.now() + w * 1000);
-  if (w > 8) spToast('Spotify pidió esperar ' + (w > 90 ? Math.round(w / 60) + ' min' : Math.round(w) + ' s') + '. La música sigue; se reintenta solo.'); return w; }
+// Cuando Spotify dice «espera», espera solo ESE tipo de consulta (buscar, listas, qué suena…): insistir alarga el bloqueo.
+// Las órdenes (reproducir, pausar, saltar, volumen) nunca se frenan aquí: siempre salen
+const spWait = {};
+const spKind = (path, m) => m && m !== 'GET' ? 'orden' : path.startsWith('/me/player/devices') ? 'dispositivos' : /^\/me\/player(\?|$)/.test(path) ? 'suena' : path.split(/[?]/)[0].split('/').slice(1, path.startsWith('/me') ? 3 : 2).join('/');
+const spLeft = k => (spWait[k]?.until || 0) - performance.now();
+function spLimited(r, k) { const h = +r.headers.get('Retry-After'), q = spWait[k] || (spWait[k] = { n: 0 }); q.n++; const w = h || Math.min(120, 5 * 2 ** q.n); if (k !== 'orden') q.until = performance.now() + w * 1000;
+  return w; }
 async function spApi(path, opts = {}, retry = true) {
-  { const left = (sp.waitUntil || 0) - performance.now(); if (left > 3000) { const e = new Error('Spotify pidió esperar'); e.status = 429; throw e; } if (left > 0) await new Promise(r => setTimeout(r, left)); }
+  const kind = spKind(path, opts.method);
+  { const left = spLeft(kind); if (left > 3000) { const e = new Error('Spotify pidió esperar'); e.status = 429; e.wait = left; throw e; } if (left > 0) await new Promise(r => setTimeout(r, left)); }
   if (!sp.token || Date.now() > sp.expires) await spRefresh();
   let r;
   // Con límite de 8 s: si la red se cuelga, la orden falla con un aviso en vez de bloquear las siguientes
@@ -2874,12 +2879,12 @@ async function spApi(path, opts = {}, retry = true) {
   catch (e) { const er = new Error('Sin conexión con Spotify. Revisa tu internet.'); er.status = 0; throw er; }
   finally { clearTimeout(to); }
   if (retry && r.status === 401) { sp.expires = 0; return spApi(path, opts, false); }
-  if (r.status === 429) { const w = spLimited(r); if (retry && w <= 3) return spApi(path, opts, false); } else if (r.ok) sp.hits = 0;
+  let wait_ = 0; if (r.status === 429) { wait_ = spLimited(r, kind) * 1000; if (retry && wait_ <= 3000) { await new Promise(z => setTimeout(z, wait_)); return spApi(path, opts, false); } } else if (r.ok) delete spWait[kind];
   if (r.status === 204 || r.status === 202) return null;
   // Spotify ahora deja pedir menos resultados de una vez en algunas listas: si rechaza el tamaño, se pide de 10 en 10
   if (r.status === 400 && retry !== 'small' && /[?&]limit=(\d+)/.test(path) && +path.match(/[?&]limit=(\d+)/)[1] > 10) return spApi(path.replace(/([?&]limit=)\d+/, '$110'), opts, 'small');
   const txt = await r.text(), d = (() => { try { return JSON.parse(txt); } catch (e) { return null; } })();
-  if (!r.ok) { const e = new Error(d?.error?.message || 'Spotify respondió ' + r.status); e.status = r.status; e.reason = d?.error?.reason; e.path = path; lib.lastError = `${path.split('?')[0]} → ${r.status} ${e.reason || e.message}`; throw e; }
+  if (!r.ok) { const e = new Error(d?.error?.message || 'Spotify respondió ' + r.status); e.status = r.status; e.wait = wait_; e.reason = d?.error?.reason; e.path = path; lib.lastError = `${path.split('?')[0]} → ${r.status} ${e.reason || e.message}`; throw e; }
   return d;
 }
 // Mensaje claro para cada error de Spotify
@@ -2887,7 +2892,7 @@ function spErrorText(e) {
   if (e.status === 0) return e.message;
   if (e.reason === 'PREMIUM_REQUIRED') return 'Spotify solo deja elegir qué suena con una cuenta Premium.';
   if (e.reason === 'NO_ACTIVE_DEVICE' || e.status === 404) return 'No encuentro un Spotify abierto. Abre Spotify en tu PC o móvil y vuelve a intentarlo.';
-  if (e.reason === 'QUOTA_EXCEEDED' || e.status === 429) return 'Spotify pide esperar ' + Math.max(5, Math.ceil(((sp.waitUntil || 0) - performance.now()) / 1000)) + ' s (demasiadas consultas).';
+  if (e.reason === 'QUOTA_EXCEEDED' || e.status === 429) return 'Spotify pide esperar ' + (e.wait > 90000 ? Math.ceil(e.wait / 60000) + ' min' : Math.max(5, Math.ceil((e.wait || 0) / 1000)) + ' s') + ' (demasiadas consultas).';
   if (e.status === 401) return 'La sesión de Spotify caducó. Pulsa «Dar permiso» para conectarte otra vez.';
   if (e.status === 403 && /restriction/i.test(e.message)) return 'Spotify no deja reproducir eso ahora en ese dispositivo (puede estar sonando un anuncio).';
   if ((e.status === 403 || e.status === 404) && /^\/playlists\//.test(e.path || '')) return 'Spotify no comparte las canciones de esta playlist con otras apps (pasa con las playlists hechas por Spotify y con algunas de otras personas). Puedes reproducirla entera.';
@@ -2923,7 +2928,8 @@ libBack.onclick = () => { lib.stack.pop(); const prev = lib.stack.pop(); prev ? 
 // Se recuerda el que eliges; si no, se usa el que está sonando o tu Spotify del PC/móvil.
 async function libDevices() {
   let list = [];
-  try { list = (await spApi('/me/player/devices')).devices || []; } catch (e) {}
+  let failed = false; try { list = (await spApi('/me/player/devices')).devices || []; store.set('sp.devs', list.map(d => ({ id: d.id, name: d.name, is_active: false }))); } catch (e) { failed = true; list = (lib.devices || []).length ? lib.devices : store.get('sp.devs', []) || []; }
+  libDevices.failed = failed;
   list = list.filter(d => d.id && d.id !== lib.webId);
   if (lib.webId) list.push({ id: lib.webId, name: 'Este navegador', is_active: false, web: true });
   lib.devices = list;
@@ -2990,7 +2996,7 @@ async function libPlay(body, row, track) {
   try {
     let dev = libDev.value;
     if (!dev) { await libDevices(); dev = libDev.value; }
-    if (!dev) {
+    if (!dev && !libDevices.failed) {
       // Nada abierto y este navegador no puede sonar (celular o cuenta sin Premium): se abre en la app de Spotify
       const uri = body.uris ? body.uris[0] : body.context_uri, [, type, id] = (uri || '').split(':');
       if (type && id) {
@@ -3002,10 +3008,11 @@ async function libPlay(body, row, track) {
       return;
     }
     const info = (lib.devices || []).find(d => d.id === dev);
-    const play = () => spApi('/me/player/play?device_id=' + encodeURIComponent(dev), { method: 'PUT', body: JSON.stringify(body) });
+    const play = () => spApi('/me/player/play' + (dev ? '?device_id=' + encodeURIComponent(dev) : ''), { method: 'PUT', body: JSON.stringify(body) });
     try { await play(); }
     catch (e) {
       if (!(e.status === 404 || e.reason === 'NO_ACTIVE_DEVICE' || (e.status === 403 && /restriction/i.test(e.message)) || e.status === 502)) throw e;
+      if (!dev) throw e;
       await spApi('/me/player', { method: 'PUT', body: JSON.stringify({ device_ids: [dev], play: false }) }).catch(() => {});   // despierta el dispositivo
       // se insiste enseguida y cada vez con más calma (antes siempre se perdían 0,7 s y solo había un intento)
       let last = e, ok = false;
