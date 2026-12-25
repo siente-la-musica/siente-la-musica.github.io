@@ -885,7 +885,7 @@
         <div class="seg" role="group" aria-label="Color del estrobo"><button data-strobe="bw">Blanco y negro</button><button data-strobe="lime">Lima</button><button data-strobe="palette">Paleta</button></div>
       </div>
       <a class="tt-link" href="https://www.tiktok.com/@sientelamusicaco" target="_blank" rel="noopener"><span class="tt-dot"></span><span>Síguenos en TikTok <small>@sientelamusicaco · canciones que se ven</small></span><span aria-hidden="true">↗</span></a>
-      <div id="verNote" style="text-align:center;font-size:11px;opacity:.5;margin-top:8px">Versión 374</div>
+      <div id="verNote" style="text-align:center;font-size:11px;opacity:.5;margin-top:8px">Versión 375</div>
     </div>
   </div>
   <div class="group">
@@ -15164,9 +15164,12 @@ function rutaSetup() {
           float post = smoothstep(.07 + aa, .07 - aa, abs(fract(zz / 3.5) - .5) * 3.5) * step(0., Y) * step(Y, .62);
           vec3 rc = mix(vec3(.6, .62, .66), vec3(.035, .037, .05), uNight) + vec3(.14, .13, .115) * exp(-z * .08) * uNight;
           col = mix(col, mix(rc * (.72 + .28 * smoothstep(.56, .68, Y)), hazeC, 1. - exp(-z * fogK)), max(rail, post * .9));
-          if (Y > .3 && Y < 3. && z < 170.) { float bz = (floor(zz / 1.75) + .5) * 1.75 - uDist, bf = clamp(1.6 * log2(max(bz, 1.) / 3.4), 0., 7.), lv = bandAt(bf), px_ = (fract(zz / 1.75) - .5) * 1.75, sg_ = .1 + aa * .6, ht = .06 + 1.6 * lv, yy = max(abs(Y - .74 - ht * .5) - ht * .5, 0.);
-            float core = smoothstep(.055 + aa, .02, abs(px_)) * smoothstep(.05 + aa, 0., yy), halo = exp(-px_ * px_ / (.1 + lv * .16) - yy * yy / .1); vec3 bc = bandC(bf); float fd = exp(-z * .012) * smoothstep(1.8, 4.2, bz);
-            col = mix(col, mix(bc, vec3(1.), .35) * (.7 + .7 * lv), core * fd * smoothstep(.03, .12, lv)); col += bc * halo * lv * lv * fd * smoothstep(2.5, 9., bz) * mix(.4, .7, uNight); } } }
+          // la música va dentro de la baranda: una línea de luz fina en su canal (cerca los graves, lejos los platillos), un reflector
+          // en cada poste y el bombo que la recorre hacia el fondo; de noche deja un resplandor suave en el pasto
+          if (Y > -.1 && Y < 1.3 && z < 170.) { float bf = clamp(1.6 * log2(max(z, 1.) / 3.4), 0., 7.), lv = bandAt(bf), w_ = (z - uTw.z) / (2.5 + uTw.z * .16), kw = uTun.y <= 0. || uTun.x > z ? exp(-w_ * w_) * uTw.y : 0., e_ = min(lv * lv * 1.1 + kw * .8, 1.3);
+            float px_ = (fract(zz / 3.5) - .5) * 3.5, line = smoothstep(.026 + aa, .026 - aa, abs(Y - .6)) * min(1., .052 / aa), dot_ = smoothstep(.062 + aa, .062 - aa, length(vec2(px_, Y - .6))), fd = exp(-z * .011); vec3 bc = bandC(bf);
+            col = mix(col, mix(bc, vec3(1.), .3 + .3 * kw) * (.45 + .75 * e_), max(line * smoothstep(.02, .5, e_) * mix(.4, .95, uNight), dot_ * (.35 + .65 * min(e_ * 1.6, 1.))) * fd);
+            col += bc * exp(-(Y - .6) * (Y - .6) / (Y > .6 ? .035 : .16)) * e_ * fd * mix(.07, .3, uNight); } } }
       }
       // casas al lado izquierdo (de noche, en la pradera y la costa), en tres dimensiones de verdad: la fachada con su hastial, la pared que
       // mira a la vía y el tejado, cada cara en su plano (por eso giran al pasar y no parecen recortadas). Las ventanas van sobre su pared;
