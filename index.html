@@ -885,7 +885,7 @@
         <div class="seg" role="group" aria-label="Color del estrobo"><button data-strobe="bw">Blanco y negro</button><button data-strobe="lime">Lima</button><button data-strobe="palette">Paleta</button></div>
       </div>
       <a class="tt-link" href="https://www.tiktok.com/@sientelamusicaco" target="_blank" rel="noopener"><span class="tt-dot"></span><span>Síguenos en TikTok <small>@sientelamusicaco · canciones que se ven</small></span><span aria-hidden="true">↗</span></a>
-      <div id="verNote" style="text-align:center;font-size:11px;opacity:.5;margin-top:8px">Versión 370</div>
+      <div id="verNote" style="text-align:center;font-size:11px;opacity:.5;margin-top:8px">Versión 371</div>
     </div>
   </div>
   <div class="group">
@@ -935,7 +935,7 @@ const state = {
 const FONT_UI = '"Manrope", -apple-system, "Segoe UI", system-ui, sans-serif', FONT_DISPLAY = '"Syne", "Manrope", system-ui, sans-serif', FONT_BRAND = '"Unbounded", "Manrope", system-ui, sans-serif', FONT_LYRIC = '"Plus Jakarta Sans", "Manrope", system-ui, sans-serif';
 if (document.fonts) ['800 40px "Plus Jakarta Sans"', '800 40px Syne', '700 40px Syne', '500 40px Unbounded', '600 40px Manrope'].forEach(f => document.fonts.load(f).catch(() => {}));
 let canvas = document.getElementById('c');
-let ctx = canvas.getContext('2d');
+let ctx = canvas.getContext('2d', { alpha: false });   // sin transparencia: el navegador lo pone en pantalla sin mezclarlo con la página
 const layer = document.createElement('canvas');      // escena nítida
 const lctx = layer.getContext('2d');
 const inkLayer = document.createElement('canvas');   // tinta persistente
@@ -1960,7 +1960,7 @@ function tapHit() {
 }
 
 // ================= Resplandor =================
-function bloom(src, strength) {
+function bloom(src, strength, hMax) {
   if (!CAN_BLUR) { g1c.clearRect(0, 0, g1.width, g1.height); g2c.clearRect(0, 0, g2.width, g2.height); bloom.o1 = g1; bloom.o2 = g2; }
   if (CAN_BLUR) {
     // Desenfoque gaussiano: bordes suaves, sin bloques al ampliar
@@ -1971,16 +1971,18 @@ function bloom(src, strength) {
     x1.imageSmoothingQuality = 'high'; x1.globalCompositeOperation = x2.globalCompositeOperation = 'copy';
     x1.filter = `blur(${(w1 / 110).toFixed(2)}px)`; x1.drawImage(src, 0, 0, w1, h1); x1.filter = 'none';
     x2.filter = `blur(${(w2 / 30).toFixed(2)}px)`; x2.drawImage(b1, 0, 0, w2, h2); x2.filter = 'none';
-    bloom.o1 = b1; bloom.o2 = b2;
+    if (GLX.lite && !recording) { x1.globalCompositeOperation = 'lighter'; x1.globalAlpha = 1; const k = 0.7; x1.save(); x1.globalCompositeOperation = 'multiply'; x1.fillStyle = `rgb(${k * 255 | 0},${k * 255 | 0},${k * 255 | 0})`; x1.fillRect(0, 0, w1, h1); x1.restore(); x1.imageSmoothingQuality = 'medium'; x1.drawImage(b2, 0, 0, w1, h1); bloom.o1 = null; bloom.o2 = b1; }
+    else { bloom.o1 = b1; bloom.o2 = b2; }
   } else {
     g1c.drawImage(src, 0, 0, g1.width, g1.height);
     g2c.drawImage(g1, 0, 0, g2.width, g2.height);
   }
   ctx.save();
-  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = SMQ();
   ctx.globalCompositeOperation = state.theme === 'dark' ? 'lighter' : 'source-over';
+  if (hMax) { ctx.beginPath(); ctx.rect(0, 0, W, hMax); ctx.clip(); }   // (lo que tapa el tablero no se pinta)
   ctx.globalAlpha = strength; ctx.drawImage(bloom.o2, 0, 0, W, H);
-  ctx.globalAlpha = strength * 0.7; ctx.drawImage(bloom.o1, 0, 0, W, H);
+  if (bloom.o1) { ctx.globalAlpha = strength * 0.7; ctx.drawImage(bloom.o1, 0, 0, W, H); }
   ctx.restore();
 }
 
@@ -2742,6 +2744,7 @@ let bgLiveT = 0, bgZoom = 0;
 // Sin música se queda en grises. De noche se oscurece un poco para que las animaciones brillen encima.
 function liveBgTick(dt) {
   if (!state.liveBg || !state.coverBg) return;
+  if (performance.now() - (bgLive.read || 0) > 600 && OPAQUE.has(state.mode) && render.ok === state.mode) return;   // la escena la tapa y no la usa
   const x = bgLiveX, S = 256, night = state.theme === 'dark', P = Math.max(0, pulse.x);
   if (pulse.on) nudgeAdd('bg', 0.04 * pulse.k); bgLiveT += dt * musicGate * (0.05 + energy * 0.5 + dynL * 0.25) + nudgeTake('bg', dt);   // en silencio, quieto
   bgZoom += ((P * 0.025 + Math.pow(bandX(0, 10), 1.5) * 0.02) - bgZoom) * (1 - Math.pow(0.02, dt));
@@ -2784,8 +2787,8 @@ function drawBackdrop(dt, boost = 1) {
   if (state.liveBg && state.coverBg) {
     bgFade = Math.min(1, bgFade + dt / 1.6); if (bgFade >= 1) bgPrev = null;
     const night = state.theme === 'dark', S = Math.max(W, H) * 1.05;
-    ctx.save(); ctx.globalAlpha = Math.min(1, 0.92 * boost); ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(bgLive, (W - S) / 2, (H - S) / 2, S, S); ctx.restore();
+    ctx.save(); ctx.globalAlpha = Math.min(1, 0.92 * boost); ctx.imageSmoothingQuality = SMQ();
+    bgLive.read = performance.now(); ctx.drawImage(bgLive, (W - S) / 2, (H - S) / 2, S, S); ctx.restore();
     return;
   }
   if ((!bgCur && !bgPrev) || !state.coverBg) return;
@@ -4094,7 +4097,7 @@ document.querySelectorAll('[data-fps]').forEach(b => b.onclick = () => { recFps 
 document.querySelectorAll('[data-dur]').forEach(b => b.onclick = () => { recDur = +b.dataset.dur; document.querySelectorAll('[data-dur]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
 function freshCanvas() {   // un lienzo nuevo, sin imágenes de otros sitios, para poder grabarlo
   const c = document.createElement('canvas'); c.id = 'c';
-  canvas.replaceWith(c); canvas = c; ctx = c.getContext('2d');
+  canvas.replaceWith(c); canvas = c; ctx = c.getContext('2d', { alpha: false });
   canvas.addEventListener('dblclick', () => { if (state.mode !== 'harp') toggleFull(); });   // en el Arpa, tocar dos veces es tocar el arpa
   canvas.addEventListener('contextrestored', () => { resize(); refreshColors(); });
 }
@@ -4856,7 +4859,7 @@ function drawFocos(dt) {
   gl.uniform3fv(p.u['uC[0]'], foc.C); gl.uniform1fv(p.u['uLv[0]'], foc.lv); gl.uniform3fv(p.u.uBg, hexToRgb(hsl(hh, 35, night ? 6 : 82)).map(v => v / 255));
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);
   gl.disable(gl.BLEND); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
+  ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
   if (night) bloom(GLX.c, 0.3 + P * 0.2);
 }
 function drawBokeh(dt) {
@@ -4960,7 +4963,7 @@ function drawAura(dt) {
   gl.uniform3fv(p.u.uBg, hexToRgb(hsl(hh, 30, night ? 6 : 88)).map(v => v / 255));
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);
   gl.disable(gl.BLEND); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
+  ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
 }
 function drawAura2D(dt) { const time = ltime;   /* las ondas de la letra, con su reloj de siempre */
   const night = state.theme === 'dark', P = Math.max(0, pulse.x);
@@ -6198,7 +6201,7 @@ function drawMagnetGL(dt) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);
   gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
+  ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
   if (night) bloom(GLX.c, 0.35 + P * 0.25);
 }
 function drawMagnetCPU(dt) {
@@ -6328,7 +6331,7 @@ function drawMilky(dt) {
   gl.uniform3fv(p.u.uBg, hexToRgb(hsl(hh, 40, night ? 4 : 16)).map(v => v / 255));
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);
   gl.disable(gl.BLEND); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
+  ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
   return true;
 }
 function drawStars(dt) {
@@ -6454,7 +6457,7 @@ function paiRun(S, fs, setU) {   // compila (una vez), pone los parámetros comu
   gl.useProgram(p.pr); gl.uniform2f(p.u.texel, 1 / cw, 1 / ch); gl.uniform2f(p.u.uRes, cw, ch); gl.uniform1f(p.u.uT, time % 1000);
   gl.uniform3f(p.u.uLv, ...[0, 1, 2].map(k => Math.max(0, Math.min(1.3, S.lv[k])))); setU(gl, p);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch); gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
+  ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
 }
 // la textura: un punteado fijo y fino (como papel impreso), más notorio en las sombras, y encima un grano de película muy leve que se mueve
 const PAI_GRAIN = `{ float L_ = dot(col, vec3(.3, .59, .11)), g1 = h(floor(gl_FragCoord.xy / 1.6)), g2 = h(floor(gl_FragCoord.xy / 3.2) + 7.);
@@ -7430,7 +7433,7 @@ function navLive(dt, W, H, amb, A, night, P) {   // (W y H son las medidas del f
       const pg = b.createRadialGradient((fx0 + win.x + win.w * 0.6) / 2, fy - H * 0.05, 0, (fx0 + win.x + win.w * 0.6) / 2, fy - H * 0.05, win.w * 0.7); pg.addColorStop(0, navC(A.light, 0.26)); pg.addColorStop(1, navC(A.light, 0)); b.fillStyle = pg; b.fillRect(0, 0, W, H);   // suave: no vela las figuras
       b.filter = 'none'; b.globalCompositeOperation = 'destination-out'; b.fillRect(win.x, win.y, win.w, win.h);   // no lava el cielo de la ventana
       N.beam = { c, key: N.key }; }
-    ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = Math.min(1, 0.42 * br); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(N.beam.c, 0, 0, W, H); ctx.restore();
+    ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = Math.min(1, 0.42 * br); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(N.beam.c, 0, 0, W, H); ctx.restore();
     // el polvito que flota en la luz (quieto en silencio)
     if (!night) {
     if (!N.motes) { const r = navRng(77); N.motes = Array.from({ length: 70 }, () => ({ a: r(), b: r(), s: 0.5 + r(), ph: r() * 6.28 })); }
@@ -7627,7 +7630,7 @@ function drawLago(dt) {
   gl.uniform3fv(p.u.uMt0, mt0); gl.uniform3fv(p.u.uMt1, mt1); gl.uniform3fv(p.u.uMist0, mist); gl.uniform3f(p.u.uStar, L.star ? L.star.x : 0, L.star ? L.star.y : 0, L.star ? L.star.t : 0);
   gl.uniform4fv(p.u['uRing[0]'], L.R);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch); gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(GLX.c, 0, 0, W, H);
+  ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(GLX.c, 0, 0, W, H);
   if (night) bloom(GLX.c, 0.16 + P * 0.06);
   // la barca: su estela, su reflejo (temblando) y ella encima, a contraluz
   const S = (vertical ? 0.24 : 0.16) * W, BX = L.x * W, BY = (1 - boatY) * H, ink = rgba(mt1.map((v, j) => (v * 0.6 + mist[j] * 0.22) * 255), 1), bob = Math.sin(time * 0.9) * S * 0.004;
@@ -7826,7 +7829,7 @@ function drawLago3D(dt) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);
   gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  ctx.save(); ctx.imageSmoothingQuality = 'high'; glSoftUp(cw); ctx.drawImage(GLX.c, 0, 0, W, H); ctx.filter = 'none';
+  ctx.save(); ctx.imageSmoothingQuality = SMQ(); glSoftUp(cw); ctx.drawImage(GLX.c, 0, 0, W, H); ctx.filter = 'none';
   if (night) bloom(GLX.c, 0.22 + 0.1 * Math.min(1, lk.lamp));
   ctx.restore();
 }
@@ -7980,7 +7983,7 @@ function drawLuz3D(dt) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);
   gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  ctx.save(); ctx.imageSmoothingQuality = 'high'; glSoftUp(cw); ctx.drawImage(GLX.c, 0, 0, W, H); ctx.filter = 'none';
+  ctx.save(); ctx.imageSmoothingQuality = SMQ(); glSoftUp(cw); ctx.drawImage(GLX.c, 0, 0, W, H); ctx.filter = 'none';
   bloom(GLX.c, (night ? 0.2 : 0.08) + (night ? 0.45 : 0.25) * fr3.kk);   // el golpe enciende el faro y su resplandor
   ctx.restore();
 }
@@ -8132,7 +8135,7 @@ function drawMoon(X, Y, R, halo, night) {
   const gh = ctx.createRadialGradient(X, Y, R * .9, X, Y, R * 3.4); gh.addColorStop(0, rgba(hc, night ? .24 : .16)); gh.addColorStop(.3, rgba(hc, night ? .08 : .05)); gh.addColorStop(1, rgba(hc, 0)); ctx.fillStyle = gh; ctx.fillRect(X - R * 3.4, Y - R * 3.4, R * 6.8, R * 6.8);
   const gn = ctx.createRadialGradient(X, Y, R * .85, X, Y, R * 1.9); gn.addColorStop(0, rgba(warm, night ? .38 : .26)); gn.addColorStop(.25, rgba(warm, night ? .16 : .1)); gn.addColorStop(.6, rgba(warm, night ? .04 : .03)); gn.addColorStop(1, rgba(warm, 0)); ctx.fillStyle = gn; ctx.fillRect(X - R * 1.9, Y - R * 1.9, R * 3.8, R * 3.8);
   ctx.restore();
-  ctx.save(); ctx.globalAlpha = night ? 1 : .92; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(paintedMoon(), X - R, Y - R, R * 2, R * 2); ctx.restore();
+  ctx.save(); ctx.globalAlpha = night ? 1 : .92; ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(paintedMoon(), X - R, Y - R, R * 2, R * 2); ctx.restore();
 }
 function mirSilhouettes(G, ink, rim) {
   const c = mir.sil || (mir.sil = document.createElement('canvas')); c.width = W; c.height = H;
@@ -8227,7 +8230,7 @@ function drawMirador(dt) {
   if (M.bkey !== bkey && performance.now() - (M.bt || 0) > 500) { M.bkey = bkey; M.bt = performance.now(); gl.uniform1f(p.u.uBake, 1); gl.uniform1i(p.u.uSky, 7); gl.disable(gl.BLEND); gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, null); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, null); glBlit(M.bake); }
   gl.uniform1f(p.u.uBake, 0); glBind(7, M.bake); gl.uniform1i(p.u.uSky, 7); gl.activeTexture(gl.TEXTURE0);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch); gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(GLX.c, 0, 0, W, H);
+  ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(GLX.c, 0, 0, W, H);
   const lb = Math.min(1, M.lv[0]) * M.go; bloom(GLX.c, night ? 0.26 + 0.32 * lb + P * 0.16 : 0.14 + 0.2 * lb + P * 0.1);   // el resplandor respira con los graves y cada golpe se nota
   { const k = [W, H, night, G.hz].join(); if (M.starKey !== k) { M.starKey = k; M.stars = mirStars(G, night); }
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = night ? 0.9 : 0.25; ctx.drawImage(M.stars.dim, 0, 0);   // de día casi no hay estrellas
@@ -8369,7 +8372,7 @@ function drawAurora(dt) {
   gl.uniform3f(p.u.uMoon, mx, my, mR * (1 + P * 0.025)); gl.uniform3fv(p.u.uA0, ac(0)); gl.uniform3fv(p.u.uA1, ac(1)); gl.uniform3fv(p.u.uA2, ac(2)); gl.uniform3fv(p.u.uHalo, haloC);
   gl.uniform3f(p.u.uStar, A.star ? A.star.x : 0, A.star ? A.star.y : 0, A.star ? A.star.t : 0);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch); gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(GLX.c, 0, 0, W, H);
+  ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(GLX.c, 0, 0, W, H);
   bloom(GLX.c, 0.32 + P * 0.1);
   drawMoon(mx * H, (1 - my) * H, mR * H * (1 + P * 0.025), haloC, true);   // una luna pintada (no la portada)
   ctx.restore();
@@ -8582,7 +8585,7 @@ function drawLight(dt) {
   if (!L.cliffTex) { L.cliffTex = gl.createTexture(); glUpload(L.cliffTex, L.cliffCanvas || faroCliff()); }
   gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, L.cliffTex); gl.uniform1i(p.u.uCliff, 6); gl.activeTexture(gl.TEXTURE0);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch); gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(GLX.c, 0, 0, W, H);
+  ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(GLX.c, 0, 0, W, H);
   bloom(GLX.c, night ? 0.3 + P * 0.1 : 0.14);
   drawMoon(mx * H, (1 - my) * H, mR * H * (1 + P * 0.025), haloC, night);   // una luna pintada (no la portada)
   ctx.restore();
@@ -8833,7 +8836,7 @@ function drawWindow(dt) {
   gl.uniform3fv(p.u['uC[0]'], win_.C); gl.uniform1fv(p.u['uLv[0]'], win_.lv); gl.uniform3fv(p.u.uMel, melodyColor().map(v => v / 255)); gl.uniform3fv(p.u.uBg, hexToRgb(hsl(hh, 35, night ? 8 : 60)).map(v => v / 255));
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);
   gl.disable(gl.BLEND); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
+  ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
   if (night) bloom(GLX.c, 0.3 + P * 0.2);
 }
 function drawGlass(dt) {
@@ -8841,7 +8844,7 @@ function drawGlass(dt) {
   if (glass.key !== W + 'x' + H) { glass.small = []; glass.big = []; glass.key = W + 'x' + H; }
   if (dropHit) glass.flash = 1; glass.flash *= Math.pow(0.02, dt);
   glassBackground(night);
-  ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(glass.bg, 0, 0, W, H); ctx.restore();
+  ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(glass.bg, 0, 0, W, H); ctx.restore();
   const P = Math.max(0, pulse.x), glow = beatSoft * 0.05 + P * 0.24 + bandX(0, BANDS) * 0.12;
   if (glow > 0.01) { ctx.save(); ctx.globalCompositeOperation = night ? 'lighter' : 'soft-light'; ctx.fillStyle = rgba(mix(0.5), glow * (night ? 0.5 : 1.8)); ctx.fillRect(0, 0, W, H); ctx.restore(); }   // (de noche más contenida: no se quema a blanco) la luz tras el vidrio late con cada golpe
   // la voz: detrás del vidrio se enciende una luz del color de la nota, como una ventana iluminada al fondo
@@ -8856,7 +8859,7 @@ function drawGlass(dt) {
   glass.wc.globalCompositeOperation = 'destination-out'; glass.wc.fillStyle = `rgba(0,0,0,${1 - Math.pow(0.5, dt / 3.5)})`; glass.wc.fillRect(0, 0, glass.wet.width, glass.wet.height); glass.wc.globalCompositeOperation = 'source-over';
   { const v = glass.vc; v.globalCompositeOperation = 'source-over'; v.clearRect(0, 0, glass.view.width, glass.view.height); v.drawImage(glass.sharp, 0, 0);
     v.globalCompositeOperation = 'destination-in'; v.filter = CAN_BLUR ? 'blur(1.5px)' : 'none'; v.drawImage(glass.wet, 0, 0); v.filter = 'none'; v.globalCompositeOperation = 'source-over';
-    ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(glass.view, 0, 0, W, H); ctx.restore(); }
+    ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(glass.view, 0, 0, W, H); ctx.restore(); }
   // gotitas quietas: llueve más con más energía
   const want = 70 + energy * 110;
   for (let k = 0; k < 6 && glass.small.length < want; k++) if (Math.random() < 0.5 + energy) glass.small.push({ x: Math.random() * W, y: Math.random() * H, r: u * (5 + Math.random() * Math.random() * 12), a: 0 });
@@ -9459,7 +9462,7 @@ function drawTubes(dt) {
   gl.uniform4fv(p.u['uPt[0]'], rib.pts); gl.uniform4fv(p.u['uBox[0]'], rib.box); gl.uniform3fv(p.u['uC[0]'], rib.C); gl.uniform3fv(p.u.uBg, hexToRgb(hsl(hh, 30, night ? 7 : 88)).map(v => v / 255));
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);
   gl.disable(gl.BLEND); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
+  ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
   if (night) bloom(GLX.c, 0.25 + P * 0.2);
 }
 function drawTubes2D(dt) {
@@ -9544,7 +9547,8 @@ const GLSL_COVER = `uniform sampler2D uCov; uniform float uCovK; uniform vec4 uC
   vec3 withCover(vec3 bg) { if (uCovK <= 0.) return bg; return mix(bg, texture(uCov, (vUv - uCovR.xy) / uCovR.zw).rgb, uCovK); }`;
 const covGL = { tex: null, src: null };
 function glCoverBind(p, unit = 5) {
-  const liveOn = state.liveBg && state.coverBg, gl = GLX.gl, img = liveOn ? bgLive : state.coverBg && bgCur && bgCur.clean !== false ? bgCur : null;
+  const liveOn = state.liveBg && state.coverBg, gl = GLX.gl; if (liveOn) bgLive.read = performance.now();
+  const img = liveOn ? bgLive : state.coverBg && bgCur && bgCur.clean !== false ? bgCur : null;
   if (!covGL.tex) covGL.tex = gl.createTexture();
   gl.activeTexture(gl.TEXTURE0 + unit);
   if (img && (covGL.src !== img || (liveOn && covGL.ver !== bgLive.ver))) { try { glUpload(covGL.tex, img); covGL.src = img; covGL.ver = bgLive.ver; } catch (e) { covGL.src = null; } }
@@ -9730,7 +9734,7 @@ function drawLava(dt) {
     ctx.fillStyle = rgba(mix(0.5 + 0.5 * Math.sin(time * 0.05)).map(v => v + (255 - v) * 0.55), 0.1 + energy * 0.14 + P * 0.1); ctx.fillRect(0, 0, W, H);
     ctx.restore();
   }
-  ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
+  ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
   if (night) bloom(GLX.c, 0.22 + P * 0.35 + beatSoft * 0.1);
 }
 
@@ -9851,7 +9855,7 @@ function drawDots(dt) {
     ctx.fillStyle = rgba(mix(0.5 + 0.5 * Math.sin(time * 0.05)).map(v => v + (255 - v) * 0.6), 0.08 + energy * 0.1 + P * 0.08); ctx.fillRect(0, 0, W, H);
     ctx.restore();
   }
-  ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
+  ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
   if (night) bloom(GLX.c, 0.2 + P * 0.35);
 }
 
@@ -9972,7 +9976,7 @@ function drawPuffs(dt) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);
   gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
+  ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
 }
 
 // ================= Escena: Silueta =================
@@ -10086,7 +10090,7 @@ function drawBust(dt) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);
   gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
+  ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
   if (night) bloom(GLX.c, 0.25 + P * 0.2);
 }
 
@@ -10293,7 +10297,7 @@ function drawCats(dt) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);
   gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
+  ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
 }
 
 // ================= Escena: Cortina =================
@@ -10390,7 +10394,7 @@ function drawCurtain(dt) {
   gl.uniform3fv(p.u.uBg, hexToRgb(hsl(hh, 35, night ? 5 : 22)).map(v => v / 255));
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);
   gl.disable(gl.BLEND); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
+  ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
   bloom(GLX.c, 0.3 + P * 0.2);
 }
 function drawCurtain2D(dt) {
@@ -10614,7 +10618,7 @@ function drawOrbs(dt) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);
   gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
+  ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
 }
 
 // ================= Escena: Arpa =================
@@ -10830,7 +10834,7 @@ function drawHarp(dt) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);
   gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
+  ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
   if (night) bloom(GLX.c, 0.2 + P * 0.25);   // poco resplandor: los hilos se ven definidos
 }
 
@@ -10946,7 +10950,7 @@ function drawSilk(dt) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);
   gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
+  ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
 }
 
 const crystal = { prog: null, blobs: null, asp: 0, B: new Float32Array(40), tex: null, texSrc: null, rip: 0, ripT: 0, spark: 0, seq: 0 };
@@ -11054,7 +11058,7 @@ function drawCrystal(dt) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);
   gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
+  ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
 }
 
 // ================= Escena: Fuego =================
@@ -11152,7 +11156,7 @@ function drawFire(dt) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);
   gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
+  ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
   if (night) bloom(GLX.c, 0.22 + P * 0.15);   // el resplandor del fuego
   // chispas: salen de donde la llama es más alta; el golpe suelta un puñado, la caja otro, los platillos brillitos
   const hFrac = H > W ? 0.38 : 0.5, E = fire.embers;
@@ -11418,7 +11422,7 @@ function drawEclipse(dt) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);
   gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
+  ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
   // hilos finos de color que serpentean entre los círculos (como trazos a lápiz de color). Cada uno
   // toca su parte: por el primero corre una ola con cada bombo, el segundo tiembla con la caja, el
   // tercero canta (ondula con la voz, más apretado cuanto más aguda la nota, y toma su color) y el
@@ -11948,7 +11952,7 @@ function drawTilesMosaic(dt) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);
   gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
+  ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
 }
 
 
@@ -12039,7 +12043,7 @@ function drawDrops(dt) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);
   gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
+  ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
 }
 
 
@@ -12144,7 +12148,7 @@ function drawSphere(dt) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);
   gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
+  ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
   posterText(night, spConnected() && sp.item);
 }
 
@@ -12221,7 +12225,7 @@ function drawCapsules(dt) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);
   gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
+  ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
 }
 
 // ================= Escena: Puntos (estilo Sakura) =================
@@ -12286,7 +12290,7 @@ function drawSakura(dt) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);
   gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
+  ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
 }
 
 
@@ -12376,7 +12380,7 @@ function drawVitral(dt) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);
   gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
+  ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
   bloom(GLX.c, 0.3 + P * 0.25);   // la luz que atraviesa el vidrio se esparce un poco
 }
 
@@ -12476,7 +12480,7 @@ function drawBloques(dt) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);
   gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
+  ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
 }
 
 // ================= Escena: Lentes =================
@@ -12545,7 +12549,7 @@ function drawLenses(dt) {
   gl.uniform4fv(p.u['uL[0]'], lens.L); gl.uniform3fv(p.u['uC[0]'], lens.C);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);
   gl.disable(gl.BLEND); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
+  ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
   if (night) bloom(GLX.c, 0.2 + P * 0.2);
 }
 
@@ -12672,7 +12676,7 @@ function drawGlobes(dt) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);
   gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
+  ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
   bloom(GLX.c, (night ? 0.14 : 0.05) + Math.min(1.5, glb.glow) * 0.08);   // el resplandor de la lámpara
 }
 
@@ -12758,7 +12762,7 @@ function drawIcons(dt) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);
   gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
+  ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
 }
 
 // ================= Escena: Ciudad =================
@@ -13047,7 +13051,7 @@ function drawCity(dt) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);
   gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  ctx.save(); ctx.imageSmoothingQuality = 'high'; glSoftUp(cw); ctx.drawImage(GLX.c, 0, 0, W, H); ctx.filter = 'none';
+  ctx.save(); ctx.imageSmoothingQuality = SMQ(); glSoftUp(cw); ctx.drawImage(GLX.c, 0, 0, W, H); ctx.filter = 'none';
   if (night) bloom(GLX.c, 0.3 + 0.5 * city.wk);   // de noche, la luz de ventanas y faroles se esparce en la bruma
   ctx.restore();
   cityLife(dt, night);
@@ -13162,7 +13166,7 @@ function drawNeon(dt) {
   gl.uniform1fv(p.u['uLv[0]'], neo.lv.map(v => Math.max(0, Math.min(1.3, v)))); gl.uniform3fv(p.u['uC[0]'], neo.C); gl.uniform3fv(p.u.uBg, hexToRgb(hsl(hh, 30, night ? 8 : 70)).map(v => v / 255));
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);
   gl.disable(gl.BLEND); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
+  ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
   if (night) bloom(GLX.c, 0.35 + P * 0.2);
 }
 function pillsSetup() {
@@ -13273,7 +13277,7 @@ function drawPills(dt) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);
   gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
+  ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
 }
 
 // ================= Escena: Túnel =================
@@ -13370,7 +13374,7 @@ function drawTunnel(dt) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);
   gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
+  ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
 }
 
 // ================= Escena: Portal =================
@@ -13460,7 +13464,7 @@ function drawPortal(dt) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);
   gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
+  ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
 }
 
 // ================= Escena: Capas =================
@@ -13535,7 +13539,7 @@ function drawLayers(dt) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);
   gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
+  ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
 }
 
 // ================= Escena: Iridiscencia =================
@@ -13655,7 +13659,7 @@ function drawLiquid(dt) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);
   gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
+  ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
 }
 
 // ================= Escena: Horizonte =================
@@ -13756,7 +13760,7 @@ function drawBeam(dt) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);
   gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
+  ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
 }
 
 // ================= Escena: Halos =================
@@ -13836,7 +13840,7 @@ function drawHalos(dt) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);
   gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
+  ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
 }
 
 // ================= Escena: Cristalera =================
@@ -13924,7 +13928,7 @@ function drawReeds(dt) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);
   gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
+  ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
 }
 
 // ================= Escena: Columnas =================
@@ -13990,7 +13994,7 @@ function drawColumns(dt) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);
   gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
+  ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
 }
 
 // ================= Escena: Tubos =================
@@ -14057,7 +14061,7 @@ function drawTubos(dt) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);
   gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
+  ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
   bloom(GLX.c, night ? 0.16 : 0.06);
 }
 
@@ -14196,7 +14200,7 @@ function drawFan(dt) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);
   gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
+  ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
 }
 
 
@@ -14337,7 +14341,7 @@ function drawDisco(dt) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);
   gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
+  ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
   bloom(GLX.c, 0.55 + P * 0.35);   // el brillo suave de una foto de escenario
 }
 
@@ -14443,7 +14447,7 @@ function drawVidrios(dt) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);
   gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
+  ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
 }
 
 // ================= Escena: Iris (esfera de cristal con un ojo de luz) =================
@@ -14528,7 +14532,7 @@ function drawIris(dt) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);
   gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
+  ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
 }
 
 // ================= Escena: Nudo =================
@@ -14627,7 +14631,7 @@ function drawNudo(dt) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);
   gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
+  ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
 }
 
 // ================= Escena: Corales =================
@@ -14726,7 +14730,7 @@ function drawCorales(dt) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);
   gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
+  ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
 }
 
 // ================= Escena: Píxeles =================
@@ -14960,7 +14964,7 @@ function drawCircles(dt) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);
   gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
+  ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
 }
 
 // ================= Escena: Ruta (desde adentro del carro) =================
@@ -15512,8 +15516,9 @@ function drawRuta(dt) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);
   gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
-  if (A.night > 0.4) bloom(GLX.c, (0.22 + P * 0.12) * (A.sun ? 0.35 : 1));
+  const yv = Math.min(H, Math.ceil(dy - Lo.hb + H * 0.012) + 3);   // de aquí para abajo todo lo tapa el tablero
+  ctx.save(); ctx.imageSmoothingQuality = SMQ(); { const sh = Math.min(ch, Math.ceil(yv * ch / H)); ctx.drawImage(GLX.c, 0, 0, cw, sh, 0, 0, W, sh * H / ch); } ctx.restore();
+  if (A.night > 0.4) bloom(GLX.c, (0.22 + P * 0.12) * (A.sun ? 0.35 : 1), yv);
   // ---- la cabina (se vuelve a dibujar solo si cambia el tamaño, el ambiente o los colores) ----
   const [hh] = hexToHsl(rgbToHex(...mix(0.5).map(Math.round))), [ha, sa] = hexToHsl(rgbToHex(...RGB[1].map(Math.round)));
   const key = [W, H, amb, Math.round(hh / 8), Math.round(ha / 8), hor.map(v => Math.round(v * 12)).join('.')].join();
@@ -15537,7 +15542,9 @@ function drawRuta(dt) {
     ctx.fillStyle = '#16171c'; ctx.beginPath(); ctx.roundRect(-10 * k, -16 * k, 22 * k, 32 * k, 5 * k); ctx.fill(); ctx.strokeStyle = 'rgba(170,176,192,.4)'; ctx.lineWidth = 1.3 * k; ctx.stroke();
     ctx.restore();
     ctx.fillStyle = '#0b0c10'; ctx.beginPath(); ctx.arc(Lo.pivX, Lo.pivY, 19 * k, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(170,176,192,.35)'; ctx.lineWidth = 1.5 * k; ctx.stroke(); }
-  ctx.drawImage(ruta.cab, 0, 0);
+  // (arriba la cabina es casi toda transparente: se copian solo el techo con el retrovisor, los parales y el tablero)
+  { const c = ruta.cab, y1 = Math.min(H, Math.max(1, Math.ceil(Lo.my + Lo.mh * 1.3 + 8))), y2 = Math.max(y1, Math.floor(dy - R * 0.25 - Lo.hb - H * 0.03)), pw = Math.ceil(W * (vertical ? 0.02 : 0.08) + 12), cp = (X, Y, w, h) => { if (w > 0 && h > 0) ctx.drawImage(c, X, Y, w, h, X, Y, w, h); };
+    cp(0, 0, W, y1); if (!vertical) { cp(0, y1, pw, y2 - y1); cp(W - pw, y1, pw, y2 - y1); } cp(0, y2, W, H - y2); }
   // agujas de los relojes
   const needle = (gx, v) => { const a = (-120 + 240 * Math.min(1.04, v) - 90) * Math.PI / 180;
     ctx.strokeStyle = '#ff5a3a'; ctx.lineWidth = Math.max(2, Lo.gr * 0.05); ctx.shadowColor = 'rgba(255,80,50,.9)'; ctx.shadowBlur = 8 * u;
@@ -15899,7 +15906,7 @@ function drawAuto(dt) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);
   gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(GLX.c, 0, 0, W, H);
+  ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(GLX.c, 0, 0, W, H);
   if (night) bloom(GLX.c, 0.2 + P * 0.1);
   // ---- los vehículos (dibujados una vez cada uno) ----
   const cov = coverClean || coverAny, palKey = [0, 1, 2].map(i => Math.round(hexToHsl(rgbToHex(...RGB[i].map(Math.round)))[0] / 6)).join('.');
@@ -15987,7 +15994,7 @@ addEventListener('visibilitychange', () => { quality.hold = 1.5; });   // al vol
 function adapt(raw_) {
   if (recording) return;   // al grabar manda su propio ajuste
   const Q = quality, m = state.mode;
-  if (Q.mode !== m) { Q.mode = m; Q.hold = 1.5; Q.ms = 16; Q.t = 0; Q.was = Q.up = null; Q.gl = false; Q.good = 0; glQ = Q.by[m] || (GLX.lite ? 0.6 : 1); GLX.used = false; }
+  if (Q.mode !== m) { Q.mode = m; glClock.gpu = 0; Q.hold = 1.5; Q.ms = 16; Q.t = 0; Q.was = Q.up = null; Q.gl = false; Q.good = 0; glQ = Q.by[m] || (GLX.lite ? 0.6 : 1); GLX.used = false; }
   if (GLX.used) Q.gl = true;
   const q = Q.by[m] || (Q.gl && GLX.lite ? 0.6 : 1), want = Q.gl ? 1 : q; if (Q.gl) glQ = q;
   if (Q.hold < 1.2 && Math.abs(want - renderScale) > 0.01) { renderScale = want; resize(); Q.hold = 0.5; return; }
@@ -15998,20 +16005,21 @@ function adapt(raw_) {
   const avg_ = Q.sum / Q.n; Q.t = Q.n = Q.sum = 0;
   const nowQ = performance.now(), put = v => { Q.by[m] = v; store.set('quality4', Q.by); Q.hold = 0.4; Q.good = 0; };
   if (Q.was) { const w = Q.was; Q.was = null; if (avg_ > w.ms * 0.92) { Q.nst = (Q.nst || 0) + 1; Q.stop[m] = nowQ + 15000 * 2 ** Math.min(6, Q.nst); put(w.q); return; } }   // bajar no ayudó: el freno es otro (se vuelve a probar en un rato)
-  // si va lenta, baja. Si el punto anterior a la última subida iba bien, vuelve ahí y no lo intenta más
-  if (avg_ > 19.5) { Q.good = 0; if (Q.up && Q.up.m === m) { const w = Q.up; Q.up = null; Q.top[m] = true; put(w.q); return; }
+  // si va lenta, baja. Si el punto anterior a la última subida iba bien, vuelve ahí y no lo intenta en 3 minutos (pudo cambiar algo: el cargador, otro programa)
+  if (avg_ > 19.5) { Q.good = 0; if (Q.up && Q.up.m === m) { const w = Q.up; Q.up = null; Q.top[m] = nowQ + 180000; put(w.q); return; }
     if (q > 0.5 && nowQ > (Q.stop[m] || 0)) { Q.was = { q, ms: avg_ }; put(Math.max(0.5, q * Math.max(avg_ > 45 ? 0.55 : 0.7, Math.min(0.9, Math.sqrt(16 / avg_))))); } return; }
   // sube solo tras unos 10 segundos seguidos sin perder un cuadro, y de a poco: antes que nítida, tiene que ir fluida
   Q.good = avg_ < 17.1 ? (Q.good || 0) + 1 : 0;
-  if (Q.good >= 7 && q < 1 && !Q.top[m]) { Q.up = { q, m }; put(Math.min(1, q * 1.08)); }
+  const holgado = glClock.gpu > 0 && glClock.gpu < 8;   // si el reloj de la gráfica dice que el 3D va sobrado, sube antes y en pasos más grandes
+  if (Q.good >= (holgado ? 3 : 7) && q < 1 && nowQ > (Q.top[m] || 0)) { Q.up = { q, m }; put(Math.min(1, q * (holgado ? 1.15 : 1.08))); }
 }
 
 // en Ajustes, cómo va de verdad en este equipo
 { const d = document.createElement('div'); d.id = 'perfNote'; d.style.cssText = 'text-align:center;font-size:11px;opacity:.5;margin-top:2px'; document.getElementById('verNote').after(d); let k0 = 0, t0 = performance.now();
-  setInterval(() => { const t = performance.now(), k = render.k || 0; if (d.getClientRects().length) d.textContent = `${Math.round((k - k0) / (t - t0) * 1000)} cuadros por segundo · nitidez ${Math.round((quality.gl ? glQ : renderScale) * 100)} % · ${W}×${H}`; k0 = k; t0 = t; glClock.on = !!d.getClientRects().length; if (glClock.on && glClock.js) d.textContent += ` · ${glClock.gpu ? '3D ' + glClock.gpu.toFixed(1) + ' ms · ' : ''}código ${glClock.js.toFixed(1)} ms`; }, 1000); }
+  setInterval(() => { const t = performance.now(), k = render.k || 0; if (d.getClientRects().length) d.textContent = `${Math.round((k - k0) / (t - t0) * 1000)} cuadros por segundo · nitidez ${Math.round((quality.gl ? glQ : renderScale) * 100)} % · ${W}×${H}`; k0 = k; t0 = t; { const on = !!d.getClientRects().length; if (on && !glClock.on && !glClock.hz) glClock.probe = []; glClock.on = on; } if (glClock.on && glClock.js) d.textContent += ` · ${glClock.gpu ? '3D ' + glClock.gpu.toFixed(1) + ' ms · ' : ''}código ${glClock.js.toFixed(1)} ms${glClock.hz ? ` · pantalla ${Math.round(glClock.hz)}` : ''}`; if (glClock.on && glClock.hz && glClock.hz < 40) d.textContent += ' · Tu navegador está limitado a ' + Math.round(glClock.hz) + ' cuadros: conecta el cargador y apaga el Ahorro de energía de Chrome (Configuración → Rendimiento).'; }, 1000); }
 // reloj de la gráfica: mide de verdad cuánto tarda el 3D de cada cuadro (si el navegador lo permite)
 const glClock = { on: false, gpu: 0, js: 0, q: null, ext: undefined, t: 0 };
-function clockStart() { glClock.t = 0; if (!glClock.on) return; glClock.t = performance.now(); const gl = GLX.ok && GLX.gl; if (!gl || gl.isContextLost()) return; if (glClock.ctx !== gl) { glClock.ctx = gl; glClock.ext = gl.getExtension('EXT_disjoint_timer_query_webgl2'); glClock.q = null; } const x = glClock.ext; if (!x) return;
+function clockStart() { glClock.t = performance.now(); if (recording) return; const gl = GLX.ok && GLX.gl; if (!gl || gl.isContextLost()) return; if (glClock.ctx !== gl) { glClock.ctx = gl; glClock.ext = gl.getExtension('EXT_disjoint_timer_query_webgl2'); glClock.q = null; } const x = glClock.ext; if (!x) return;
   if (glClock.q) { if (!gl.getQueryParameter(glClock.q, gl.QUERY_RESULT_AVAILABLE)) return; const v = gl.getQueryParameter(glClock.q, gl.QUERY_RESULT) / 1e6; if (!gl.getParameter(x.GPU_DISJOINT_EXT) && v < 1000) glClock.gpu += (v - glClock.gpu) * (glClock.gpu ? 0.15 : 1); gl.deleteQuery(glClock.q); glClock.q = null; }
   glClock.q = gl.createQuery(); gl.beginQuery(x.TIME_ELAPSED_EXT, glClock.q); glClock.run = true; }
 function clockEnd() { if (glClock.run) { glClock.run = false; try { glClock.ctx.endQuery(glClock.ext.TIME_ELAPSED_EXT); } catch (e) {} } if (glClock.t) glClock.js += (performance.now() - glClock.t - glClock.js) * (glClock.js ? 0.15 : 1); }
@@ -16019,6 +16027,8 @@ const cam = { z: 0, v: 0, t: 0, g: 0 }, CAM_OFF = new Set(['strobe', 'lyrics', '
 let frameErrors = 0;
 function frame(now) {
   requestAnimationFrame(frame);   // se programa primero: un fallo no puede parar la animación
+  // al abrir Ajustes por primera vez se mide, un cuarto de segundo sin dibujar, a cuánto refresca de verdad el navegador
+  if (glClock.probe && !recording) { const B = glClock.probe; B.push(now); if (B.length < 17) return; const g = []; for (let i = 5; i < B.length; i++) g.push(B[i] - B[i - 1]); g.sort((a, b) => a - b); glClock.hz = 1000 / g[g.length >> 1]; glClock.probe = null; quality.hold = 1; last = now; }
   // tope de cuadros: hasta 100 Hz se dibujan todos los refrescos; en pantallas más rápidas, uno de cada dos o tres (60 a 90 por
   // segundo). Antes el tope era 60 exactos y una pantalla de 75 Hz se quedaba en 37. Al grabar, 30: justo lo que lleva el clip
   if (recording) {
@@ -16041,6 +16051,7 @@ function frame(now) {
     for (const c of [ctx, lctx, ictx]) { c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.filter = 'none'; c.setLineDash([]); }
   } finally { clockEnd(); }
 }
+const SMQ = () => GLX.lite && !recording ? 'low' : 'high';   // el ampliado «high» toma 16 muestras por píxel: en gráficas integradas costaba tanto como media escena
 let glWaitT = 0;
 function ctxClean() { for (const c of [ctx, lctx, ictx]) { for (let i = 0; i < 12; i++) c.restore(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.filter = 'none'; c.shadowBlur = 0; c.shadowColor = 'transparent'; c.setLineDash([]); } }
 function render(now) {
@@ -16100,7 +16111,7 @@ function render(now) {
   autoDirector(dt);
   ctx.globalCompositeOperation = 'source-over';
   ctx.globalAlpha = state.mode === 'strobe' ? 0.015 : state.theme === 'dark' ? 0.022 : 0.03;
-  if (!recording) { ctx.fillStyle = grain; ctx.fillRect(0, 0, W, H); }
+  if (!recording && !GLX.lite) { ctx.fillStyle = grain; ctx.fillRect(0, 0, W, H); }
   ctx.globalAlpha = 1;
   drawRecOverlay();
   recPerf(performance.now() - tScene, dt);   // el tiempo de todo el cuadro (escena, letra, firma)
