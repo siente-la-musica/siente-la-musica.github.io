@@ -885,7 +885,7 @@
         <div class="seg" role="group" aria-label="Color del estrobo"><button data-strobe="bw">Blanco y negro</button><button data-strobe="lime">Lima</button><button data-strobe="palette">Paleta</button></div>
       </div>
       <a class="tt-link" href="https://www.tiktok.com/@sientelamusicaco" target="_blank" rel="noopener"><span class="tt-dot"></span><span>Síguenos en TikTok <small>@sientelamusicaco · canciones que se ven</small></span><span aria-hidden="true">↗</span></a>
-      <div id="verNote" style="text-align:center;font-size:11px;opacity:.5;margin-top:8px">Versión 371</div>
+      <div id="verNote" style="text-align:center;font-size:11px;opacity:.5;margin-top:8px">Versión 372</div>
     </div>
   </div>
   <div class="group">
@@ -14986,7 +14986,7 @@ const RUTA_AMB = {
 };
 function rutaSetup() {
   ruta.prog = glProgram(`uniform vec2 uRes, uPiv; uniform float uDist, uT, uNight, uLamp, uSun, uRain, uCity, uTail, uSway, uP, uHi, uWip, uGlow, uHz, uBob, uCov, uCut, uCum, uCurve, uRoll;
-    uniform vec3 uTop, uHor, uGnd, uTree, uPink, uCl0, uCl1, uC0, uC1, uC2, uMel, uCarC; uniform vec4 uOn[3], uWp, uTr[18], uTs[18]; uniform int uTn; uniform vec3 uStar;
+    uniform vec3 uTop, uHor, uGnd, uTree, uPink, uCl0, uCl1, uC0, uC1, uC2, uMel, uCarC; uniform vec4 uOn[3], uWp, uTr[18], uTs[18], uTun; uniform vec3 uTw; uniform float uOpen, uAir, uExpo; uniform int uTn; uniform vec3 uStar;
     ${GLSL_NOISE}
     float h1(float x) { return fract(sin(x * 127.1) * 43758.5453); }
     const float HC = 1.25, K = .55, SP = 14.;
@@ -15012,12 +15012,55 @@ function rutaSetup() {
     float meteor(vec2 pq, vec2 hd, vec2 dir, float len) { vec2 dn_ = normalize(dir), v_ = pq - hd; float t = clamp(dot(v_, -dn_) / max(len, 1e-4), 0., 1.), dd = length(v_ + dn_ * t * len);
       return smoothstep(mix(.0042, .0006, t), 0., dd) * pow(1. - t, 1.6) + exp(-dot(v_, v_) / .00003) * 1.2 + exp(-dot(v_, v_) / .0005) * .25; }
     float cloudD(vec2 cp) { return fbm(vec2(cp.x * 1.5, cp.y * 3.4)); }
+    // ---- el túnel (uTun: entrada, salida, cuánto ha crecido el cerro, luz): una bóveda de medio punto alrededor de la vía ----
+    const vec2 TC = vec2(-.9, 1.2), TR = vec2(4.7, 5.);
+    bool inT(float z) { return uTun.y > 0. && z > uTun.x && z < uTun.y; }
+    // la luz dentro del túnel a cierta distancia: una lámpara cada 7 m y la onda de color que lanza cada bombo
+    vec3 tLit(float z, float zz) { float q = (fract(zz / 7.) - .5) * 7., w = (z - uTw.x) / (5. + uTw.x * .12); return vec3(1., .66, .32) * (.26 + .74 * exp(-q * q / 3.2)) * uTun.w + mix(uC0, uC2, .5 + .5 * sin(zz * .09)) * exp(-w * w) * uTw.y * 1.9; }
+    vec3 tHaze() { return vec3(.12, .062, .03) * uTun.w + uC1 * .035 * uTw.y; }
+    vec3 tExit() { return mix(uHor * 1.15 + .22, uHor * 2.2 + uC1 * .16 + .05, uNight); }
+    vec3 tWall(vec3 w, float z, float px) { float zz = z + uDist, a = z / K * px; vec2 e = (w.xy - TC) / TR; float s = atan(e.x, e.y), as = abs(s), y = w.y, q = (fract(zz / 7.) - .5) * 7.;
+      float up = smoothstep(2.2, 5.4, y), ga = a / 4.8 + .004; vec3 lit = tLit(z, zz);
+      vec3 c = mix(vec3(.40, .37, .35), vec3(.25, .235, .24), up) * (.9 + .2 * n(vec2(zz * .35, s * 5.)));                       // concreto, más oscuro arriba
+      float tile = bx(y, .55, 2.35, a); c = mix(c, vec3(.60, .57, .52) * (1. - .16 * smoothstep(.06 + a, 0., abs(fract(y / .6) - .5) * .6) * exp(-a * 9.)), tile * .85);   // zócalo claro de baldosa
+      c *= 1. - .34 * smoothstep(.07 + a, .0, abs(fract(zz / 3.5) - .5) * 3.5) * exp(-a * 3.);                                  // juntas de los paneles
+      c *= 1. - .55 * smoothstep(.9, 0., y);                                                                                   // sombra contra el piso
+      vec3 col = c * lit * (.85 + .85 * exp(-pow((as - .62) / .55, 2.)) + .5 * tile);
+      col += mix(uC1, uC0, .35) * bx(y, 2.42, 2.6, a) * (.4 + 1.1 * uTw.y * exp(-pow((z - uTw.x) / 12., 2.)) + .12 * uP);      // la línea de color que acompaña la vía
+      float lam = bx(as, .575, .665, ga) * bx(q, -1.25, 1.25, a);                                                             // las lámparas del techo
+      col = mix(col, vec3(1., .86, .6) * (1.05 + .35 * uP), lam); col += vec3(1., .6, .26) * exp(-pow((as - .62) / .16, 2.)) * exp(-q * q / 2.6) * .32 * uTun.w;
+      { float g = (fract(zz / 42.) - .5) * 42.; float sg = bx(g, -.5, .5, a) * bx(y, 2.95, 3.4, a) * step(0., e.x); col = mix(col, vec3(.1, .85, .45) * (.8 + .2 * step(.12, abs(g))), sg); }   // aviso de salida
+      col = mix(col, tHaze(), 1. - exp(-z * .013));
+      return col + tExit() * exp(-max(uTun.y - z, 0.) / 7.) * .5; }
+    // la boca del túnel: muro de piedra con su arco, y el cerro encima
+    vec4 tFace(vec2 w, float z, float px, vec3 hazeC, float fogK) { float a = z / K * px, e = length((w - TC) / TR), xx = w.x + .9;
+      float hill = (14.5 * exp(-xx * xx / 620.) + 1.6 * n(vec2(w.x * .22, 3.)) + .5 * n(vec2(w.x * 1.1, 8.)) - 1.) * uTun.z, wallH = (7.7 + .5 * smoothstep(3., 0., abs(xx))) * min(1., uTun.z * 1.4), wm = bx(xx, -8.2, 8.2, a) * smoothstep(wallH + a, wallH - a, w.y);
+      float m = max(smoothstep(hill + a, hill - a, w.y), wm) * smoothstep(1. - a * .2, 1. + a * .2, e) * smoothstep(-a, a, w.y);
+      if (m <= 0.) return vec4(0.);
+      vec3 g = uTree * (.8 + .55 * smoothstep(.42, .56, n(vec2(w.x * .55, w.y * .8))) + .35 * smoothstep(.55, .62, n(w * 1.7))) * (.7 + .5 * smoothstep(0., hill, w.y));
+      vec2 b = vec2(w.x / 1.5 + .5 * mod(floor(w.y / .72), 2.), w.y / .72); vec2 fb = abs(fract(b) - .5);
+      vec3 st = mix(vec3(.60, .56, .52), vec3(.052, .053, .075), uNight) * (.82 + .3 * h(floor(b))) * (1. - .3 * max(smoothstep(.455, .5, fb.x), smoothstep(.42, .5, fb.y)) * exp(-a * 5.));
+      st = mix(st, st * 1.5, smoothstep(wallH - .55 - a, wallH - .55 + a, w.y)); st *= 1. - .35 * smoothstep(.5, 0., abs(wallH - .62 - w.y)) * step(w.y, wallH - .55);
+      float an = atan((w.x - TC.x) / TR.x, (w.y - TC.y) / TR.y), ring = smoothstep(1.17 + a * .2, 1.17 - a * .2, e);
+      st = mix(st, mix(vec3(.74, .70, .64), vec3(.085, .083, .105), uNight) * (.86 + .2 * h1(floor(an * 7.))) * (1. - .35 * smoothstep(.43, .5, abs(fract(an * 7.) - .5))), ring);   // las dovelas del arco
+      st += vec3(1., .62, .3) * uTun.w * (exp(-(e - 1.) * 9.) * .42 + exp(-(e - 1.) * 2.6) * .10) * mix(.5, 1., uNight);                                  // la luz que sale del túnel
+      g *= mix(1., .55, uNight) * (.75 + .5 * smoothstep(.35, .65, n(vec2(w.x * .16 + 5., w.y * .3))));
+      return vec4(mix(mix(g, st, wm), hazeC * mix(1., .75, uNight), 1. - exp(-z * fogK * mix(.8, .5, uNight))), m); }
     vec3 scene(vec2 uv, float foc) {
       float asp = uRes.x / uRes.y, px = 1.5 / uRes.y; vec3 col;
-      float fogK = mix(.008, .022, uRain), gX = 0., gz = 1e4;
+      float fogK = mix(.008, .022, uRain) * exp2((.5 - uOpen) * 1.5), gX = 0., gz = 1e4;   // en la parte tranquila la bruma cierra el camino; en el coro se despeja
       vec3 hazeC = mix(uHor, uHor + (uC1 * .5 + uMel * .25) * uGlow * .6, uNight);
       vec3 poleC = mix(vec3(.13, .10, .09), vec3(.006, .006, .01), uNight);
-      if (uv.y > uHz) {
+      hazeC *= 1. + (uOpen - .5) * .5;
+      // el túnel: a qué distancia corta la mirada la bóveda, y si lo que se ve es pared, la boca o lo que hay más allá
+      float zOcc = 1e9, mW = 0., mF = 0.; vec3 tC = vec3(0.), fC = vec3(0.);
+      if (uTun.y > 0.) { float A1 = (uv.x - .5) * asp / K, b1 = (uv.y - uHz) / K, cx = 0., zw = 1e4, aa_ = dot(vec2(A1, b1) / TR, vec2(A1, b1) / TR), gZ = b1 < 0. ? HC / -b1 : 1e9;
+        for (int i = 0; i < 4; i++) { vec2 c0 = (vec2(-cx, HC) - TC) / TR, dd = vec2(A1, b1) / TR; float B = dot(c0, dd), C = dot(c0, c0) - 1.; zw = min((-B + sqrt(max(B * B - aa_ * C, 0.))) / max(aa_, 1e-9), 400.); cx = clamp(uCurve * zw * zw, -3., 3.); }
+        if (uTun.x > .4 && gZ > uTun.x) { float z = uTun.x; vec4 f = tFace(vec2(A1 * z - uCurve * z * z, HC + b1 * z), z, px, hazeC, fogK); mF = f.a; fC = f.rgb; if (mF > .5) zOcc = z; }
+        if (mF < 1. && zw < gZ) { float z = uTun.y; vec2 we = vec2(A1 * z - uCurve * z * z, HC + b1 * z); float ab = z / K * px * .2; mW = gZ < z ? 1. : smoothstep(1. - ab, 1. + ab, length((we - TC) / TR)); if (zw < uTun.x) mW = 0.;
+          if (mW > 0.) { zw = min(zw, z); tC = tWall(vec3(A1 * zw - cx, HC + b1 * zw, zw), zw, px); if (mW > .5) zOcc = min(zOcc, zw); } } }
+      if (mW >= 1. || mF >= 1.) col = vec3(0.);
+      else if (uv.y > uHz) {
         // ---- cielo: degradado de tres tonos, sol o luna, estrellas y nubes de bordes limpios con dos tonos ----
         float dy0 = uv.y - uHz, ty = clamp(dy0 / (1. - uHz), 0., 1.), mx = uv.x * asp;
         vec3 mid = mix(uHor, uTop, .55) + vec3(.16, .0, .06) * uSun;
@@ -15074,11 +15117,11 @@ function rutaSetup() {
         float lw = .06 + z * .003;
         float road = smoothstep(2.9 + aa, 2.9 - aa, abs(X + .9));
         vec3 rd = vec3(0.), gnd = uGnd; float beam = exp(-z * .07) * smoothstep(3.4, .3, abs(X - .1)) * uNight;   // nuestros faros alumbran lo cercano
-        if (road > 0.) { vec3 asf = mix(vec3(.15, .15, .17), vec3(.016, .017, .024), uNight) * (.88 + .24 * n(vec2(X * 3., zz * 1.5)));
+        float dash = 0., edges = 0.; if (road > 0.) { vec3 asf = mix(vec3(.15, .15, .17), vec3(.016, .017, .024), uNight) * (.88 + .24 * n(vec2(X * 3., zz * 1.5)));
         asf *= mix(1., .6, uRain);
         asf += hazeC * mix(.05, .32, uRain) * smoothstep(3., 60., z);     // a lo lejos el asfalto refleja el cielo (más si está mojado)
-        float dash = smoothstep(lw + aa, lw - aa, abs(X + .9)) * step(.5, fract(zz / 7.));
-        float edges = smoothstep(lw + aa, lw - aa, abs(abs(X + .9) - 2.65));
+        dash = smoothstep(lw + aa, lw - aa, abs(X + .9)) * step(.5, fract(zz / 7.));
+        edges = smoothstep(lw + aa, lw - aa, abs(abs(X + .9) - 2.65));
         vec3 paint = mix(vec3(.93, .9, .8), vec3(.5, .47, .36), uNight);
         asf += vec3(.075, .068, .056) * beam;
         asf += uSun * vec3(1., .62, .32) * exp(-pow((uv.x - .42) * asp / .09, 2.)) * smoothstep(4., 45., z) * .3;   // el sol se refleja en la vía
@@ -15100,14 +15143,18 @@ function rutaSetup() {
             gnd = mix(gnd, vec3(.95, .97, 1.) * mix(1., .35, uNight), smoothstep(.5, 0., abs(sx - .35 - .3 * sin(uT * 1.1 + zz * .3))) * .7); } }
         }
         col = mix(gnd, rd, road);
-        col = mix(col, hazeC, fog);
+        if (inT(z)) { vec3 lt = tLit(z, zz); col = mix(vec3(.2, .19, .185) * (.9 + .2 * n(vec2(X * 2., zz))), vec3(.085, .083, .088) * (.85 + .3 * n(vec2(X * 3., zz * 1.5))), smoothstep(3.05 + aa, 3.05 - aa, abs(X + .9)));
+          col = mix(col, vec3(.72, .68, .56), max(dash * .9, edges * .8)) * (lt * .95 + .03) + vec3(.09, .08, .066) * beam; col += lt * .05 * smoothstep(3., .2, abs(X + .9)); fog = 1. - exp(-z * .013); col = mix(col, tHaze(), fog) + tExit() * exp(-max(uTun.y - z, 0.) / 7.) * .32 * road; }
+        else col = mix(col, hazeC, fog);
       }
+      if (uTun.y > 0.) { if (mW < 1. && mF < 1. && uTun.x < 6. && gz > uTun.y) col = mix(col, tExit(), smoothstep(4., 60., uTun.y) * mix(.85, .5, uNight));   // desde adentro, la salida deslumbra
+        col = mix(col, tC, mW); col = mix(col, fC, mF); }
       // ---- al borde de la vía: árboles en dos planos y la baranda (cada uno en su plano vertical) ----
       float pa_ = (uv.x - .5) * asp / K;
       for (int sd = 0; sd < 2; sd++) {
         float sg = sd == 0 ? -1. : 1., edge = sd == 0 ? 3.8 : 2.;
         { float z = planeZ(pa_, sg * (edge + .55));
-          if (z > 0. && z < 300.) { float Y = HC - (uHz - uv.y) * z / K, zz = z + uDist, aa = z / K * px;
+          if (z > 0. && z < 300. && z < zOcc && !inT(z)) { float Y = HC - (uHz - uv.y) * z / K, zz = z + uDist, aa = z / K * px;
           float rail = smoothstep(.1 + aa, .1 - aa, abs(Y - .6));
           float post = smoothstep(.07 + aa, .07 - aa, abs(fract(zz / 3.5) - .5) * 3.5) * step(0., Y) * step(Y, .62);
           vec3 rc = mix(vec3(.6, .62, .66), vec3(.035, .037, .05), uNight) + vec3(.14, .13, .115) * exp(-z * .08) * uNight;
@@ -15116,7 +15163,7 @@ function rutaSetup() {
       // casas al lado izquierdo (de noche, en la pradera y la costa), en tres dimensiones de verdad: la fachada con su hastial, la pared que
       // mira a la vía y el tejado, cada cara en su plano (por eso giran al pasar y no parecen recortadas). Las ventanas van sobre su pared;
       // las encendidas dan luz cálida que titila con los agudos, y hay un farol junto a la puerta. Quedan bien retiradas de la carretera.
-      if (uNight >= .9) for (int i = 3; i >= 0; i--) { float z0 = (float(i) + 1. - fract(uDist / 42.)) * 42., id = float(i) + floor(uDist / 42.); if (z0 < 1.5) continue;
+      if (uNight >= .9) for (int i = 3; i >= 0; i--) { float z0 = (float(i) + 1. - fract(uDist / 42.)) * 42., id = float(i) + floor(uDist / 42.); if (z0 < 1.5 || z0 > zOcc || inT(z0) || inT(z0 + 12.)) continue;
         float r1 = h1(id + 91.), r2 = h1(id + 47.); if (uNight < .9 || secT(z0 + uDist) < .5 || r1 < .35) continue;
         float x1 = -9.5 - r2 * 3., x0 = x1 - 7., xm = x1 - 3.5, z1 = z0 + 9., hh = 3.1 + r1, rh = 2.5, b_ = -(uHz - uv.y) / K, cz = uCurve * (z0 + 4.5) * (z0 + 4.5);
         vec3 moon = mix(uTop, hazeC, .5) * 2.2 + vec3(.02, .028, .05), warmW = vec3(1., .74, .4) * (.85 + .45 * uHi), darkW = moon * .3;
@@ -15151,7 +15198,7 @@ function rutaSetup() {
           if (uv.y < uHz) { vec2 gp = vec2(gX - lp.x - .8, (gz - lp.z) * .6); col += vec3(1., .74, .4) * exp(-dot(gp, gp) / 5.) * .08; } } }
       // arbolitos redondos a los dos lados (cada uno mira a la cámara): copa de bolas en tres tonos y su tronco; algunos, rosados
       // (qué árboles hay y dónde caen en pantalla lo calcula rutaTrees una vez por cuadro: aquí solo se pinta donde de verdad hay árbol)
-      for (int i = 0; i < 18; i++) { if (i >= uTn) break; vec4 A_ = uTr[i], B_ = uTs[i]; float z = A_.z, X = A_.w, r1 = B_.x, r2 = B_.y, id = B_.w, side = X < 0. ? -1. : 1.;
+      for (int i = 0; i < 18; i++) { if (i >= uTn) break; vec4 A_ = uTr[i], B_ = uTs[i]; if (A_.z > zOcc) continue; float z = A_.z, X = A_.w, r1 = B_.x, r2 = B_.y, id = B_.w, side = X < 0. ? -1. : 1.;
         float R = 1.5 + r1 * .9, th = 1.5 + r2 * 1.1, sc = K / z; vec2 c = A_.xy, d = vec2((uv.x - c.x) * asp, uv.y - c.y) / sc;
         if (uv.y < uHz) { vec2 gs = vec2(gX - X, (gz - z) * .55); float g_ = dot(gs, gs) / (R * R * 1.3); if (g_ < 7. && uNight < 1.) col *= 1. - .34 * exp(-g_) * (1. - uNight); }   // su sombra en el pasto
         if (abs(d.x) > R * 1.5 || d.y > R * 1.4 || d.y < -(th + R)) continue;
@@ -15180,11 +15227,11 @@ function rutaSetup() {
           col = mix(col, mix(pc, hazeC, fg), t.a); } }
       // postes de luz a la derecha, con sus tres cables que cuelgan de poste a poste: pasan a contratiempo
       { for (int k = 0; k < 3; k++) {
-          float xw = 3.8 + float(k - 1) * .55, z = planeZ(pa_, xw); if (z < 0.) continue; float Y = HC - (uHz - uv.y) * z / K, f = fract((z + uDist) / SP - .5);
+          float xw = 3.8 + float(k - 1) * .55, z = planeZ(pa_, xw); if (z < 0. || z > zOcc || inT(z)) continue; float Y = HC - (uHz - uv.y) * z / K, f = fract((z + uDist) / SP - .5);
           float sagY = 6.9 - (.9 + .25 * float(k)) * 4. * f * (1. - f), th = max(.02, z / K * px * .6);
           col = mix(col, mix(poleC, hazeC, 1. - exp(-z * fogK)), smoothstep(th, th * .4, abs(Y - sagY)) * step(z, 170.) * .85);
         }
-        for (int i = 0; i < 5; i++) { float zl = (float(i) + .5 - fract(uDist / SP)) * SP; if (zl < .7) continue;
+        for (int i = 0; i < 5; i++) { float zl = (float(i) + .5 - fract(uDist / SP)) * SP; if (zl < .7 || zl > zOcc || inT(zl)) continue;
           vec2 g = proj(vec3(3.8, 0., zl), asp), s = proj(vec3(3.8, 7.3, zl), asp), b = proj(vec3(3.8, 6.9, zl), asp); float r = .1 * K / zl;
           float pole = smoothstep(r + px * .7, r - px * .7, abs((uv.x - g.x) * asp)) * step(g.y, uv.y) * step(uv.y, s.y);
           float bar = smoothstep(r * .8 + px * .7, r * .8 - px * .7, abs(uv.y - b.y)) * step(abs((uv.x - b.x) * asp), .85 * K / zl);
@@ -15196,7 +15243,7 @@ function rutaSetup() {
       vec2 pa = vec2(uv.x * asp, uv.y);
       // farolas a la izquierda, con su brazo sobre la vía: pasa una por cada tiempo de la canción
       for (int i = 0; i < 5; i++) {
-        float zl = (float(i) + 1. - fract(uDist / SP)) * SP; if (zl < .8) continue;
+        float zl = (float(i) + 1. - fract(uDist / SP)) * SP; if (zl < .8 || zl > zOcc || inT(zl)) continue;
         vec2 g = proj(vec3(-5., 0., zl), asp), t = proj(vec3(-5., 5.3, zl), asp), hd = proj(vec3(-3.3, 5.75, zl), asp); float r = .08 * K / zl, fg = 1. - exp(-zl * fogK);
         float pole = smoothstep(r + px * .7, r - px * .7, abs((uv.x - g.x) * asp)) * step(g.y, uv.y) * step(uv.y, t.y);
         float arm = smoothstep(r * .8 + px * .7, r * .8 - px * .7, sdSeg(pa, vec2(t.x * asp, t.y), vec2(hd.x * asp, hd.y)));
@@ -15212,7 +15259,7 @@ function rutaSetup() {
         if (uv.y <= g.y && abs(uv.x - hd.x + wob) * asp < rb * 3.3) L += lc * exp(-pow((uv.x - hd.x + wob) * asp / (rb * 1.2), 2.)) * smoothstep(g.y, g.y - .1 - .6 / zl, uv.y) * step(uv.y, g.y) * fade * uLamp * wet * .4;
       }
       // los que vienen de frente por el otro carril: su carrocería y sus faros con destello ancho
-      for (int j = 0; j < 3; j++) { float zo = uOn[j].x; if (zo < 1.5 || zo > 200.) continue; float br = uOn[j].y, sc = K / zo;
+      for (int j = 0; j < 3; j++) { float zo = uOn[j].x; if (zo < 1.5 || zo > 200. || zo > zOcc + 2.) continue; float br = uOn[j].y, sc = K / zo;
         vec2 c = proj(vec3(-2.35, 0., zo), asp), q = vec2((uv.x - c.x) * asp, uv.y - c.y) / sc;
         if (abs(q.x) < 1.3 && q.y < 1.7 && q.y > -.3 && zo < 120.) {
           float aa = px / sc, fg = (1. - exp(-zo * fogK)) * .7;
@@ -15272,8 +15319,9 @@ function rutaSetup() {
       col += L;
       // lluvia en el aire, iluminada por las luces
       { float rc = floor(uv.x * asp * 260. + uv.y * 40.), rr = h1(rc); float rl = smoothstep(.93, 1., fract(uv.y * 4.5 + uT * (9. + rr * 6.) + rr * 9.));
-        col += (hazeC * .6 + .1) * rl * step(.5, rr) * uRain * .24 * (.35 + .65 * foc); }
-      return col;
+        col += (hazeC * .6 + .1) * rl * step(.5, rr) * uAir * .24 * (.35 + .65 * foc); }
+      col = mix(vec3(dot(col, vec3(.3, .59, .11))), col, .9 + .2 * uOpen);                       // los colores se avivan en el coro
+      return col + tExit() * uExpo;
     }
     // gotas en el parabrisas: unas quietas que aparecen y se secan, otras que resbalan dejando su rastro
     float drops(vec2 uv, float asp) {
@@ -15293,7 +15341,7 @@ function rutaSetup() {
       if (vUv.y < uCut) { o = vec4(0., 0., 0., 1.); return; }                       // lo que tapa el tablero no se calcula
       float asp = uRes.x / uRes.y; vec2 uv = vUv; uv.y += uBob;
       float m = 0., smear = 0.; vec2 off = vec2(0.);
-      if (uRain > .01) {
+      if (uAir > .01) {
         // el limpiaparabrisas despeja su abanico y las gotas vuelven poco a poco
         vec2 q = vec2(vUv.x * asp, vUv.y) - uPiv; float rr = length(q), th = atan(q.x, q.y), wetK = 1.;
         if (rr > uWp.z && rr < uWp.w && th > uWp.x && th < uWp.y) {
@@ -15301,8 +15349,8 @@ function rutaSetup() {
           float since = min(mod(f - ph + 6.2832, 6.2832), mod(f + ph, 6.2832));
           wetK = smoothstep(.05, 4.4, since); smear = smoothstep(.9, 0., since) * (.6 + .4 * sin(rr * 300.)); }
         vec2 e = vec2(.0025, 0.);
-        m = drops(uv, asp) * uRain * wetK;
-        off = vec2(drops(uv + e.xy, asp) - drops(uv - e.xy, asp), drops(uv + e.yx, asp) - drops(uv - e.yx, asp)) * uRain * wetK; }
+        m = drops(uv, asp) * uAir * wetK;
+        off = vec2(drops(uv + e.xy, asp) - drops(uv - e.xy, asp), drops(uv + e.yx, asp) - drops(uv - e.yx, asp)) * uAir * wetK; }
       float mm = clamp(m, 0., 1.);
       // por el vidrio todo se ve algo desenfocado; a través de cada gota, nítido, pequeño y corrido (como una lente)
       vec3 col = scene(uv - off * .045 + vec2(0., mm * .022), mix(1., .25, mm));
@@ -15320,6 +15368,7 @@ function rutaTrees(gl, u, dist, curve, asp, hz) {
   for (let sd = 0; sd < 2; sd++) for (let i = 8; i >= 0; i--) {
     const z = (i + 1 - fr) * 7, id = i + base + sd * 57; if (z < 1.2) continue;
     const u3 = ((z + dist) / 448) % 3, r1 = h1(id), r2 = h1(id + 13.7); if (r1 < (u3 < 1 ? 0.1 : 0.6)) continue;
+    if (ruta.zB > 0 && z > ruta.zA - 2 && z < ruta.zB + 2) continue;   // ni dentro del túnel
     const cK = ss(2, 2.14, u3) * ss(3, 2.86, u3); if (sd === 1 && cK > 0.02 && 4.9 + r2 * 2.6 > 60 + (3.3 - 60) * cK - 3.5) continue;   // nada de árboles en el agua
     const X = sd === 0 ? -6.9 - r2 * 2.6 : 4.9 + r2 * 2.6, R = 1.5 + r1 * 0.9, th = 1.5 + r2 * 1.1, j = n * 4;
     T.a[j] = 0.5 + (X + curve * z * z) * 0.55 / (z * asp); T.a[j + 1] = hz - (1.25 - th - R * 0.75) * 0.55 / z; T.a[j + 2] = z; T.a[j + 3] = X;
@@ -15453,6 +15502,30 @@ function rutaTreeAtlas() {
     x.restore(); }
   return c;
 }
+// el viaje cuenta la canción: en la parte tranquila el carro entra en un túnel cuya salida se mantiene lejos; cuando la canción
+// suelta (o a los 32 tiempos), la salida se viene encima, el carro acelera y el paisaje se abre
+function rutaTunel(dt, go) {
+  const T = ruta.tun || (ruta.tun = { on: false, a: 0, rel: -1, calm: 0, rest: 24, beats: 0, wz: 99, wk: 0 }), beats = dt * ruta.rt * go;
+  const op = Math.max(0, Math.min(1, (dynL - 0.42) / 0.45)); ruta.open = (ruta.open ?? 0.5) + ((audible ? op : 0.5) - (ruta.open ?? 0.5)) * (1 - Math.pow(op > ruta.open ? 0.22 : 0.5, dt));
+  T.calm = dynL < 0.6 && go > 0.8 ? T.calm + dt : Math.max(0, T.calm - dt * 2); T.rest -= beats;
+  if (pulse.on) { T.wz = 13; T.wa = 0.6 + 0.6 * pulse.k; T.wk = 0; } T.wz += beats * 74; T.wa = (T.wa || 0) * Math.pow(0.36, beats); T.wk += (T.wa - T.wk) * (1 - Math.pow(0.0002, dt));   // la onda nace adelante, se enciende en unos cuadros y corre hacia el fondo
+  if (!T.on && T.rest <= 0 && (T.calm > 2 || T.rest < -112)) { T.on = true; T.a = ruta.dist + 190; T.rel = -1; T.beats = 0; T.jump = false; }
+  let zA = -1, zB = -1;
+  if (T.on) {
+    zA = T.a - ruta.dist; if (zA < 0) T.beats += beats;
+    const soltar = T.rel < 0 && (dropHit || (T.beats > 4 && dynL > 0.84) || T.beats > 32);
+    if (soltar) { if (zA < -8) T.rel = 2.2; else if (zA > 0 && zA < 60 && dropHit) T.beats = 28; }
+    // adentro no se ve el paisaje: se aprovecha para que la salida dé al mar o a la pradera abierta
+    if (zA < -60 && !T.jump) { T.jump = true; const want = (T.sea = !T.sea) ? 0.72 : 1.98; let k = 0; while (k < 32 && Math.abs((((ruta.dist + k * 42 + 60) / 448) % 3) - want) > 0.06) k++; ruta.dist += k * 42; T.a += k * 42; zA = T.a - ruta.dist; }
+    if (T.rel >= 0) { T.rel -= beats; const r = Math.max(0, T.rel); zB = 16 * r + 26 * r * r; ruta.spd = Math.min(1.75, ruta.spd + dt * 0.55);
+      if (T.rel <= 0) { T.on = false; T.rest = 56; T.calm = 0; ruta.expo = state.noFlash ? 0.04 : 0.1; ruta.open = Math.max(ruta.open, 0.85); if (!ruta.star) ruta.star = { x: 0.35 * W / H, y: 0.3, t: 0.001 }; zB = -1; } }
+    else zB = Math.max(160, zA + 160);
+  }
+  ruta.expo = (ruta.expo || 0) * Math.pow(0.12, dt); ruta.zA = zA; ruta.zB = zB;
+  // cuánto estamos adentro (para la lluvia, el tablero y las curvas)
+  const ins = T.on && zA < 2 && zB > 4 ? 1 : 0; ruta.ins = (ruta.ins || 0) + (ins - (ruta.ins || 0)) * (1 - Math.pow(0.004, dt)); ruta.cv = (ruta.cv ?? 1) + ((T.on ? 0.22 : 1) - (ruta.cv ?? 1)) * (1 - Math.pow(0.35, dt));
+  return T;
+}
 function drawRuta(dt) {
   if (!glInit()) { drawInfinity(dt); return; }
   if (!ruta.prog) rutaSetup();
@@ -15465,9 +15538,9 @@ function drawRuta(dt) {
     for (const c of [tg / 2, tg * 2]) if (c >= 1 && c <= 3 && Math.abs(Math.log(c / cur)) < Math.abs(Math.log(tg / cur))) tg = c;
     ruta.rt = cur + (tg - cur) * (1 - Math.pow(0.85, dt)); }
   // tensión y alivio: en la estrofa pasea, en el coro acelera (suave, como quien pisa el acelerador en la carretera)
-  ruta.spd = (ruta.spd || 1) + ((0.82 + 0.45 * Math.min(1, dynL * 1.2)) - (ruta.spd || 1)) * (1 - Math.pow(0.67, dt));
+  ruta.spd = (ruta.spd || 1) + ((0.82 + 0.45 * Math.min(1, dynL * 1.2) + 0.14 * Math.max(0, (ruta.open ?? 0.5) - 0.5)) - (ruta.spd || 1)) * (1 - Math.pow(0.67, dt));
   const per = Math.max(0.3, Math.min(1, tempo.period || 0.5)), go = (ruta.go = (ruta.go || 0) + (((ruta.act = audible ? 2.5 : Math.max(0, (ruta.act || 0) - dt)) > 0 ? 1 : 0) - (ruta.go || 0)) * (1 - Math.pow(0.02, dt))), groove = (ruta.b = (ruta.b || 0) + dt * ruta.rt * go);
-  const curve = 0.0015 * Math.sin(ruta.b * Math.PI / 20) * Math.sin(ruta.b * Math.PI / 53);
+  const tun = rutaTunel(dt, go), curve = (ruta.cv ?? 1) * 0.0015 * Math.sin(ruta.b * Math.PI / 20) * Math.sin(ruta.b * Math.PI / 53);
   ruta.dist += dt * ruta.rt * go * 14 * ruta.spd;
   // el de adelante frena con el bombo (resorte: se enciende de golpe y suelta) y se mece con la melodía
   if (pulse.on) { ruta.tailV += 9 + pulse.k * 10; ruta.beats++; ruta.rpmV += 2.2 + pulse.k * 2; ruta.pendV += ruta.pendDir * (0.7 + pulse.k * 0.8); ruta.pendDir = -ruta.pendDir; }
@@ -15510,6 +15583,8 @@ function drawRuta(dt) {
   if (pulse.on && ruta.beats % 8 === 4 && !ruta.star) ruta.star = { x: (0.1 + Math.random() * 0.4) * asp, y: 0.22 + Math.random() * 0.14, t: 0.001 };
   if (ruta.star) { ruta.star.t += dt / (per * 1.6) * go; if (ruta.star.t >= 1) ruta.star = null; }
   gl.uniform3f(p.u.uStar, ruta.star ? ruta.star.x : 0, ruta.star ? ruta.star.y : 0, ruta.star ? ruta.star.t : 0);
+  gl.uniform4f(p.u.uTun, ruta.zA, ruta.zB, Math.max(0.02, Math.min(1, (190 - ruta.zA) / 90)), (0.85 + 0.12 * P * (state.noFlash ? 0.4 : 1)) * (0.45 + 0.55 * musicGate)); gl.uniform3f(p.u.uTw, tun.wz, tun.wk * musicGate * (state.noFlash ? 0.4 : 1), 0);
+  gl.uniform1f(p.u.uOpen, ruta.open); gl.uniform1f(p.u.uAir, A.rain * (1 - ruta.ins)); gl.uniform1f(p.u.uExpo, ruta.expo);
   gl.uniform4fv(p.u['uOn[0]'], ruta.on); rutaTrees(gl, p.u, ruta.dist % 13440, curve, cw / ch, hz);
   if (!ruta.treeTex) { ruta.treeTex = gl.createTexture(); glUpload(ruta.treeTex, ruta.treeAtlas || rutaTreeAtlas()); }
   gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, ruta.treeTex); gl.uniform1i(p.u.uTreeTex, 6); gl.activeTexture(gl.TEXTURE0);
@@ -15518,7 +15593,7 @@ function drawRuta(dt) {
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   const yv = Math.min(H, Math.ceil(dy - Lo.hb + H * 0.012) + 3);   // de aquí para abajo todo lo tapa el tablero
   ctx.save(); ctx.imageSmoothingQuality = SMQ(); { const sh = Math.min(ch, Math.ceil(yv * ch / H)); ctx.drawImage(GLX.c, 0, 0, cw, sh, 0, 0, W, sh * H / ch); } ctx.restore();
-  if (A.night > 0.4) bloom(GLX.c, (0.22 + P * 0.12) * (A.sun ? 0.35 : 1), yv);
+  { const bl = Math.max(A.night > 0.4 ? (0.22 + P * 0.12) * (A.sun ? 0.35 : 1) : 0, ruta.ins * (0.2 + P * 0.1)); if (bl > 0.01) bloom(GLX.c, bl, yv); }
   // ---- la cabina (se vuelve a dibujar solo si cambia el tamaño, el ambiente o los colores) ----
   const [hh] = hexToHsl(rgbToHex(...mix(0.5).map(Math.round))), [ha, sa] = hexToHsl(rgbToHex(...RGB[1].map(Math.round)));
   const key = [W, H, amb, Math.round(hh / 8), Math.round(ha / 8), hor.map(v => Math.round(v * 12)).join('.')].join();
@@ -15545,6 +15620,10 @@ function drawRuta(dt) {
   // (arriba la cabina es casi toda transparente: se copian solo el techo con el retrovisor, los parales y el tablero)
   { const c = ruta.cab, y1 = Math.min(H, Math.max(1, Math.ceil(Lo.my + Lo.mh * 1.3 + 8))), y2 = Math.max(y1, Math.floor(dy - R * 0.25 - Lo.hb - H * 0.03)), pw = Math.ceil(W * (vertical ? 0.02 : 0.08) + 12), cp = (X, Y, w, h) => { if (w > 0 && h > 0) ctx.drawImage(c, X, Y, w, h, X, Y, w, h); };
     cp(0, 0, W, y1); if (!vertical) { cp(0, y1, pw, y2 - y1); cp(W - pw, y1, pw, y2 - y1); } cp(0, y2, W, H - y2); }
+  // dentro del túnel, de día, la cabina se oscurece
+  if (ruta.ins > 0.01 && A.night < 0.9) { const fy = Math.max(0, Math.floor(dy - R * 0.25 - Lo.hb)), f = ruta.shade || (ruta.shade = document.createElement('canvas')), w = W >> 1, h = (H - fy) >> 1;
+    if (ruta.shadeK !== ruta.key + w + h) { ruta.shadeK = ruta.key + w + h; f.width = w; f.height = h; const c = f.getContext('2d'); c.drawImage(ruta.cab, 0, fy, W, H - fy, 0, 0, w, h); c.globalCompositeOperation = 'source-in'; c.fillStyle = '#0a0708'; c.fillRect(0, 0, w, h); }
+    ctx.globalAlpha = 0.5 * ruta.ins * (1 - A.night); ctx.drawImage(f, 0, fy, W, H - fy); ctx.globalAlpha = 1; }
   // agujas de los relojes
   const needle = (gx, v) => { const a = (-120 + 240 * Math.min(1.04, v) - 90) * Math.PI / 180;
     ctx.strokeStyle = '#ff5a3a'; ctx.lineWidth = Math.max(2, Lo.gr * 0.05); ctx.shadowColor = 'rgba(255,80,50,.9)'; ctx.shadowBlur = 8 * u;
@@ -15557,7 +15636,7 @@ function drawRuta(dt) {
   { const fy0 = Math.max(0, Math.floor(dy - R * 0.25 - Lo.hb)), fh = H - fy0, f = ruta.fx || (ruta.fx = document.createElement('canvas'));
     const fk = GLX.lite && !recording ? 0.5 : 1, fw_ = Math.ceil(W * fk), fh_ = Math.ceil(fh * fk); if (f.width !== fw_ || f.height !== fh_) { f.width = fw_; f.height = fh_; }
     const fc = f.getContext('2d'); fc.setTransform(fw_ / W, 0, 0, fh_ / fh, 0, 0); fc.globalCompositeOperation = 'source-over'; fc.clearRect(0, 0, W, fh); fc.globalCompositeOperation = 'lighter';
-    const lampC = mix(0).map((c, i) => c * 0.5 + [255, 220, 160][i] * 0.5), t = ((ruta.dist / 14) % 1 - 0.4) / 0.6, lamp = A.lamp * musicGate;
+    const lampC = mix(0).map((c, i) => c * 0.5 * (1 - 0.7 * ruta.ins) + [255, 200, 120][i] * (0.5 + 0.35 * ruta.ins)), t = ruta.ins > 0.5 ? (ruta.dist / 7) % 1 : ((ruta.dist / 14) % 1 - 0.4) / 0.6, lamp = Math.max(A.lamp * (1 - ruta.ins), ruta.ins * 0.85) * musicGate;
     if (t > 0 && lamp > 0.01) { const yb = dy - fy0 - dh * 0.15 + t * dh * 1.3, th = dh * 0.34, a = Math.sin(Math.PI * t) * lamp * 0.26;
       const g = fc.createLinearGradient(0, yb - th, W * 0.16, yb + th); g.addColorStop(0, rgba(lampC, 0)); g.addColorStop(0.5, rgba(lampC, a)); g.addColorStop(1, rgba(lampC, 0)); fc.fillStyle = g; fc.fillRect(0, 0, W, fh); }
     const rad = (X, Y, r, c, a) => { if (a < 0.01) return; const g = fc.createRadialGradient(X, Y, 0, X, Y, r); g.addColorStop(0, rgba(c, a)); g.addColorStop(1, rgba(c, 0)); fc.fillStyle = g; fc.fillRect(X - r, Y - r, r * 2, r * 2); };
@@ -15994,7 +16073,7 @@ addEventListener('visibilitychange', () => { quality.hold = 1.5; });   // al vol
 function adapt(raw_) {
   if (recording) return;   // al grabar manda su propio ajuste
   const Q = quality, m = state.mode;
-  if (Q.mode !== m) { Q.mode = m; glClock.gpu = 0; Q.hold = 1.5; Q.ms = 16; Q.t = 0; Q.was = Q.up = null; Q.gl = false; Q.good = 0; glQ = Q.by[m] || (GLX.lite ? 0.6 : 1); GLX.used = false; }
+  if (Q.mode !== m) { Q.mode = m; glClock.gpu = Q.bad = 0; Q.hold = 1.5; Q.ms = 16; Q.t = 0; Q.was = Q.up = null; Q.gl = false; Q.good = 0; glQ = Q.by[m] || (GLX.lite ? 0.6 : 1); GLX.used = false; }
   if (GLX.used) Q.gl = true;
   const q = Q.by[m] || (Q.gl && GLX.lite ? 0.6 : 1), want = Q.gl ? 1 : q; if (Q.gl) glQ = q;
   if (Q.hold < 1.2 && Math.abs(want - renderScale) > 0.01) { renderScale = want; resize(); Q.hold = 0.5; return; }
@@ -16006,11 +16085,14 @@ function adapt(raw_) {
   const nowQ = performance.now(), put = v => { Q.by[m] = v; store.set('quality4', Q.by); Q.hold = 0.4; Q.good = 0; };
   if (Q.was) { const w = Q.was; Q.was = null; if (avg_ > w.ms * 0.92) { Q.nst = (Q.nst || 0) + 1; Q.stop[m] = nowQ + 15000 * 2 ** Math.min(6, Q.nst); put(w.q); return; } }   // bajar no ayudó: el freno es otro (se vuelve a probar en un rato)
   // si va lenta, baja. Si el punto anterior a la última subida iba bien, vuelve ahí y no lo intenta en 3 minutos (pudo cambiar algo: el cargador, otro programa)
-  if (avg_ > 19.5) { Q.good = 0; if (Q.up && Q.up.m === m) { const w = Q.up; Q.up = null; Q.top[m] = nowQ + 180000; put(w.q); return; }
+  const holgado = glClock.gpu > 0 && glClock.gpu < 8.5;   // el reloj de la gráfica dice que el 3D va sobrado
+  Q.bad = avg_ > 19.5 ? (Q.bad || 0) + 1 : 0;
+  // un tropiezo de un momento (abrir un panel, cambiar de canción) no baja la nitidez: tiene que repetirse
+  if (Q.bad && !Q.up && Q.bad < (holgado ? 4 : avg_ > 30 ? 1 : 2)) { Q.good = 0; return; }
+  if (avg_ > 19.5) { Q.good = Q.bad = 0; if (Q.up && Q.up.m === m) { const w = Q.up; Q.up = null; Q.top[m] = nowQ + (holgado ? 45000 : 180000); put(w.q); return; }
     if (q > 0.5 && nowQ > (Q.stop[m] || 0)) { Q.was = { q, ms: avg_ }; put(Math.max(0.5, q * Math.max(avg_ > 45 ? 0.55 : 0.7, Math.min(0.9, Math.sqrt(16 / avg_))))); } return; }
   // sube solo tras unos 10 segundos seguidos sin perder un cuadro, y de a poco: antes que nítida, tiene que ir fluida
-  Q.good = avg_ < 17.1 ? (Q.good || 0) + 1 : 0;
-  const holgado = glClock.gpu > 0 && glClock.gpu < 8;   // si el reloj de la gráfica dice que el 3D va sobrado, sube antes y en pasos más grandes
+  Q.good = avg_ < (holgado ? 17.9 : 17.1) ? (Q.good || 0) + 1 : Math.max(0, (Q.good || 0) - 1);
   if (Q.good >= (holgado ? 3 : 7) && q < 1 && nowQ > (Q.top[m] || 0)) { Q.up = { q, m }; put(Math.min(1, q * (holgado ? 1.15 : 1.08))); }
 }
 
