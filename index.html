@@ -883,7 +883,7 @@
         <div class="seg" role="group" aria-label="Color del estrobo"><button data-strobe="bw">Blanco y negro</button><button data-strobe="lime">Lima</button><button data-strobe="palette">Paleta</button></div>
       </div>
       <a class="tt-link" href="https://www.tiktok.com/@sientelamusicaco" target="_blank" rel="noopener"><span class="tt-dot"></span><span>Síguenos en TikTok <small>@sientelamusicaco · canciones que se ven</small></span><span aria-hidden="true">↗</span></a>
-      <div id="verNote" style="text-align:center;font-size:11px;opacity:.5;margin-top:8px">Versión 364</div>
+      <div id="verNote" style="text-align:center;font-size:11px;opacity:.5;margin-top:8px">Versión 365</div>
     </div>
   </div>
   <div class="group">
@@ -4576,7 +4576,7 @@ function drawRecOverlay() { const time = ltime;
     const x0 = W * 0.07, y0 = H * (vertical ? 0.165 : 0.1), s_ = 120 * u;
     let tx = x0;
     // ¿qué hay detrás del título? Si el fondo no deja leerlo (claro con letra clara, u oscuro con letra oscura), un velo suave detrás
-    const tn = performance.now(); if (!recording) hdrBg.rd = false; if (!hdrBg.t || hdrBg.m !== state.mode || (recording ? !hdrBg.rd : tn - hdrBg.t > 4000)) { hdrBg.rd = recording;   /* al grabar se mide una sola vez (leer la imagen frena a la tarjeta gráfica: daba un tirón cada 4 s) */ try { const d = ctx.getImageData(x0 | 0, Math.max(0, y0 - 60 * u) | 0, Math.max(8, W * 0.5) | 0, Math.max(8, 120 * u) | 0).data; let sL = 0, n = 0;
+    const tn = performance.now(); if (!recording) hdrBg.rd = false; if (!hdrBg.t || hdrBg.m !== state.mode || (recording ? !hdrBg.rd : tn - hdrBg.t > 12000)) { hdrBg.rd = recording;   /* al grabar se mide una sola vez (leer la imagen frena a la tarjeta gráfica: daba un tirón cada 4 s) */ try { const d = ctx.getImageData(x0 | 0, Math.max(0, y0 - 60 * u) | 0, Math.max(8, W * 0.5) | 0, Math.max(8, 120 * u) | 0).data; let sL = 0, n = 0;
       for (let i = 0; i < d.length; i += 4 * 41) { sL += 0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2]; n++; } hdrBg.L = sL / n / 255; } catch (e) { hdrBg.L = 0.3; } hdrBg.t = tn; hdrBg.m = state.mode; }
     const lightText = state.theme === 'dark', need = lightText ? Math.max(0, (hdrBg.L - 0.42) / 0.4) : Math.max(0, (0.55 - hdrBg.L) / 0.4);
     if (need > 0.02) {
@@ -4642,7 +4642,7 @@ function drawRecOverlay() { const time = ltime;
     { const lx = W / 2, ly_ = H * (vertical ? yV : yH), rw_ = (vertical ? W * 0.46 : W * 0.46), rh_ = (vertical ? 150 : 120) * u;
       // el velo se elige por lo que hay de verdad detrás de la letra (no por el tema): sobre una escena oscura en modo día ya no
       // aparece un óvalo blanco como de niebla; se mide cada medio segundo, en pocos puntos
-      const tn = performance.now(); if (!recording) lyrBg.rd = false; if (!lyrBg.t || lyrBg.m !== state.mode || (recording ? !lyrBg.rd : tn - lyrBg.t > 4000)) { lyrBg.rd = recording;   /* al grabar, una sola vez */ try { const sw = Math.max(8, W * 0.4 | 0), sh = Math.max(8, 50 * u | 0), d = ctx.getImageData(Math.max(0, lx - sw / 2 | 0), Math.max(0, ly_ - sh / 2 | 0), sw, sh).data; let s = 0, n = 0;
+      const tn = performance.now(); if (!recording) lyrBg.rd = false; if (!lyrBg.t || lyrBg.m !== state.mode || (recording ? !lyrBg.rd : tn - lyrBg.t > 12000)) { lyrBg.rd = recording;   /* al grabar, una sola vez */ try { const sw = Math.max(8, W * 0.4 | 0), sh = Math.max(8, 50 * u | 0), d = ctx.getImageData(Math.max(0, lx - sw / 2 | 0), Math.max(0, ly_ - sh / 2 | 0), sw, sh).data; let s = 0, n = 0;
         for (let i = 0; i < d.length; i += 4 * 37) { s += 0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2]; n++; } lyrBg.L = s / n / 255; } catch (e) { lyrBg.L = 0.5; } lyrBg.t = tn; lyrBg.m = state.mode; }
       const dk = state.theme === 'dark' || lyrBg.L < 0.42, soft = state.theme !== 'dark' && dk;   // de día sobre algo oscuro: velo oscuro y más leve
       ctx.save(); ctx.shadowBlur = 0; ctx.translate(lx, ly_); ctx.scale(1, rh_ / rw_); const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rw_);
@@ -5461,7 +5461,7 @@ const GLX = { gl: null, c: null, ok: null, quad: null };
 function glReset() {
   const owners = [() => aur, () => auto, () => bust, () => caps, () => cats, () => circ, () => colm, () => coral, () => crystal, () => disco, () => dots, () => ecl, () => fan, () => faro, () => fire,
     () => glb, () => harp, () => icn, () => iri, () => lago, () => lava, () => lens, () => mir, () => mosaic, () => nudo, () => orbs, () => puffs, () => ruta, () => sak, () => silk, () => sky, () => sph,
-    () => tubo, () => vid, () => vit, () => drops3, () => cover3d, () => covGL, ...Object.keys(PAI).map(k => () => PAI[k])];
+    () => tubo, () => vid, () => vit, () => drops3, () => cover3d, () => covGL, () => foc, () => auraG, () => magG, () => milky, () => lk, () => fr3, () => win_, () => rib, () => curG, () => vit2, () => city, () => neo, () => pil, () => tun, () => portal, () => lay, () => liq, () => beam, () => halo, () => reed, ...Object.keys(PAI).map(k => () => PAI[k])];
   const gone = v => v && typeof v === 'object' && (v instanceof WebGLTexture || v instanceof WebGLFramebuffer || v instanceof WebGLProgram || 'pr' in v || v.t instanceof WebGLTexture || v.f instanceof WebGLFramebuffer);
   for (const get of owners) { let o; try { o = get(); } catch (e) { continue; } if (!o || typeof o !== 'object') continue;
     for (const k of Object.keys(o)) if (gone(o[k])) o[k] = null; }
@@ -7637,10 +7637,7 @@ function drawLago(dt) {
 // bote y el farol late; las notas hacen destellar el camino de luz sobre el agua; los graves levantan la bruma; los
 // agudos hacen titilar las estrellas; la voz tiñe la luna. La cámara se desliza despacio, al ritmo. En silencio, quieto.
 const lk = { prog: null, t: 0, rings: [], R: new Float32Array(16), lamp: 0.5, fl: 0, mist: 0, rock: 0, rockV: 0 };
-function lk3Setup() {
-  lk.prog = glProgram(`uniform vec2 uRes; uniform float uGray, uNight, uT, uLamp, uFl, uMist, uHi, uVo, uRock, uKick; uniform vec4 uRing[4];
-    uniform vec3 uSkyT, uSkyH, uCloud, uMtn, uFor, uWarm, uMel, uFog, uDeep;
-    float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+const LAGO_RELIEVE = `float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
     float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h2(i), h2(i + vec2(1., 0.)), f.x), mix(h2(i + vec2(0., 1.)), h2(i + vec2(1., 1.)), f.x), f.y); }
     float fbm(vec2 p) { float s = 0., a = .5; for (int i = 0; i < 5; i++) { s += a * vn(p); p = p * 2.03 + vec2(1.7, 9.2); a *= .5; } return s; }
     float rid(vec2 p) { float s = 0., a = .55; for (int i = 0; i < 3; i++) { s += a * (1. - abs(vn(p) * 2. - 1.)); p = p * 2.1 + vec2(3.1, 1.7); a *= .5; } return s; }
@@ -7650,7 +7647,36 @@ function lk3Setup() {
       float rr_ = rid(xz * .016 + vec2(2.3, 0.)); float m = back * (1.5 + 15. * rr_ * rr_) + side * (1.5 + 7. * (vn(xz * .045) * .55 + vn(xz * .09 + 3.) * .3 + vn(xz * .18 + 7.) * .15));   /* 3 capas: lo mismo a la vista, más liviano */   // picos y valles marcados
       forest = smoothstep(12., 2., m) * smoothstep(.3, 1.2, m);
       return m - 1.1 + forest * (.32 * vn(xz * .55) + .22 * vn(xz * 1.25 + 4.));   // el bosque en copas redondas y suaves   // el bosque en copas redondas (racimos), no en franja
-    }
+    }`;
+const LUZ_RELIEVE = `float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+    float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h2(i), h2(i + vec2(1., 0.)), f.x), mix(h2(i + vec2(0., 1.)), h2(i + vec2(1., 1.)), f.x), f.y); }
+    float fbm(vec2 p) { float s = 0., a = .5; for (int i = 0; i < 5; i++) { s += a * vn(p); p = p * 2.03 + vec2(1.7, 9.2); a *= .5; } return s; }
+    float fb3(vec2 p) { return vn(p) * .57 + vn(p * 2.03 + vec2(1.7, 9.2)) * .29 + vn(p * 4.1 + vec2(5.2, 3.1)) * .14; }   /* 3 capas: el relieve se ve igual y es más liviano */
+    // el acantilado: un cabo que entra al mar con paredes casi verticales, pasto arriba, y una costa baja a lo lejos
+    float cliff(vec2 xz) {
+      vec2 c = (xz - vec2(-6.5, -21.)) * vec2(1., .7); float d = min(length(c) - 6., (xz.x + 11.) * .8) + 2.4 * fb3(xz * .12) + .9 * (vn(xz * .45 + 3.) - .5);   // un cabo que sale de la costa, de contorno quebrado
+      float top = 4.5 + .6 * vn(xz * .3), wall = smoothstep(.55, -.75, d);   /* paredes de acantilado casi verticales (antes un domo liso) */
+      wall += .06 * smoothstep(-.2, -1.4, d) * sin((xz.x + xz.y) * 1.7 + d * 3.);   /* repisas y caras talladas en la pared (una onda: liviana) */
+      float far_ = smoothstep(55., 90., -xz.y) * (1.5 + 4. * fb3(xz * .03));
+      return max(top * wall, far_) - 1.2 + (1. - wall) * .5 * vn(xz * .9) * smoothstep(3., 0., d);   // y piedras sueltas al pie
+    }`;
+// Calcula un relieve fijo UNA vez y lo guarda en una textura: dibujarlo cuesta entonces una lectura por paso en vez de decenas de operaciones
+function glBake(S, key, code, expr, w, h, x0, y0, sx, sy) {
+  if (S[key]) return S[key];
+  const gl = GLX.gl, pk = key + 'P', p = S[pk] || (S[pk] = glProgram(`${code}\nuniform vec4 uBox; void main() { vec2 xz = uBox.xy + gl_FragCoord.xy / vec2(${w}., ${h}.) * uBox.zw; o = vec4(${expr}, 0., 0., 1.); }`));
+  const u = p.u, t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, w, h, 0, gl.RED, gl.HALF_FLOAT, null);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+  gl.useProgram(p.pr); gl.uniform4f(u.uBox, x0, y0, sx, sy); gl.viewport(0, 0, w, h); gl.disable(gl.BLEND); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(f); return (S[key] = t);
+}
+function glMap(u, unit, t) { const gl = GLX.gl; gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(u, unit); gl.activeTexture(gl.TEXTURE0); }
+function lk3Setup() {
+  lk.prog = glProgram(`uniform vec2 uRes; uniform float uGray, uNight, uT, uLamp, uFl, uMist, uHi, uVo, uRock, uKick; uniform vec4 uRing[4];
+    uniform vec3 uSkyT, uSkyH, uCloud, uMtn, uFor, uWarm, uMel, uFog, uDeep;
+    ${LAGO_RELIEVE}
+    uniform sampler2D uMap; float terrM(vec2 xz) { return textureLod(uMap, (xz - vec2(-115., -130.)) / vec2(230., 140.), 0.).r; }   // el relieve ya calculado (una sola vez)
     vec3 Ldir() { return normalize(vec3(-.18, uNight > .5 ? .2 : .085, -1.)); }   // la luna (o el sol bajo) al fondo: su camino de luz cruza el lago
     vec3 sky(vec3 rd) {
       float y = rd.y; vec3 c = mix(uSkyH, uSkyT, smoothstep(-.02, .5, y));
@@ -7698,7 +7724,7 @@ function lk3Setup() {
       vec3 col; float forest = 0.;
       // el terreno (si el rayo lo toca antes del agua)
       float tW = rd.y < 0. ? -ro.y / rd.y : 1e9, t = .2, tH = 1e9;
-      for (int i = 0; i < 90; i++) { vec3 q = ro + rd * t; float hh = q.y - terr(q.xz, forest); if (hh < .01 * t) { tH = t; break; } if (t > min(tW, 120.)) break; t += max(.07, hh * .6); }
+      for (int i = 0; i < 90; i++) { vec3 q = ro + rd * t; float hh = q.y - terrM(q.xz); if (hh < .01 * t) { tH = t; break; } if (t > min(tW, 120.) || (rd.y > 0. && q.y > 18.)) break; t += max(.07, hh * .6); }
       // el bote, cerca
       float tb = .1, bm = 0., tB = 1e9; vec3 bc = vec3(1.1, .4, -4.6) - ro; float bca = dot(bc, rd); bool nearB = length(bc - rd * bca) < 1.9 && bca > 0.;   /* el bote solo se busca si el rayo pasa cerca */
       if (nearB) for (int i = 0; i < 50; i++) { float d = boat(ro + rd * tb, bm); if (d < .002) { tB = tb; break; } tb += d; if (tb > 14.) break; }
@@ -7720,7 +7746,7 @@ function lk3Setup() {
         vec3 n = normalize(vec3(nx, 1., nz)), rr = reflect(rd, n);
         // el reflejo de montañas, bote y cielo
         vec3 rc; float t2 = .2, hit2 = 0., f2;
-        for (int i = 0; i < 32; i++) { vec3 q = p + rr * t2; float hh = q.y - terr(q.xz, f2); if (hh < .03 * t2) { hit2 = 1.; break; } if (t2 > 110.) break; t2 += max(.15, hh * .75); }
+        for (int i = 0; i < 32; i++) { vec3 q = p + rr * t2; float hh = q.y - terrM(q.xz); if (hh < .03 * t2) { hit2 = 1.; terr(q.xz, f2); break; } if (t2 > 110. || (rr.y > 0. && q.y > 18.)) break; t2 += max(.15, hh * .75); }
         rc = hit2 > .5 ? shadeTerr(p + rr * t2, rr, tW + t2, f2) : sky(rr);
         float fres = .25 + .75 * pow(1. - max(rr.y, 0.), 4.);
         col = mix(uDeep, rc, fres * .95);
@@ -7769,8 +7795,9 @@ function drawLago3D(dt) {
   const U = night
     ? { skyT: bl([0.02, 0.04, 0.14], tone(RGB[1], 10), 0.3), skyH: bl([0.2, 0.25, 0.48], tone(RGB[0], 34), 0.3), cloud: [0.32, 0.36, 0.55], mtn: [0.2, 0.24, 0.38], forC: [0.08, 0.17, 0.16], warm: [1, 0.72, 0.38], fog: bl([0.2, 0.25, 0.45], tone(RGB[1], 32), 0.25), deep: [0.03, 0.05, 0.12] }
     : { skyT: bl([0.32, 0.5, 0.86], tone(RGB[1], 58), 0.2), skyH: bl([1, 0.8, 0.6], tone(RGB[0], 80), 0.25), cloud: [1, 0.95, 0.9], mtn: [0.5, 0.48, 0.6], forC: [0.2, 0.36, 0.26], warm: [1, 0.78, 0.45], fog: bl([0.85, 0.8, 0.86], tone(RGB[0], 82), 0.2), deep: [0.14, 0.24, 0.36] };
-  const [cw, ch] = glCanvas(0.9), p = lk.prog;
-  gl.useProgram(p.pr); gl.uniform1f(p.u.uGray, Math.min(1, colorTick.gray || 0));
+  const [cw, ch] = glCanvas(0.9), p = lk.prog; void p.u;
+  glBake(lk, 'map', LAGO_RELIEVE + '\nfloat f_;', 'terr(xz, f_)', 2048, 1280, -115, -130, 230, 140);
+  gl.useProgram(p.pr); glMap(p.u.uMap, 4, lk.map); gl.uniform1f(p.u.uGray, Math.min(1, colorTick.gray || 0));
   gl.uniform2f(p.u.texel, 1 / cw, 1 / ch); gl.uniform2f(p.u.uRes, cw, ch); gl.uniform1f(p.u.uNight, night ? 1 : 0); gl.uniform1f(p.u.uT, lk.t);
   gl.uniform1f(p.u.uLamp, lk.lamp); gl.uniform1f(p.u.uFl, lk.fl); gl.uniform1f(p.u.uMist, lk.mist); gl.uniform1f(p.u.uHi, bandX(38, BANDS) * musicGate); gl.uniform1f(p.u.uVo, Math.min(1, voice * 1.4)); gl.uniform1f(p.u.uRock, lk.rock); gl.uniform1f(p.u.uKick, (lk.kk || 0) * (state.noFlash ? 0.5 : 1));
   gl.uniform4fv(p.u['uRing[0]'], lk.R);
@@ -7794,20 +7821,11 @@ const fr3 = { prog: null, t: 0, ph: 0, pw: 0.5, kk: 0, fl: 0, foam: 0 };
 function fr3Setup() {
   fr3.prog = glProgram(`uniform vec2 uRes; uniform float uGray, uNight, uT, uPh, uPw, uKick, uFl, uHi, uVo, uFoam; uniform vec3 uStar; uniform vec4 uGul; uniform vec2 uLd;
     uniform vec3 uSkyT, uSkyH, uCloud, uRock, uGrass, uWarm, uMel, uFog, uDeep, uAcc;
-    float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-    float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h2(i), h2(i + vec2(1., 0.)), f.x), mix(h2(i + vec2(0., 1.)), h2(i + vec2(1., 1.)), f.x), f.y); }
-    float fbm(vec2 p) { float s = 0., a = .5; for (int i = 0; i < 5; i++) { s += a * vn(p); p = p * 2.03 + vec2(1.7, 9.2); a *= .5; } return s; }
-    float fb3(vec2 p) { return vn(p) * .57 + vn(p * 2.03 + vec2(1.7, 9.2)) * .29 + vn(p * 4.1 + vec2(5.2, 3.1)) * .14; }   /* 3 capas: el relieve se ve igual y es más liviano */
+    ${LUZ_RELIEVE}
     const vec3 LH = vec3(-5.5, 0., -20.);   // el faro (su base, sobre el acantilado)
     vec3 Ldir() { return normalize(vec3(uLd.x, uNight > .5 ? uLd.y : .09, -1.)); }   /* en vertical, de noche, la luna entra en el encuadre */
-    // el acantilado: un cabo que entra al mar con paredes casi verticales, pasto arriba, y una costa baja a lo lejos
-    float cliff(vec2 xz) {
-      vec2 c = (xz - vec2(-6.5, -21.)) * vec2(1., .7); float d = min(length(c) - 6., (xz.x + 11.) * .8) + 2.4 * fb3(xz * .12) + .9 * (vn(xz * .45 + 3.) - .5);   // un cabo que sale de la costa, de contorno quebrado
-      float top = 4.5 + .6 * vn(xz * .3), wall = smoothstep(.55, -.75, d);   /* paredes de acantilado casi verticales (antes un domo liso) */
-      wall += .06 * smoothstep(-.2, -1.4, d) * sin((xz.x + xz.y) * 1.7 + d * 3.);   /* repisas y caras talladas en la pared (una onda: liviana) */
-      float far_ = smoothstep(55., 90., -xz.y) * (1.5 + 4. * fb3(xz * .03));
-      return max(top * wall, far_) - 1.2 + (1. - wall) * .5 * vn(xz * .9) * smoothstep(3., 0., d);   // y piedras sueltas al pie
-    }
+    // el relieve ya calculado: fino junto al faro, más suelto a lo lejos
+    uniform sampler2D uMap, uMap2; float cliffM(vec2 xz) { vec2 a = (xz - vec2(-24., -60.)) / vec2(34., 66.); return a.x > .01 && a.x < .99 && a.y > .01 && a.y < .99 ? textureLod(uMap, a, 0.).r : textureLod(uMap2, (xz - vec2(-125., -145.)) / vec2(250., 160.), 0.).r; }
     float tower(vec3 p, out float m) {
       vec3 q = p - LH; q.y -= 4.4;
       float H = 4.2, r = .62 - .1 * clamp(q.y / H, 0., 1.);
@@ -7854,7 +7872,7 @@ function fr3Setup() {
       vec3 fw = normalize(vec3(asp < 1. ? -.3 : -.12, .05, -1.)), rt = normalize(cross(vec3(0., 1., 0.), fw)), up = cross(fw, rt);
       vec3 rd = normalize(fw * 1.35 + rt * uv.x + up * uv.y);
       float tW = rd.y < 0. ? -ro.y / rd.y : 1e9, t = .2, tH = 1e9;
-      for (int i = 0; i < 100; i++) { vec3 q = ro + rd * t; float hh = q.y - cliff(q.xz); if (hh < .01 * t) { tH = t; break; } if (t > min(tW, 130.)) break; t += max(.04, hh * .45); }
+      for (int i = 0; i < 100; i++) { vec3 q = ro + rd * t; float hh = q.y - cliffM(q.xz); if (hh < .01 * t) { tH = t; break; } if (t > min(tW, 130.) || (rd.y > 0. && q.y > 6.5)) break; t += max(.04, hh * .45); }
       if (tH < 1e8) { float lo = max(.2, tH - .7), hi = tH; for (int k = 0; k < 8; k++) { float mid = (lo + hi) * .5; vec3 q = ro + rd * mid; if (q.y - cliff(q.xz) < 0.) hi = mid; else lo = mid; } tH = hi; }   // el punto exacto donde el rayo toca la roca: sin vetas ni escalones en las paredes
       float tt = .1, tm = 0., tT = 1e9; vec3 tc_ = LH + vec3(0., 6., 0.) - ro; float tca = dot(tc_, rd); bool nearT = tca > 0. && length(tc_ - rd * tca) < 4.;   /* la torre solo se busca si el rayo pasa cerca */
       if (nearT) for (int i = 0; i < 70; i++) { float d = tower(ro + rd * tt, tm); if (d < .003) { tT = tt; break; } tt += d; if (tt > 45.) break; }
@@ -7873,7 +7891,7 @@ function fr3Setup() {
         vec3 p = ro + rd * tW; vec2 w = p.xz;
         float nx = (vn(w * vec2(.9, 2.2) + vec2(uT * .3, 0.)) - vn(w * vec2(.9, 2.2) + vec2(.3 + uT * .3, 0.))) * .05, nz = (vn(w * vec2(1.2, 3.) + vec2(0., uT * .25)) - vn(w * vec2(1.2, 3.) + vec2(0., .3 + uT * .25))) * .06;
         vec3 n = normalize(vec3(nx, 1., nz)), rr = reflect(rd, n);
-        float t2 = .2, hit2 = 0.; for (int i = 0; i < 28; i++) { vec3 q = p + rr * t2; float hh = q.y - cliff(q.xz); if (hh < .03 * t2) { hit2 = 1.; break; } if (t2 > 110.) break; t2 += max(.15, hh * .75); }
+        float t2 = .2, hit2 = 0.; for (int i = 0; i < 28; i++) { vec3 q = p + rr * t2; float hh = q.y - cliffM(q.xz); if (hh < .03 * t2) { hit2 = 1.; break; } if (t2 > 110. || (rr.y > 0. && q.y > 6.5)) break; t2 += max(.15, hh * .75); }
         vec3 rc = hit2 > .5 ? shadeCliff(p + rr * t2, rr, tW + t2) : sky(rr);
         float fres = .2 + .8 * pow(1. - max(rr.y, 0.), 4.);
         col = mix(uDeep, rc, fres * .92);
@@ -7932,8 +7950,9 @@ function drawLuz3D(dt) {
   const U = night
     ? { skyT: bl([0.02, 0.04, 0.13], tone(RGB[1], 10), 0.3), skyH: bl([0.18, 0.24, 0.46], tone(RGB[0], 32), 0.3), cloud: [0.3, 0.34, 0.52], rock: [0.3, 0.3, 0.36], grass: [0.16, 0.28, 0.2], warm: [1, 0.74, 0.4], fog: bl([0.17, 0.22, 0.42], tone(RGB[1], 30), 0.25), deep: [0.02, 0.05, 0.12] }
     : { skyT: bl([0.3, 0.5, 0.86], tone(RGB[1], 58), 0.2), skyH: bl([1, 0.8, 0.6], tone(RGB[0], 80), 0.25), cloud: [1, 0.95, 0.9], rock: [0.62, 0.54, 0.48], grass: [0.36, 0.54, 0.28], warm: [1, 0.8, 0.5], fog: bl([0.86, 0.82, 0.86], tone(RGB[0], 82), 0.2), deep: [0.1, 0.22, 0.34] };
-  const [cw, ch] = glCanvas(0.9), p = fr3.prog;
-  gl.useProgram(p.pr); gl.uniform1f(p.u.uGray, Math.min(1, colorTick.gray || 0));
+  const [cw, ch] = glCanvas(0.9), p = fr3.prog; void p.u;
+  glBake(fr3, 'map', LUZ_RELIEVE, 'cliff(xz)', 1536, 3072, -24, -60, 34, 66); glBake(fr3, 'map2', LUZ_RELIEVE, 'cliff(xz)', 2048, 1280, -125, -145, 250, 160);
+  gl.useProgram(p.pr); glMap(p.u.uMap, 4, fr3.map); glMap(p.u.uMap2, 5, fr3.map2); gl.uniform1f(p.u.uGray, Math.min(1, colorTick.gray || 0));
   gl.uniform2f(p.u.texel, 1 / cw, 1 / ch); gl.uniform2f(p.u.uRes, cw, ch); gl.uniform1f(p.u.uNight, night ? 1 : 0); gl.uniform1f(p.u.uT, fr3.t);
   gl.uniform2f(p.u.uLd, W < H && night ? -0.15 : 0.32, W < H && night ? 0.3 : 0.2); gl.uniform1f(p.u.uPh, fr3.ph); gl.uniform3f(p.u.uStar, fr3.star ? fr3.star.x : 0, fr3.star ? fr3.star.y : 0, fr3.star ? fr3.star.t : 0); gl.uniform4f(p.u.uGul, fr3.gul ? fr3.gul.x : 0, fr3.gul ? fr3.gul.y : 0, 0, fr3.gul ? Math.sin(Math.PI * fr3.gul.t) * 1.4 : 0); gl.uniform1f(p.u.uPw, fr3.pw); gl.uniform1f(p.u.uKick, fr3.kk * (state.noFlash ? 0.5 : 1)); gl.uniform1f(p.u.uFl, fr3.fl); gl.uniform1f(p.u.uHi, bandX(38, BANDS) * musicGate); gl.uniform1f(p.u.uVo, Math.min(1, voice * 1.4)); gl.uniform1f(p.u.uFoam, fr3.foam);
   gl.uniform3fv(p.u.uSkyT, U.skyT); gl.uniform3fv(p.u.uSkyH, U.skyH); gl.uniform3fv(p.u.uCloud, U.cloud); gl.uniform3fv(p.u.uRock, U.rock); gl.uniform3fv(p.u.uGrass, U.grass);
@@ -9538,7 +9557,7 @@ function recPerf(ms, dt) {
 // como pintura suave y no en escalones de píxeles
 function glSoftUp(cw) { const r = W / cw; if (r > 1.35) ctx.filter = `blur(${Math.min(1.6, (r - 1) * 0.5).toFixed(2)}px)`; }
 function glCanvas(q) {
-  q *= recGL;
+  q *= recGL * (recording || recSize ? 1 : glQ); GLX.used = true;
   // como mucho ~2,2 millones de píxeles (un 1080p): en pantallas retina o 4K los efectos se dibujaban a 5-8
   // millones por cuadro y calentaban el equipo; son suaves, así que al ampliarlos se ven igual
   let cw = Math.max(2, Math.round(Math.min(W * q, 2560)));
@@ -12828,7 +12847,12 @@ function citySetup() {
       // se avanza por la ciudad celda a celda: el paso nunca cruza el borde de una manzana (así no se salta la casa de la
       // vecina ni se queda pegado en el borde)
       float t = .1; vec2 h = vec2(0.); bool hit = false; vec2 sgn = sign(rd.xz + 1e-6);
-      for (int i = 0; i < 120; i++) { vec3 q = ro + rd * t; h = map(q); if (h.x < .0035 * t) { hit = true; break; } if (t > 125.) break;   /* a lo lejos, la bruma tapa el detalle: menos precisión */
+      vec2 cid = vec2(1e6);
+      for (int i = 0; i < 120; i++) { vec3 q = ro + rd * t;
+        { vec2 id = floor(q.xz / S); if (any(notEqual(id, cid))) { cid = id; vec2 l = mod(q.xz, S) - S * .5, te = (sgn * S * .5 - l) / (rd.xz + sgn * 1e-6); float ex = min(te.x, te.y) + .03, low = min(q.y, q.y + rd.y * ex);
+          if (low > 2.4 + 8.) { t += ex; if (t > 125.) break; continue; }   /* esta manzana queda toda por debajo del rayo: se salta entera */
+          float bs = ground((id + .5) * S), hi_ = 3.7; if (low > bs + 1.6 && low > ground(q.xz) + 1. ) { vec3 r = h3(id); if (r.x > .22 || (abs(id.x) < .5 && mod(id.y, 9.) < .5)) { vec2 hb, jo; float hh, rf, tw; house(id, hb, hh, rf, jo, tw); hi_ = hh + (rf < .01 ? 1.1 : rf + .5); } if (low > bs + hi_) { t += ex; if (t > 125.) break; continue; } } } }
+        h = map(q); if (h.x < .0035 * t) { hit = true; break; } if (t > 125.) break;   /* a lo lejos, la bruma tapa el detalle: menos precisión */
         vec2 l = mod(q.xz, S) - S * .5, te = (sgn * S * .5 - l) / (rd.xz + sgn * 1e-6); t += min(h.x * .9, min(te.x, te.y) + .03); }
       vec3 col;
       if (!hit) { col = mix(sky(rd), mix(uFog, uSkyH, .6), (1. - smoothstep(-.02, .12, rd.y)) * .9);
@@ -15919,29 +15943,38 @@ const grain = (() => {
   return ctx.createPattern(n, 'repeat');
 })();
 
-// Calidad según el equipo: cada animación recuerda la suya (una pesada no deja borrosas a las livianas) y se guarda para la próxima visita.
-// Se mide con el reloj real: antes, cuanto más lento iba el equipo, más tardaba en reaccionar.
-const quality = { by: store.get('quality', {}), ms: 16, t: 0, mode: '', hold: 1.5 };
+// Calidad según el equipo: si una animación va lenta se dibuja un poco más chico SOLO su fondo 3D (letras y bordes siguen a resolución
+// completa), y solo si eso de verdad la acelera: si no ayuda, la nitidez vuelve. Cada animación recuerda la suya.
+store.set('quality', null);   // la versión anterior guardaba calidades demasiado bajas
+const quality = { by: store.get('quality2', {}), ms: 16, t: 0, mode: '', hold: 1.5, stop: {}, was: null };
 for (const k in quality.by) quality.by[k] = Math.min(1, quality.by[k] + 0.08);   // en cada visita se prueba un poco más nítido
+let glQ = 1;
 addEventListener('visibilitychange', () => { quality.hold = 1.5; });   // al volver a la pestaña el primer fotograma es lento: no cuenta
 function adapt(raw_) {
   if (recording) return;   // al grabar manda su propio ajuste
   const Q = quality, m = state.mode;
-  if (Q.mode !== m) { Q.mode = m; Q.hold = 1.5; Q.ms = 16; Q.t = 0; }
-  const cap = webDev() && sp.playing ? 0.8 : 1, want = Math.min(cap, Q.by[m] || 1);   // con el reproductor en el navegador, menos carga
-  if (Math.abs(want - renderScale) > 0.01) { renderScale = want; resize(); Q.hold = 0.4; return; }
+  if (Q.mode !== m) { Q.mode = m; Q.hold = 1.5; Q.ms = 16; Q.t = 0; Q.was = null; Q.gl = false; glQ = Q.by[m] || 1; GLX.used = false; }
+  if (GLX.used) Q.gl = true;
+  const q = Q.by[m] || 1, want = Q.gl ? 1 : q; if (Q.gl) glQ = q;
+  if (Q.hold < 1.2 && Math.abs(want - renderScale) > 0.01) { renderScale = want; resize(); Q.hold = 0.5; return; }
   if (glWaitT > 0 || raw_ > 1) { Q.hold = 0.8; return; }   // preparando la escena: no cuenta
-  if ((Q.hold -= raw_) > 0) { Q.ms = 16; Q.t = 0; return; }
-  Q.ms += (raw_ * 1000 - Q.ms) * (1 - Math.exp(-raw_ / 0.4)); Q.t = Q.ms > 23 ? Q.t + raw_ : 0;
-  if (Q.t > 0.9 && renderScale > 0.36) { Q.by[m] = Math.max(0.35, renderScale * Math.max(0.6, Math.min(0.9, Math.sqrt(16 / Q.ms)))); store.set('quality', Q.by); }
+  if ((Q.hold -= raw_) > 0) { Q.ms = 16; Q.t = 0; Q.n = Q.sum = 0; return; }
+  Q.ms += (raw_ * 1000 - Q.ms) * (1 - Math.exp(-raw_ / 0.4)); Q.t += raw_; Q.n++; Q.sum += raw_ * 1000;
+  if (Q.t < 1.4) return;
+  const avg_ = Q.sum / Q.n; Q.t = Q.n = Q.sum = 0;
+  if (Q.was) { const w = Q.was; Q.was = null; if (avg_ > w.ms * 0.92) { Q.by[m] = w.q; Q.stop[m] = true; store.set('quality2', Q.by); return; } }   // bajar no ayudó: el freno es otro
+  if (avg_ > 21 && q > 0.5 && !Q.stop[m]) { Q.was = { q, ms: avg_ }; Q.by[m] = Math.max(0.5, q * Math.max(0.7, Math.min(0.9, Math.sqrt(16 / avg_)))); store.set('quality2', Q.by); Q.hold = 0.4; }
 }
 
+// en Ajustes, cómo va de verdad en este equipo
+{ const d = document.createElement('div'); d.id = 'perfNote'; d.style.cssText = 'text-align:center;font-size:11px;opacity:.5;margin-top:2px'; document.getElementById('verNote').after(d); let k0 = 0, t0 = performance.now();
+  setInterval(() => { const t = performance.now(), k = render.k || 0; if (d.getClientRects().length) d.textContent = `${Math.round((k - k0) / (t - t0) * 1000)} cuadros por segundo · nitidez ${Math.round((quality.gl ? glQ : renderScale) * 100)} % · ${W}×${H}`; k0 = k; t0 = t; }, 1000); }
 const cam = { z: 0, v: 0, t: 0, g: 0 }, CAM_OFF = new Set(['strobe', 'lyrics', 'artist', 'livecover', 'cover', 'ruta']);   // escenas con encuadre propio o con capas de página encima
 let frameErrors = 0;
 function frame(now) {
   requestAnimationFrame(frame);   // se programa primero: un fallo no puede parar la animación
-  // tope de cuadros: en pantallas de 120-144 Hz se dibujaba hasta 144 veces por segundo (calienta el equipo sin
-  // verse mejor). Ahora 60 como máximo, y al grabar 30, que es justo lo que lleva el clip
+  // tope de cuadros: hasta 100 Hz se dibujan todos los refrescos; en pantallas más rápidas, uno de cada dos o tres (60 a 90 por
+  // segundo). Antes el tope era 60 exactos y una pantalla de 75 Hz se quedaba en 37. Al grabar, 30: justo lo que lleva el clip
   if (recording) {
     // al grabar, un calendario fijo: cada cuadro cae en su instante (1/30 o 1/60 de segundo) sin acumular retraso
     const step = 1000 / recFps;
@@ -15949,7 +15982,7 @@ function frame(now) {
     frame.next = Math.max((frame.next || now) + step, now - step);
   } else {
     frame.next = 0;
-    if (now - (frame.last || 0) < 1000 / 60 - 3) return;
+    if (now - (frame.last || 0) < 9.4) return;
   }
   frame.last = now;
   try { render(now); frameErrors = 0; if (recording && recTrack) recTrack.requestFrame(); }
