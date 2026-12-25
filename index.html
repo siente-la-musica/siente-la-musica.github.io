@@ -885,7 +885,7 @@
         <div class="seg" role="group" aria-label="Color del estrobo"><button data-strobe="bw">Blanco y negro</button><button data-strobe="lime">Lima</button><button data-strobe="palette">Paleta</button></div>
       </div>
       <a class="tt-link" href="https://www.tiktok.com/@sientelamusicaco" target="_blank" rel="noopener"><span class="tt-dot"></span><span>Síguenos en TikTok <small>@sientelamusicaco · canciones que se ven</small></span><span aria-hidden="true">↗</span></a>
-      <div id="verNote" style="text-align:center;font-size:11px;opacity:.5;margin-top:8px">Versión 373</div>
+      <div id="verNote" style="text-align:center;font-size:11px;opacity:.5;margin-top:8px">Versión 374</div>
     </div>
   </div>
   <div class="group">
@@ -15126,7 +15126,7 @@ function rutaSetup() {
         asf += hazeC * mix(.05, .32, uRain) * smoothstep(3., 60., z);     // a lo lejos el asfalto refleja el cielo (más si está mojado)
         dash = smoothstep(lw + aa, lw - aa, abs(X + .9)) * step(.5, fract(zz / 7.));
         edges = smoothstep(lw + aa, lw - aa, abs(abs(X + .9) - 2.65));
-        vec3 paint = mix(vec3(.93, .9, .8), vec3(.5, .47, .36), uNight);
+        vec3 paint = mix(mix(vec3(.93, .9, .8), vec3(.5, .47, .36), uNight), mix(vec3(1., .72, .08), vec3(.62, .40, .05), uNight), step(abs(X + .9), 1.3));   // la del centro, amarilla: es una vía de doble sentido
         asf += vec3(.075, .068, .056) * beam;
         asf += uSun * vec3(1., .62, .32) * exp(-pow((uv.x - .42) * asp / .09, 2.)) * smoothstep(4., 45., z) * .3;   // el sol se refleja en la vía
         rd = mix(asf, paint * (.3 + 1. * beam + (1. - uNight) * .7), max(dash * .9, edges * .8));
@@ -15149,7 +15149,7 @@ function rutaSetup() {
         if (uTun.y <= 0. || uTun.x > z) { float w_ = (z - uTw.z) / (2.5 + uTw.z * .16); rd += mix(uC0, vec3(1.), .25) * (dash * 1.5 + edges * .5 + .07) * exp(-w_ * w_) * uTw.y * mix(.75, 1., uNight); }
         col = mix(gnd, rd, road);
         if (inT(z)) { vec3 lt = tLit(z, zz); col = mix(vec3(.2, .19, .185) * (.9 + .2 * n(vec2(X * 2., zz))), vec3(.085, .083, .088) * (.85 + .3 * n(vec2(X * 3., zz * 1.5))), smoothstep(3.05 + aa, 3.05 - aa, abs(X + .9)));
-          col = mix(col, vec3(.72, .68, .56), max(dash * .9, edges * .8)) * (lt * .95 + .03) + vec3(.09, .08, .066) * beam; col += lt * .05 * smoothstep(3., .2, abs(X + .9)); fog = 1. - exp(-z * .013); col = mix(col, tHaze(), fog) + tExit() * exp(-max(uTun.y - z, 0.) / 7.) * .32 * road; }
+          col = mix(col, mix(vec3(.72, .68, .56), vec3(.95, .62, .06), step(abs(X + .9), 1.3)), max(dash * .9, edges * .8)) * (lt * .95 + .03) + vec3(.09, .08, .066) * beam; col += lt * .05 * smoothstep(3., .2, abs(X + .9)); fog = 1. - exp(-z * .013); col = mix(col, tHaze(), fog) + tExit() * exp(-max(uTun.y - z, 0.) / 7.) * .32 * road; }
         else col = mix(col, hazeC, fog);
       }
       if (uTun.y > 0.) { if (mW < 1. && mF < 1. && uTun.x < 6. && gz > uTun.y) col = mix(col, tExit(), smoothstep(4., 60., uTun.y) * mix(.85, .5, uNight));   // desde adentro, la salida deslumbra
@@ -15267,8 +15267,8 @@ function rutaSetup() {
         if (uv.y <= g.y && abs(uv.x - hd.x + wob) * asp < rb * 3.3) L += lc * exp(-pow((uv.x - hd.x + wob) * asp / (rb * 1.2), 2.)) * smoothstep(g.y, g.y - .1 - .6 / zl, uv.y) * step(uv.y, g.y) * fade * uLamp * wet * .4;
       }
       // los que vienen de frente por el otro carril: su carrocería y sus faros con destello ancho
-      for (int j = 0; j < 3; j++) { float zo = uOn[j].x; if (zo < 1.5 || zo > 200. || zo > zOcc + 2.) continue; float br = uOn[j].y, sc = K / zo;
-        vec2 c = proj(vec3(-2.35, 0., zo), asp), q = vec2((uv.x - c.x) * asp, uv.y - c.y) / sc;
+      for (int j = 0; j < 3; j++) { float zo = uOn[j].x; if (zo < 1.5 || zo > 200. || zo > zOcc + 2.) continue; float xl = -2.35 + 2.3 * step(9.5, uOn[j].w) * smoothstep(13., 32., zo), br = uOn[j].y, sc = K / zo;
+        vec2 c = proj(vec3(xl, 0., zo), asp), q = vec2((uv.x - c.x) * asp, uv.y - c.y) / sc;
         float ty = mod(uOn[j].w, 10.), away = step(9.5, uOn[j].w); bool tk = ty > .5 && ty < 1.5, mo = ty > 1.5;
         if (abs(q.x) < 1.3 && q.y < (tk ? 2.9 : 1.8) && q.y > -.3 && zo < 120.) {
           float aa = px / sc, fg = (1. - exp(-zo * fogK)) * .7, body, cab, tire, ws, hw = mix(.8, .6, clamp((q.y - .85) / .55, 0., 1.));
@@ -15280,14 +15280,18 @@ function rutaSetup() {
           col = mix(col, mix(vec3(.012), hazeC, fg * .5), tire);
           vec3 top_ = tk ? mix(bc, vec3(.8, .8, .78) * mix(1., .06, uNight), .55) * (1. - .18 * smoothstep(.03 + aa, 0., abs(q.x)) * away) : mo ? bc * .55 : bc;
           col = mix(col, mix(top_ * (.75 + .35 * smoothstep(.3, tk ? 2.4 : .9, q.y)), hazeC, fg), cab); col = mix(col, mix(bc * (.75 + .35 * smoothstep(.3, .9, q.y)), hazeC, fg), body);
-          col = mix(col, mix(mix(uTop, hazeC, .5) * .6 + .01, hazeC, fg), ws * .9); }
+          col = mix(col, mix(mix(uTop, hazeC, .5) * .6 + .01, hazeC, fg), ws * .9);
+          if (away > .5 && !mo) {   // visto por detrás: stops alargados, placa y parachoques (para que no parezca que viene de frente)
+            col = mix(col, bc * .45, smoothstep(aa, -aa, sdBox(q - vec2(0., .33), vec2(.9, .07), .04)));
+            col = mix(col, vec3(1., .12, .07) * mix(.95, 1.1, uNight), smoothstep(aa, -aa, sdBox(vec2(abs(q.x) - (tk ? .78 : .62), q.y - .68), vec2(tk ? .16 : .22, .065), .03)));
+            col = mix(col, vec3(1., .78, .1) * mix(1., .5, uNight), smoothstep(aa, -aa, sdBox(q - vec2(0., .5), vec2(.2, .065), .015))); } }
         float hx = mo ? 0. : tk ? .8 : .62, hy = mo ? .86 : tk ? .7 : .66;
-        for (int k = 0; k < 2; k++) { if (mo && k == 1) break; vec3 w = vec3(-2.35 + (k == 0 ? -hx : hx), hy, zo); vec2 s = proj(w, asp), g = proj(vec3(w.x, 0., zo), asp);
+        for (int k = 0; k < 2; k++) { if (mo && k == 1) break; vec3 w = vec3(xl + (k == 0 ? -hx : hx), hy, zo); vec2 s = proj(w, asp), g = proj(vec3(w.x, 0., zo), asp);
           vec2 d = vec2((uv.x - s.x) * asp, uv.y - s.y); float fade = exp(-zo * .012) * smoothstep(1.5, 3.5, zo), r = (.004 + .22 / zo) * (.55 + .6 * foc) * mix(1., .55, away) * mix(.62, 1., uNight);
           vec3 hc = mix(vec3(1., .96, .88), vec3(1., .09, .06), away);
-          if (max(abs(d.x) * .3, abs(d.y)) < r * 6. + .06) L += hc * (bokeh(d, r) * 1.2 + exp(-abs(d.y) / (.0025 + .02 / zo)) * exp(-abs(d.x) / (.05 + 1.6 / zo)) * .6 * (1. - .7 * away)) * fade * br * mix(.4, 1., uNight);
+          if (max(abs(d.x) * .3, abs(d.y)) < r * 6. + .06) L += hc * ((away > .5 ? .5 * exp(-dot(d, d) / (r * r)) : bokeh(d, r) * 1.2) + exp(-abs(d.y) / (.0025 + .02 / zo)) * exp(-abs(d.x) / (.05 + 1.6 / zo)) * .6 * (1. - .7 * away)) * fade * br * mix(.4, 1., uNight);
           if (uv.y <= g.y) L += hc * exp(-pow((d.x + wob) / (r * 1.2), 2.)) * smoothstep(g.y, g.y - .14 - .9 / zo, uv.y) * fade * br * wet * .6; }
-        if (tk) for (int k = -1; k < 2; k++) { vec2 s = proj(vec3(-2.35 + float(k) * .5, 2.62, zo), asp), d = vec2((uv.x - s.x) * asp, uv.y - s.y) * zo; L += vec3(1., .55, .15) * exp(-dot(d, d) / .006) * exp(-zo * .012) * mix(.5, 1., uNight); } }
+        if (tk) for (int k = -1; k < 2; k++) { vec2 s = proj(vec3(xl + float(k) * .5, 2.62, zo), asp), d = vec2((uv.x - s.x) * asp, uv.y - s.y) * zo; L += vec3(1., .55, .15) * exp(-dot(d, d) / .006) * exp(-zo * .012) * mix(.5, 1., uNight); } }
       // el carro de adelante (dos tonos planos, luneta, placa, stops de barra): sus luces frenan con el bombo
       { const float zc = 8.; float sc = K / zc; vec2 c = proj(vec3(uSway, 0., zc), asp), q = vec2((uv.x - c.x) * asp, uv.y - c.y) / sc; q.y -= .02 * uTail + .012 * sin(uWip * 2.); q.x += (q.y - .2) * uRoll;   // cabecea al frenar, rebota con el compás y se ladea al moverse
         if (abs(q.x) < 1.5 && q.y > -.4 && q.y < 1.8) {
@@ -15300,6 +15304,7 @@ function rutaSetup() {
           float body = smoothstep(aa, -aa, sdBox(q - vec2(0., .58), vec2(.92, .36), .13));
           float hw = mix(.84, .64, clamp((q.y - .86) / .56, 0., 1.));
           float cab = smoothstep(aa, -aa, sdBox(vec2(q.x, q.y - 1.1), vec2(hw, .34), .12));
+          L *= 1. - .9 * max(body, cab);                                                             // las luces de lo que va más lejos quedan tapadas por este carro
           vec3 bcol = base * (.8 + .3 * smoothstep(.5, .56, q.y));
           bcol = mix(bcol, base * 1.3, smoothstep(.8, .83, q.y) * smoothstep(.93, .9, q.y) * step(abs(q.x), .84));
           bcol = mix(bcol, base * .5, smoothstep(aa, -aa, sdBox(q - vec2(0., .31), vec2(.92, .09), .05)));
