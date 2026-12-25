@@ -764,7 +764,6 @@
       <div class="group" role="group" aria-label="Animación" id="modes">
         <button data-mode="navidad">Navidad</button>
         <button data-mode="ruta">Ruta</button>
-        <button data-mode="ciudad">Ciudad</button>
         <button data-mode="autopista">Autopista</button>
         <button data-mode="light">Luz</button>
         <button data-mode="lago">Lago</button>
@@ -886,7 +885,7 @@
         <div class="seg" role="group" aria-label="Color del estrobo"><button data-strobe="bw">Blanco y negro</button><button data-strobe="lime">Lima</button><button data-strobe="palette">Paleta</button></div>
       </div>
       <a class="tt-link" href="https://www.tiktok.com/@sientelamusicaco" target="_blank" rel="noopener"><span class="tt-dot"></span><span>Síguenos en TikTok <small>@sientelamusicaco · canciones que se ven</small></span><span aria-hidden="true">↗</span></a>
-      <div id="verNote" style="text-align:center;font-size:11px;opacity:.5;margin-top:8px">Versión 367</div>
+      <div id="verNote" style="text-align:center;font-size:11px;opacity:.5;margin-top:8px">Versión 368</div>
     </div>
   </div>
   <div class="group">
@@ -924,7 +923,7 @@ const PALETTES = [
 if (store.get('boot', null) && store.get('boot', null) === store.get('mode', 'bars')) store.set('mode', 'bars');
 store.set('boot', store.get('mode', 'bars'));
 const state = {
-  mode: ((m) => m === 'dancers' ? 'bars' : m === 'circles' ? 'halos' : m === 'comet' ? 'beam' : ['columns', 'capsules', 'tubos', 'fan'].includes(m) ? 'reeds' : m)(store.get('mode', 'bars')),
+  mode: ((m) => m === 'dancers' || m === 'ciudad' ? 'bars' : m === 'circles' ? 'halos' : m === 'comet' ? 'beam' : ['columns', 'capsules', 'tubos', 'fan'].includes(m) ? 'reeds' : m)(store.get('mode', 'bars')),
   palette: store.get('palette', 'aurora'),
   custom: store.get('custom', '#ff6ad5'),
   theme: store.get('theme', matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'),
@@ -1193,7 +1192,7 @@ document.getElementById('introSp').onclick = e => { e.stopPropagation(); documen
 // en el celular no se puede oír el audio de otras apps: ahí lo principal es conectar Spotify
 // en un celular o tableta (pantalla táctil sin ratón) no se puede capturar el audio del equipo: Spotify va primero y el micrófono como alternativa
 if ((matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches) || !('getDisplayMedia' in (navigator.mediaDevices || {}))) { document.getElementById('introAudio').hidden = true; document.getElementById('introSp').classList.add('main'); document.getElementById('introHint').hidden = true; document.getElementById('introMic').hidden = false; }
-{ const CATS = { esc: ['navidad', 'ruta', 'ciudad', 'autopista', 'light', 'lago', 'fiordo', 'dunas', 'mirador', 'aurora', 'mountains', 'rain', 'stars', 'clouds'],
+{ const CATS = { esc: ['navidad', 'ruta', 'autopista', 'light', 'lago', 'fiordo', 'dunas', 'mirador', 'aurora', 'mountains', 'rain', 'stars', 'clouds'],
     luz: ['anillo', 'arco', 'cuencos', 'vitral', 'bloques', 'lenses', 'disco', 'globes', 'icons', 'reeds', 'halos', 'beam', 'liquid', 'layers', 'portal', 'tunnel', 'pills', 'sphere', 'glass', 'bokeh', 'curtain', 'harp', 'eclipse', 'crystal'],
     por: ['cover', 'livecover', 'lyrics', 'artist', 'strobe', 'vinyl'] };
   const inCat = (m, c) => c === 'all' || (c === 'abs' ? !CATS.esc.includes(m) && !CATS.luz.includes(m) && !CATS.por.includes(m) : CATS[c].includes(m));
@@ -4689,7 +4688,7 @@ const LYRIC_HIGH = new Set(['fiordo', 'arco', 'autopista', 'bars', 'fire', 'moun
 // de los últimos segundos, cuántos golpes hay y el tempo. Cambia cuando la canción cambia de
 // carácter (con margen, para no saltar a cada rato), en los drops, o tras un rato en la misma.
 const MOODS = {
-  calm:   { name: 'tranquila', modes: ['ciudad', 'globes', 'vitral', 'bloques', 'lenses', 'sphere', 'reeds', 'halos', 'beam', 'liquid', 'layers', 'portal', 'tunnel', 'pills', 'loop', 'light', 'aura', 'clouds', 'stars', 'bokeh', 'flowers', 'vinyl', 'glass', 'lava', 'puffs', 'bust', 'curtain', 'eclipse', 'harp', 'fire', 'crystal'] },
+  calm:   { name: 'tranquila', modes: ['globes', 'vitral', 'bloques', 'lenses', 'sphere', 'reeds', 'halos', 'beam', 'liquid', 'layers', 'portal', 'tunnel', 'pills', 'loop', 'light', 'aura', 'clouds', 'stars', 'bokeh', 'flowers', 'vinyl', 'glass', 'lava', 'puffs', 'bust', 'curtain', 'eclipse', 'harp', 'fire', 'crystal'] },
   medium: { name: 'media',     modes: ['icons', 'reeds', 'traces', 'loop', 'mountains', 'ink', 'fluid', 'magnet', 'rain', 'infinity', 'vinyl', 'flowers', 'tubes', 'lava', 'dots', 'cats', 'harp', 'paint', 'fire', 'crystal'] },
   high:   { name: 'enérgica',  modes: ['disco', 'bars', 'infinity', 'magnet', 'rain', 'fluid', 'mountains', 'tubes', 'paint', 'fire'] },
 };
@@ -12763,6 +12762,7 @@ function drawIcons(dt) {
 }
 
 // ================= Escena: Ciudad =================
+// (Retirada del menú en la v368: era de las más pesadas. El dibujo se conserva por si vuelve.)
 // Vuelas sobre una ciudad vieja al atardecer o de noche, como en las películas de animación pintadas a mano: un cielo
 // hondo con grandes nubes de borde pintado (iluminadas desde abajo por la ciudad), luna y estrellas de noche, y seis
 // capas de tejados (dos aguas, torres con aguja, azoteas con chimenea) que pasan a distinta velocidad; las lejanas se
