@@ -885,7 +885,7 @@
         <div class="seg" role="group" aria-label="Color del estrobo"><button data-strobe="bw">Blanco y negro</button><button data-strobe="lime">Lima</button><button data-strobe="palette">Paleta</button></div>
       </div>
       <a class="tt-link" href="https://www.tiktok.com/@sientelamusicaco" target="_blank" rel="noopener"><span class="tt-dot"></span><span>Síguenos en TikTok <small>@sientelamusicaco · canciones que se ven</small></span><span aria-hidden="true">↗</span></a>
-      <div id="verNote" style="text-align:center;font-size:11px;opacity:.5;margin-top:8px">Versión 376</div>
+      <div id="verNote" style="text-align:center;font-size:11px;opacity:.5;margin-top:8px">Versión 377</div>
     </div>
   </div>
   <div class="group">
@@ -14979,7 +14979,7 @@ const ruta = { prog: null, cars: [], tail: 0, tailV: 0, sway: 0, beats: 0, on: n
   pend: 0, pendV: 0, pendDir: 1, rpm: 0, rpmV: 0, vu: 0, vuV: 0, kmh: 0, vol: 0.3, led: 0, key: '', cab: null, wheel: null, fx: null };
 const RUTA_AMB = {
   dia:     { top: [0.14, 0.40, 0.86], hor: [0.72, 0.87, 0.98], gnd: [0.22, 0.38, 0.17], tree: [0.09, 0.30, 0.15], cl0: [1, 0.99, 0.96], cl1: [0.66, 0.77, 0.92], cov: 0.5, night: 0, lamp: 0, sun: 0, rain: 0, city: 0, pink: [0.98, 0.6, 0.74], cum: 1, cab: 2.3 },
-  tarde:   { top: [0.2, 0.15, 0.42], hor: null, gnd: [0.17, 0.11, 0.12], tree: [0.17, 0.085, 0.12], cl0: [1.0, 0.60, 0.44], cl1: [0.5, 0.25, 0.46], cov: 0.5, night: 0.38, lamp: 0.45, sun: 1, rain: 0, city: 0.5, pink: [0.5, 0.2, 0.34], cum: 0.85, cab: 1.75 },
+  tarde:   { top: [0.2, 0.15, 0.42], hor: null, gnd: [0.17, 0.11, 0.12], tree: [0.17, 0.085, 0.12], cl0: [1.0, 0.60, 0.44], cl1: [0.5, 0.25, 0.46], cov: 0.5, night: 0.38, lamp: 0.45, sun: 1, rain: 0, city: 0, pink: [0.5, 0.2, 0.34], cum: 0.85, cab: 1.75 },
   noche:   { top: [0.012, 0.016, 0.05], hor: [0.045, 0.045, 0.12], gnd: [0.010, 0.012, 0.024], tree: [0.007, 0.009, 0.018], cl0: [0.075, 0.08, 0.16], cl1: [0.024, 0.028, 0.065], cov: 0.56, night: 1, lamp: 1, sun: 0, rain: 0, city: 1, pink: [0.03, 0.014, 0.03], cum: 0.55, cab: 1 },
   lluvia:  { top: [0.33, 0.38, 0.45], hor: [0.62, 0.66, 0.70], gnd: [0.13, 0.19, 0.14], tree: [0.07, 0.14, 0.10], cl0: [0.66, 0.69, 0.73], cl1: [0.42, 0.46, 0.52], cov: 0.36, night: 0.3, lamp: 0.35, sun: 0, rain: 1, city: 0, pink: [0.6, 0.4, 0.48], cum: 0, cab: 1.9 },
   nochell: { top: [0.014, 0.017, 0.045], hor: [0.055, 0.05, 0.12], gnd: [0.008, 0.009, 0.018], tree: [0.006, 0.007, 0.014], cl0: [0.065, 0.065, 0.13], cl1: [0.022, 0.024, 0.055], cov: 0.4, night: 1, lamp: 1, sun: 0, rain: 1, city: 1, pink: [0.024, 0.011, 0.024], cum: 0, cab: 1 },
@@ -14987,14 +14987,14 @@ const RUTA_AMB = {
   amanecer: { top: [0.36, 0.47, 0.80], hor: [1.0, 0.76, 0.66], gnd: [0.25, 0.36, 0.20], tree: [0.12, 0.27, 0.19], cl0: [1, 0.86, 0.78], cl1: [0.70, 0.60, 0.78], cov: 0.56, night: 0.14, lamp: 0.25, sun: 1, rain: 0, city: 0, pink: [0.94, 0.55, 0.62], cum: 0.7, cab: 1.95, env: [0, 0, 0, 1] },
   nieve:   { top: [0.42, 0.56, 0.78], hor: [0.84, 0.90, 0.97], gnd: [0.74, 0.81, 0.92], tree: [0.10, 0.22, 0.25], cl0: [0.97, 0.98, 1], cl1: [0.66, 0.74, 0.86], cov: 0.46, night: 0.1, lamp: 0.35, sun: 0, rain: 0, city: 0, pink: [0.20, 0.33, 0.40], cum: 0.7, cab: 2.1, env: [1, 0, 0, 0.35], snf: 1 },
   desierto: { top: [0.10, 0.40, 0.76], hor: [1.0, 0.83, 0.62], gnd: [0.74, 0.47, 0.27], tree: [0.19, 0.34, 0.17], cl0: [1, 0.96, 0.88], cl1: [0.80, 0.78, 0.84], cov: 0.6, night: 0, lamp: 0, sun: 0, rain: 0, city: 0, pink: [0.93, 0.74, 0.50], cum: 0.9, cab: 2.2, env: [0, 1, 0, 0] },
-  aurora:  { top: [0.010, 0.020, 0.060], hor: [0.035, 0.085, 0.13], gnd: [0.085, 0.115, 0.20], tree: [0.010, 0.022, 0.034], cl0: [0.06, 0.09, 0.15], cl1: [0.02, 0.03, 0.06], cov: 0.7, night: 1, lamp: 0.8, sun: 0, rain: 0, city: 0, pink: [0.018, 0.034, 0.05], cum: 0, cab: 1.05, env: [1, 0, 1, 0], snf: 0.3 },
+  aurora:  { top: [0.010, 0.020, 0.060], hor: [0.035, 0.085, 0.13], gnd: [0.085, 0.115, 0.20], tree: [0.010, 0.022, 0.034], cl0: [0.06, 0.09, 0.15], cl1: [0.02, 0.03, 0.06], cov: 0.95, night: 1, lamp: 0.8, sun: 0, rain: 0, city: 0, pink: [0.018, 0.034, 0.05], cum: 0, cab: 1.05, env: [1, 0, 1, 0], snf: 0.3 },
 };
 for (const k in RUTA_AMB) { const A = RUTA_AMB[k]; A.env = A.env || [0, 0, 0, 0]; A.snf = A.snf || 0; }
 // en Auto, cada túnel sale a otro lugar (el orden alterna día y noche para que se note)
 const RUTA_VIAJE = ['tarde', 'aurora', 'dia', 'nochell', 'nieve', 'noche', 'desierto', 'lluvia', 'amanecer'];
 function rutaSetup() {
   ruta.prog = glProgram(`uniform vec2 uRes, uPiv; uniform float uDist, uT, uNight, uLamp, uSun, uRain, uCity, uTail, uSway, uP, uHi, uWip, uGlow, uHz, uBob, uCov, uCut, uCum, uCurve, uRoll;
-    uniform vec3 uTop, uHor, uGnd, uTree, uPink, uCl0, uCl1, uC0, uC1, uC2, uMel, uCarC; uniform vec4 uOn[3], uWp, uTr[18], uTs[18], uTun, uBd[2]; uniform vec3 uTw; uniform float uOpen, uAir, uExpo, uWet, uFan, uDT, uSnF; uniform vec4 uEnv; uniform int uTn; uniform vec3 uStar;
+    uniform vec3 uTop, uHor, uGnd, uTree, uPink, uCl0, uCl1, uC0, uC1, uC2, uMel, uCarC; uniform vec4 uOn[3], uWp, uTr[18], uTs[18], uTun, uBd[2]; uniform vec3 uTw; uniform float uOpen, uAir, uExpo, uWet, uFan, uDT, uSnF, uShf; uniform vec4 uEnv, uTrn, uBrd, uFw[4]; uniform vec3 uFwK; uniform int uTn; uniform vec3 uStar;
     ${GLSL_NOISE}
     float h1(float x) { return fract(sin(x * 127.1) * 43758.5453); }
     const float HC = 1.25, K = .55, SP = 14.;
@@ -15014,6 +15014,7 @@ function rutaSetup() {
     // la luz sobre una bola de follaje (para que cada copa tenga volumen y no parezca recortada)
     float sphL(vec2 d, vec2 c, float r, vec3 L) { vec2 q = (d - c) / r; float rr = dot(q, q); return rr < 1. ? dot(vec3(q, sqrt(1. - rr)), L) : -9.; }
     float sdBox(vec2 q, vec2 b, float r) { vec2 d = abs(q) - b + r; return length(max(d, 0.)) + min(max(d.x, d.y), 0.) - r; }
+    vec2 segN(vec2 p, vec2 a, vec2 b) { vec2 pa = p - a, ba = b - a; return pa - ba * clamp(dot(pa, ba) / dot(ba, ba), 0., 1.); }
     float sdSeg(vec2 p, vec2 a, vec2 b) { vec2 pa = p - a, ba = b - a; return length(pa - ba * clamp(dot(pa, ba) / dot(ba, ba), 0., 1.)); }
     // un punto de luz desenfocado (como se ve una luz a través de un vidrio): disco suave + halo
     float bokeh(vec2 d, float r) { float q = length(d) / r; return smoothstep(1., .72, q) * .75 + exp(-q * q * .55) * .5; }
@@ -15023,6 +15024,7 @@ function rutaSetup() {
     // las 8 bandas del sonido repartidas por el camino: cerca los graves, al medio la voz, lejos los platillos
     float bandAt(float f) { f = clamp(f, 0., 6.99); int i = int(f); float a = i < 4 ? uBd[0][i] : uBd[1][i - 4], b = i + 1 < 4 ? uBd[0][i + 1] : uBd[1][i - 3]; return mix(a, b, fract(f)); }
     vec3 bandC(float f) { return f < 1.8 ? mix(uC0, uC1, f / 1.8) : mix(uC1, uC2, min((f - 1.8) / 2., 1.)); }
+    vec3 hz3() { return mix(uHor, uHor * 1.6, uNight); }
     vec3 snowC() { return mix(vec3(.95, .97, 1.), vec3(.24, .31, .50), uNight); }
     // ---- el túnel (uTun: entrada, salida, cuánto ha crecido el cerro, luz): una bóveda de medio punto alrededor de la vía ----
     const vec2 TC = vec2(-.9, 1.2), TR = vec2(4.7, 5.);
@@ -15058,6 +15060,51 @@ function rutaSetup() {
       st += vec3(1., .62, .3) * uTun.w * (exp(-(e - 1.) * 9.) * .42 + exp(-(e - 1.) * 2.6) * .10) * mix(.5, 1., uNight);                                  // la luz que sale del túnel
       g *= mix(1., .55, uNight) * (.75 + .5 * smoothstep(.35, .65, n(vec2(w.x * .16 + 5., w.y * .3))));
       return vec4(mix(mix(g, st, wm), hazeC * mix(1., .75, uNight), 1. - exp(-z * fogK * mix(.8, .5, uNight))), m); }
+    // ---- los momentos del coro ----
+    // un fuego artificial: sube con su estela, abre en dos corolas de chispas con cola que se frenan, caen un poco y se apagan titilando
+    vec3 firew(vec2 p, vec4 F) { float t = F.z, sd = F.w; vec2 q = p - F.xy; vec3 c1 = mix(bandC(sd * 7.), vec3(1., .9, .7), .12), c2 = vec3(1., .78, .36), c = vec3(0.);
+      if (t < 0.) { float k = -t / .55; q.y += .24 * k * k; q.x += .012 * k * sin(sd * 40.); return step(k, 1.) * c2 * (exp(-dot(q, q) / .000006) + exp(-q.x * q.x / .0000022) * smoothstep(-.055, 0., q.y) * step(q.y, 0.) * .55); }
+      // las chispas salen en esfera: cinco capas (vistas de frente, las de adentro se ven más cortas), cada una con su cola de brasas
+      float R = .125 + .05 * fract(sd * 5.3), ex = 1. - exp(-3.2 * t); q.y += .05 * t * t; float rr = length(q);
+      c += c1 * exp(-rr * rr / .035) * exp(-t * 2.4) * .2;
+      if (rr > R * 1.08) return c;
+      c += vec3(1., .93, .8) * exp(-rr * rr / .0002) * exp(-t * 7.) * uFwK.y; float an = atan(q.x, q.y + .035 * t * rr / R) / 6.2832, fd = exp(-t * t * .95);
+      for (int k = 0; k < 5; k++) { float fk = float(k), N = 38. - fk * 6.5 + step(3.5, fk) * 1., Rk = sin(1.5708 * (1. - fk * .19)); N = floor(N); float f = (an + .5) * N + sd * 3. + fk * .37, id = floor(f), j1 = h1(mod(id, N) + sd * 31. + fk * 9.), j2 = fract(j1 * 57.3);
+        float jr = R * ex * Rk * (.86 + .14 * j1), u = rr / jr; if (u > 1.12) continue; float da = (fract(f) - .5 - (j2 - .5) * .55) * 6.2832 / N * rr, tl = smoothstep(mix(.0, .55, min(t * .75, 1.)), 1., u) * step(u, 1.), w = .0007 + .0011 * tl * (1. - .4 * min(t, 1.));
+        float gr = mix(1., .35 + .9 * h(vec2(floor(rr * 620.), id + floor(t * 18.) * uFwK.y)), .75 * smoothstep(.15, .7, t)), tw = mix(1., .4 + .6 * sin(t * 26. + j2 * 40.), smoothstep(.7, 1.2, t) * uFwK.y);
+        vec3 cc = mix(mix(c2, c1, smoothstep(.35, .8, u)), c2, .7 * smoothstep(.5, 1.5, t)); float hh = (rr - jr) * (rr - jr) + da * da;
+        c += (cc * exp(-da * da / (w * w)) * tl * gr * .9 + mix(cc, vec3(1.), .55) * (exp(-hh / .0000035) * 1.3 + exp(-hh / .00003) * .28)) * tw * fd * (1. - .1 * fk); }
+      return c; }
+    // un ave lejana: dos alas que se doblan en la muñeca, cuerpo afilado y cola
+    vec2 bird(vec2 p, float f, float a) { float x = abs(p.x), y1 = x < .42 ? x * (.35 + .75 * f) : .42 * (.35 + .75 * f) + (x - .42) * (.95 * f - .42), th = .115 * pow(max(1. - x, 0.), .6) * (.6 + .4 * smoothstep(0., .3, x));
+      float wg = smoothstep(th + a, th - a, abs(p.y - y1 + th * .4)) * step(x, 1.); vec2 b = vec2(p.x / .1, (p.y + .02) / .15); float bd = smoothstep(1. + a * 8., 1. - a * 8., length(b));
+      return vec2(max(wg, bd), smoothstep(-.02, .06, p.y - y1)); }
+    const float TX = -22., TY = 1.2;
+    // el costado de un vagón (u: metros a lo largo, y: alto desde el riel): dos tonos con filete, puertas, ventanas con gente, techo y bogies
+    float gWin = 0.;
+    vec4 wagon(float u, float y, float ci, float a, float nt) {
+      float bs = smoothstep(a, -a, sdBox(vec2(u - 10., y - 2.05), vec2(9.72, 1.42), .28)), m = bs, lod = exp(-a * 5.); vec3 red = mix(vec3(.80, .20, .13), vec3(.075, .020, .022), nt), crm = mix(vec3(.97, .90, .76), vec3(.12, .115, .13), nt);
+      vec3 c = mix(red, crm, smoothstep(1.62 - a, 1.62 + a, y)); c = mix(c, red, smoothstep(2.98 - a, 2.98 + a, y)); c = mix(c, crm, bx(y, 1.40, 1.47, a) * .9);
+      c *= .80 + .26 * smoothstep(.6, 2.6, y); c = mix(c, mix(vec3(.63, .64, .66), vec3(.055, .06, .08), nt) * (.8 + .4 * smoothstep(3.1, 3.45, y)), smoothstep(3.14 - a, 3.14 + a, y));            // techo
+      c = mix(c, c * .55, bx(y, 3.09, 3.15, a) * lod);
+      float dr = min(abs(u - 3.1), abs(u - 16.9)); c = mix(c, c * .5, smoothstep(.035 + a, .0, abs(dr - .62)) * bx(y, .72, 2.86, a) * lod);                                          // el filo de las puertas
+      float wi = u < 2.4 || u > 17.6 ? -1. : floor((u - 4.1) / 1.48), wu = (fract((u - 4.1) / 1.48) - .5) * 1.48; bool isD = dr < .75; vec2 wq = isD ? vec2(dr, y - 2.25) : vec2(wu, y - 2.28); vec2 wh = isD ? vec2(.36, .46) : vec2(.56, .42); bool isE = !isD && min(u, 20. - u) < 2.2;
+      if (isD) wi = u < 10. ? 20. : 21.; if (!isD && (wi < 0. || wi > 7.)) wq = vec2(9.); if (isE) { wq = vec2(min(u, 20. - u) - 1.38, y - 2.28); wh = vec2(.42, .42); wi = 22.; }
+      float dw = sdBox(wq, wh, .1), fr = smoothstep(.06 + a, .06 - a, dw), gl = smoothstep(a, -a, dw);
+      c = mix(c, mix(vec3(.74, .75, .78), vec3(.09, .095, .12), nt), fr);
+      float lv = bandAt(mod(wi + ci * 3., 8.)); vec3 lit = mix(vec3(1., .80, .48), bandC(mod(wi + ci * 3., 8.)), .16) * (.8 + .65 * lv);
+      vec3 inn = lit * (.72 + .4 * smoothstep(-.4, .42, wq.y)); float ps = h1(wi * 3.7 + ci * 11.); vec2 hp = wq - vec2((ps - .5) * .4, -.06);
+      inn = mix(inn, lit * .42, bx(wq.y, -.6, -.27, .02 + a));                                                                                                                   // los espaldares
+      if (ps > .42 && !isD && !isE) { float sc_ = .92 + .16 * fract(ps * 7.), hd = length((hp - vec2(0., .03)) * vec2(1.12, .95)) - .125 * sc_, nk = sdBox(hp + vec2(0., .13), vec2(.075, .07), .02), sh_ = length((hp + vec2(0., .40)) * vec2(.82, 1.)) - .27 * sc_;   // pasajeros: cabeza, cuello y hombros, a contraluz
+        inn = mix(inn, lit * vec3(.20, .13, .13), smoothstep(.02 + a, -.02 - a, min(hd, min(nk, sh_))) * lod); }
+      vec3 sky = mix(hz3(), uTop, .35 + .5 * smoothstep(-.4, .4, wq.y)); float gs = smoothstep(.1, .0, abs(fract((u + y * .7) * .19) - .5) - .13);
+      vec3 day = mix(sky * .62 + .05, sky + .22, gs * .75); c = mix(c, mix(mix(day, inn, .30 + .12 * lv), inn, nt), gl);
+      float ac = smoothstep(a, -a, min(sdBox(vec2(abs(u - 10.) - 5., y - 3.56), vec2(1.25, .15), .06), sdBox(vec2(u - 10., y - 3.53), vec2(.8, .1), .04))); vec3 acC = mix(vec3(.56, .57, .6), vec3(.045, .05, .07), nt) * (.85 + .25 * step(.5, fract(u * 3.)) * lod); c = mix(acC, c, bs); m = max(m, ac);
+      vec2 bo = vec2(abs(abs(u - 10.) - 6.6), y); float wd = length(vec2(abs(bo.x) - 1.02, y - .40)), wh_ = smoothstep(.41 + a, .41 - a, wd), un = smoothstep(a, -a, min(sdBox(vec2(bo.x, y - .47), vec2(1.2, .13), .04), sdBox(vec2(u - 10., y - .45), vec2(3.6, .2), .05)));
+      vec3 dk = mix(vec3(.105, .10, .11), vec3(.012, .013, .02), nt); if (bs < 1.) { vec3 lo = dk * (1. + .5 * step(.5, fract(u * .7))); lo = mix(lo, dk * mix(.8, 2.6, smoothstep(.2, .3, wd) * smoothstep(.41, .33, wd)), wh_); float lm = max(un, wh_) * step(y, 1.); c = mix(c, lo, lm * (1. - bs)); m = max(m, lm); }
+      float gp = smoothstep(a, -a, sdBox(vec2(min(u, 20. - u), y - 1.95), vec2(.34, 1.2), .02)); if (m < 1.) { c = mix(dk * (1. + .6 * step(.5, fract(u * 7.))), c, m); m = max(m, gp); if (nt > .5) { float sk = bx(y, -.1, .75, a); c = mix(dk * .8, c, m); m = max(m, sk); } }                          // el fuelle entre vagones
+      c += lit * nt * .10 * exp(-max(dw, 0.) * 2.2) * m; gWin = gl * nt * m * dot(inn, vec3(.4));
+      return vec4(c, m); }
     vec3 scene(vec2 uv, float foc) {
       float asp = uRes.x / uRes.y, px = 1.5 / uRes.y; vec3 col;
       float fogK = mix(.008, .022, uRain) * exp2((.5 - uOpen) * 1.5) * (1. + 1.7 * uEnv.w), gX = 0., gz = 1e4;   // en la parte tranquila la bruma cierra el camino; en el coro se despeja
@@ -15113,6 +15160,12 @@ function rutaSetup() {
           vec3 cc2 = mix(uCl0, mix(uCl0, uCl1, .6), smoothstep(.22, .3, t)); cc2 = mix(cc2, uCl1, smoothstep(.62, .72, t)); cc2 = mix(cc2, hazeC, smoothstep(.1, 0., dy0) * .6);
           col = mix(col, cc2, smoothstep(px * 2., -px * 2., dC) * uCum); } }
         if (moonM > 0.) col = mix(col, vec3(.97, .98, .93) * (.93 + .07 * n(mp * 60.)) - .08 * smoothstep(.014, .008, length(mp - vec2(.012, .01))) - .06 * smoothstep(.01, .005, length(mp + vec2(.016, .006))) - .05 * smoothstep(.008, .004, length(mp - vec2(-.004, -.02))), moonM);
+        if (uFwK.x > .5) for (int i = 0; i < 4; i++) { vec4 F = uFw[i]; if (F.z > 2.2 || F.z < -.55) continue; vec2 pq = vec2(mx, dy0);
+          if (uFwK.x < 1.5) col += firew(pq, F); else if (F.z >= 0. && F.z <= 1.) { vec2 dr = vec2(.42, -.2); float sn = sin(3.1416 * F.z); col += mix(vec3(.9, .96, 1.), bandC(F.w * 7.), .3) * meteor(pq, F.xy + dr * F.z, dr, .24 * sn + .01) * sn * 1.15; } }
+        // la bandada: vuela en V hacia el sol y aletea con el compás
+        if (uBrd.z > 0. && abs(mx - uBrd.x) < uBrd.z * 17. && abs(dy0 - uBrd.y) < uBrd.z * 9.) for (int i = 0; i < 13; i++) { float fi = float(i), sd = mod(fi, 2.) * 2. - 1., k = ceil(fi / 2.), r = h1(fi + 3.), sz = uBrd.z * (.82 + .3 * r);
+          vec2 bp = vec2(uBrd.x, uBrd.y) + uBrd.z * vec2(sd * k * 1.75 + (r - .5) * .7, -k * .62 * (sd > 0. ? 1. : .7) + (h1(fi + 9.) - .5) * .8 + .16 * sin(uT * 1.3 + fi)), q = (vec2(mx, dy0) - bp) / sz; if (abs(q.x) > 1.1 || abs(q.y) > 1.1) continue;
+          vec2 b = bird(q, sin(uBrd.w - k * .55 - r * .8) * .62 + .34, px / sz); col = mix(col, mix(mix(uTree * .55, uTop * .35, .4), hazeC * 1.1, b.y * .55), b.x * .94); }
         // cerros en dos planos y, de noche, la ciudad con ventanas que titilan con los agudos
         if (dy0 < .15 + px) { float m1 = .05 + .075 * n(vec2(mx * 1.1 + 3., 1.)) + .02 * n(vec2(mx * 4.3, 7.));
         if (uEnv.y > 0.) m1 = mix(m1, .022 + .085 * smoothstep(.5, .56, n(vec2(mx * 1.5 + 3., 1.))) + .035 * smoothstep(.44, .48, n(vec2(mx * 2.6 + 9., 4.))) + .006 * n(vec2(mx * 14., 7.)), uEnv.y);   // mesetas
@@ -15170,12 +15223,30 @@ function rutaSetup() {
         }
         if (uTun.y <= 0. || uTun.x > z) { float w_ = (z - uTw.z) / (2.5 + uTw.z * .16); rd += mix(uC0, vec3(1.), .25) * (dash * 1.5 + edges * .5 + .07) * exp(-w_ * w_) * uTw.y * mix(.75, 1., uNight); }
         col = mix(gnd, rd, road);
+        col *= 1. - .30 * (1. - uNight) * (1. - uRain) * (1. - .7 * uEnv.w) * smoothstep(.46, .60, n(vec2(X * .022 + uT * .03, zz * .0145))) * smoothstep(3., 14., z);   // las sombras de las nubes corren por el campo
         if (inT(z)) { vec3 lt = tLit(z, zz); col = mix(vec3(.2, .19, .185) * (.9 + .2 * n(vec2(X * 2., zz))), vec3(.085, .083, .088) * (.85 + .3 * n(vec2(X * 3., zz * 1.5))), smoothstep(3.05 + aa, 3.05 - aa, abs(X + .9)));
           col = mix(col, mix(vec3(.72, .68, .56), vec3(.95, .62, .06), step(abs(X + .9), 1.3)), max(dash * .9, edges * .8)) * (lt * .95 + .03) + vec3(.09, .08, .066) * beam; col += lt * .05 * smoothstep(3., .2, abs(X + .9)); fog = 1. - exp(-z * .013); col = mix(col, tHaze(), fog) + tExit() * exp(-max(uTun.y - z, 0.) / 7.) * .32 * road; }
         else col = mix(col, hazeC, fog);
       }
       if (uTun.y > 0.) { if (mW < 1. && mF < 1. && uTun.x < 6. && gz > uTun.y) col = mix(col, tExit(), smoothstep(4., 60., uTun.y) * mix(.85, .5, uNight));   // desde adentro, la salida deslumbra
         col = mix(col, tC, mW); col = mix(col, fC, mF); }
+      // la carrilera va a lo lejos por la izquierda, sobre un terraplén; en el coro pasa el tren, con sus ventanas encendidas por el sonido
+      { float pa = (uv.x - .5) * asp / K, z = planeZ(pa, TX); if (z > 0. && z < 420. && z < zOcc && !inT(z)) { float Y = HC - (uHz - uv.y) * z / K, a = z / K * px, fg = 1. - exp(-z * fogK * .85), zz = z + uDist;
+          if (Y > -.1 && Y < TY + 4.2) { float em = bx(Y, 0., TY - .12 + .1 * n(vec2(zz * .9, 2.)), a); vec3 ec = mix(uGnd * (.62 + .3 * n(vec2(zz * .7, Y * 3.))), mix(vec3(.50, .47, .44), vec3(.05, .052, .07), uNight) * (.8 + .4 * n(vec2(zz * 5., Y * 9.)) * exp(-a * 6.)), smoothstep(TY - .5, TY - .3, Y));
+            ec = mix(ec, uGnd * .95, uEnv.x * .85); col = mix(col, mix(ec, hazeC, fg), em); col = mix(col, mix(mix(vec3(.4, .33, .3), vec3(.09), uNight), hazeC, fg), bx(Y, TY - .1, TY + .02, a) * .8);
+            float s_ = z - uTrn.x; if (uTrn.w > 0. && s_ > -.4 && s_ < uTrn.y + .4) { float ci = floor(clamp(s_, 0., uTrn.y - .01) / 20.), u = s_ - ci * 20.; if (ci < .5 && u < 10.) u = .28 + u * .972; if (ci > uTrn.y / 20. - 1.5 && u > 10.) u = 10. + (u - 10.) * .972; vec4 w = wagon(u, Y - TY - .012 * sin(ci * 2. + uT * 9.), ci, a, uNight); if (u < 0. || u > 20.) w.a = 0.; if ((ci < .5 && u < .28) || (ci > uTrn.y / 20. - 1.5 && u > 19.72)) w.a = 0.;
+              col = mix(col, mix(w.rgb, hazeC, fg * (1. - .75 * min(gWin * 1.6, 1.))), w.a); col += vec3(1., .72, .40) * uNight * exp(-pow((Y - TY - 2.25) / 1.5, 2.)) * exp(-z * .016) * .07 * step(0., s_) * step(s_, uTrn.y); if (uEnv.x > 0. && w.a > 0.) col = mix(col, mix(snowC(), hazeC, fg), uEnv.x * bx(Y - TY, 3.36, 3.6, a) * w.a); } } }
+        if (uTrn.w > 0.) { float z0 = uTrn.x;
+          // la cara que se ve: el frente con sus faros si viene, o la cola con luces rojas si nos adelantó
+          if (z0 > 2. && z0 < 400. && z0 < zOcc) { float X = pa * z0 - uCurve * z0 * z0 - TX + 1.45, y = HC + (uv.y - uHz) * z0 / K - TY, a = z0 / K * px, fg = 1. - exp(-z0 * fogK * .85), hl = uTrn.z;
+            if (abs(X) < 1.7 && y > -.1 && y < 4.) { float f = smoothstep(a, -a, sdBox(vec2(X, y - 2.05), vec2(1.42, 1.42), .34)), nt = uNight; vec3 red = mix(vec3(.80, .20, .13), vec3(.075, .020, .022), nt), crm = mix(vec3(.97, .90, .76), vec3(.12, .115, .13), nt);
+              vec3 c = mix(red, crm, smoothstep(1.62 - a, 1.62 + a, y + .22 * (1. - abs(X) / 1.4))); c = mix(c, red, smoothstep(3. - a, 3. + a, y)); c *= .74 + .2 * smoothstep(.6, 2.8, y);
+              float dg = sdBox(vec2(abs(X) - .86, y - 2.36), vec2(.40, .40), .08), dc = sdBox(vec2(X, y - 2.3), vec2(.28, .46), .06), g = smoothstep(a, -a, min(dg, dc)); c = mix(c, c * .45, smoothstep(.07 + a, .07 - a, min(dg, dc)));
+              c = mix(c, mix(mix(uHor * .55, uTop * .7, .4) + .25 * smoothstep(.12, 0., abs(X + y * .5 - 1.) - .08), vec3(1., .78, .46) * .75, nt * .9), g); c = mix(c, vec3(1., .86, .58) * mix(.95, 1.1, nt), smoothstep(a, -a, sdBox(vec2(X, y - 3.08), vec2(.5, .11), .03)));
+              vec3 lc = hl > 0. ? vec3(1., .96, .86) : vec3(1., .10, .06); c = mix(c, c * .4, smoothstep(.2 + a, .2 - a, length(vec2(abs(X) - .95, y - 1.18)))); c = mix(c, lc, smoothstep(.14 + a, .14 - a, length(vec2(abs(X) - .95, y - 1.18))));
+              float un = smoothstep(a, -a, sdBox(vec2(X, y - .45), vec2(1.15, .32), .08)); col = mix(col, mix(vec3(.05) * (1. - nt * .7), hazeC, fg), un); col = mix(col, mix(c, hazeC, fg), f); }
+            vec3 lc = hl > 0. ? vec3(1., .94, .8) : vec3(1., .12, .07); for (int k = 0; k < 2; k++) { vec2 sp = proj(vec3(TX - 1.45 + (k == 0 ? -.95 : .95), TY + 1.18, z0), asp), d = vec2((uv.x - sp.x) * asp, uv.y - sp.y); float e2 = dot(d, d); col += lc * (exp(-e2 / (.00002 + .02 / (z0 * z0))) * .5 + (hl > 0. ? exp(-e2 / .004) * .32 : exp(-e2 / .0007) * .22)) * mix(.45, 1., uNight) * exp(-z0 * fogK * .5); } }
+          if (uv.y < uHz && uNight > .5 && gz > z0 && gz < z0 + uTrn.y && gX < -6. && gX > TX - 1.) col += vec3(1., .74, .42) * exp(-(gX - TX) / 4.2) * .16 * exp(-gz * fogK) * (.7 + .5 * bandAt(fract(gz / 20.) * 7.)) * (1. - mW) * (1. - mF); } }
       // la neblina baja del amanecer: bancos que corren sobre el campo y se abren en el coro
       if (uEnv.w > 0.) { float dh_ = uv.y - uHz; col = mix(col, hazeC * 1.04, uEnv.w * (1. - mW) * (1. - mF) * exp(-dh_ * dh_ / (dh_ > 0. ? .006 : .012)) * (.45 + .75 * n(vec2(uv.x * asp * 2.2 + uT * .05, dh_ * 14.))) * mix(.95, .4, uOpen)); }
       // ---- al borde de la vía: árboles en dos planos y la baranda (cada uno en su plano vertical) ----
@@ -15240,10 +15311,15 @@ function rutaSetup() {
         if (abs(d.x) > R * 1.5 || d.y > R * 1.4 || d.y < -(th + R)) continue;
         float aa = px / sc, fg = 1. - exp(-z * fogK * 1.2);
         if (uEnv.y > .5) { float gy = d.y + th + R * .75, sL = side; vec3 cc_; float cm_;      // en el desierto: cactus de brazos y alguna roca
-          if (r2 > .3) { float hC = 2.3 + r1 * 2.2, a1 = hC * (.36 + .12 * r2), a2 = hC * (.5 + .1 * r1), s_ = r1 > .7 ? 1. : -1., bd = sdSeg(vec2(d.x, gy), vec2(0., -.3), vec2(0., hC)) - .27;
-            float ar = min(sdSeg(vec2(d.x, gy), vec2(0., a1), vec2(s_ * .78, a1)), sdSeg(vec2(d.x, gy), vec2(s_ * .78, a1), vec2(s_ * .78, a1 + hC * .3))) - .17, ab = min(sdSeg(vec2(d.x, gy), vec2(0., a2), vec2(-s_ * .66, a2)), sdSeg(vec2(d.x, gy), vec2(-s_ * .66, a2), vec2(-s_ * .66, a2 + hC * .2))) - .145, ds = min(bd, min(ar, ab));
-            cm_ = smoothstep(aa, -aa, ds) * step(0., gy); if (cm_ <= 0.) continue; float cx_ = bd < min(ar, ab) ? d.x / .27 : (d.x - (ar < ab ? s_ * .78 : -s_ * .66)) / .16, li = clamp(-cx_ * sL, -1., 1.);
-            cc_ = uTree * mix(.75, 1.95, smoothstep(-.7, .6, li)) + vec3(.16, .15, .02) * smoothstep(.2, .8, li); cc_ *= 1. - .28 * smoothstep(.25, .05, abs(fract(cx_ * 2.) - .5)) * exp(-aa * 12.); }
+          if (r2 > .3) { float hC = 2.3 + r1 * 2.2, a1 = hC * (.36 + .12 * r2), a2 = hC * (.5 + .1 * r1), s_ = r1 > .7 ? 1. : -1.; vec2 pc = vec2(d.x, gy);
+            // cada brazo sale del tronco, dobla en codo redondo y sube; la luz se calcula con la redondez del tallo (así las uniones quedan suaves)
+            vec2 v0 = segN(pc, vec2(0., -.3), vec2(0., hC)), bv = v0; float R0 = .27 * (1. + .06 * sin(gy * 1.7 + id)), ds = length(v0) - R0, rad = R0;
+            for (int k = 0; k < 2; k++) { float s2 = k == 0 ? s_ : -s_, ah = k == 0 ? a1 : a2, up = hC * (k == 0 ? .3 : .2), ax_ = k == 0 ? .8 : .68, ra = k == 0 ? .165 : .145, cr = .22; vec2 v = segN(pc, vec2(s2 * .1, ah), vec2(s2 * (ax_ - cr), ah)), v3 = segN(pc, vec2(s2 * ax_, ah + cr), vec2(s2 * ax_, ah + up)); if (length(v3) < length(v)) v = v3;
+              vec2 e2 = pc - vec2(s2 * (ax_ - cr), ah + cr); if (e2.x * s2 > 0. && e2.y < 0.) { float l2 = max(length(e2), 1e-4); v = e2 / l2 * (l2 - cr); }
+              float da = length(v) - ra; if (ds > 0. && da < ds) { ds = da; bv = v; rad = ra; } }
+            float fl_ = step(.72, r1) * smoothstep(.13 + aa, .13 - aa, length((pc - vec2(0., hC + .27)) * vec2(.8, 1.2))); cm_ = max(smoothstep(aa, -aa, ds) * step(0., gy), fl_); if (cm_ <= 0.) continue; vec2 nv = bv / rad; float li = clamp(dot(nv, vec2(-sL * .85, .5)), -1., 1.);
+            cc_ = uTree * mix(.72, 1.95, smoothstep(-.75, .6, li)) + vec3(.16, .15, .02) * smoothstep(.25, .85, li); cc_ *= 1. - .22 * smoothstep(.16, .04, abs(fract(length(nv) * 1.9 + .2) - .5)) * exp(-aa * 12.);
+            cc_ = mix(cc_, vec3(.98, .55, .62), fl_); }
           else { vec2 q = vec2(d.x / (.75 + r1 * .5), gy / (.6 + r1 * .5)); float e_ = max(length(q * vec2(.95, 1.)), abs(q.x) * .7 + abs(q.y) * .72) + (n(vec2(d.x * 1.7 + id, gy * 1.2)) - .5) * .22; cm_ = smoothstep(1. + aa, 1. - aa, e_) * step(0., gy); if (cm_ <= 0.) continue;
             cc_ = mix(vec3(.46, .25, .18), vec3(.88, .56, .37), smoothstep(-.02, .05, dot(q, vec2(-.55 * sL, .75)) - .28 + (n(d * 2.6 + id) - .5) * .5)); cc_ *= .82 + .3 * step(.5, n(d * 5. + id)); }
           col = mix(col, mix(cc_, hazeC, fg), cm_); continue; }
@@ -15352,6 +15428,8 @@ function rutaSetup() {
           float win = smoothstep(aa, -aa, sdBox(vec2(q.x, q.y - 1.15), vec2(hw2, .2), .06));
           vec3 gl = mix(uTop, hazeC, .5 + .3 * (q.y - .95) / .4) * mix(.7, .9, uNight) + .012;
           gl += vec3(.28) * smoothstep(.07, .0, abs(q.x + q.y * .5 - .5)) * (1. - uNight * .7);
+          gl = mix(gl, uCl0 * .95, smoothstep(.48, .56, n(vec2(q.x * 2.1 + 3., q.y * 3.2 - uDist * .035))) * .42 * (1. - uNight));                                        // el cielo y las nubes se reflejan en la luneta
+          { float ry = mix(.93, 1.4, fract(uDist / SP + .3)), e_ = (q.y - ry - .06 * q.x * q.x) / .03; gl += vec3(1., .86, .62) * exp(-e_ * e_) * uLamp * .42 * uNight; }              // y cada farola la recorre al pasar
           col = mix(col, gl, win * .96);
           col = mix(col, vec3(.86, .86, .8) * mix(1., .45, uNight), smoothstep(aa, -aa, sdBox(q - vec2(0., .47), vec2(.2, .065), .015)));
           col = mix(col, gl * .62, win * .3 * step(.82, fract(q.y * 15.)));                                     // líneas del desempañador
@@ -15368,6 +15446,8 @@ function rutaSetup() {
           L += vec3(1., .07, .05) * (exp(-pow(d.x / (.03 + .03 * uTail), 2.) - pow(d.y / (.013 + .014 * uTail), 2.)) * (.3 + 1.1 * uTail) + exp(-abs(d.y) / .004) * exp(-abs(d.x) / (.03 + .09 * uTail)) * .5 * uTail) * mix(.5, 1., uNight);
           L += vec3(1., .07, .05) * exp(-pow((d.x + wob) / .02, 2.)) * smoothstep(0., -.16, uv.y - gc.y) * step(uv.y, gc.y) * (.25 + .7 * uTail) * wet * .5; } }
       col += L;
+      if (uShf > .01) { vec2 sp = vec2((uv.x - mix(-.12, .42, uSun)) * asp, uv.y - mix(1.25, uHz + .05, uSun)); float an = atan(sp.x, sp.y), r_ = length(sp), sh_ = n(vec2(an * mix(15., 9., uSun) + uT * .035, 3.)) * .65 + n(vec2(an * 31. - uT * .05, 8.)) * .35;   // rayos de sol entre las hojas
+        col += mix(vec3(1., .95, .74), vec3(1., .72, .42), uSun) * smoothstep(.48, .78, sh_) * uShf * exp(-r_ * mix(.75, 1.7, uSun)) * smoothstep(0., .22, r_) * smoothstep(uHz - .2, uHz + .06, uv.y); }
       // lluvia en el aire, iluminada por las luces
       { float rc = floor(uv.x * asp * 260. + uv.y * 40.), rr = h1(rc); float rl = smoothstep(.93, 1., fract(uv.y * 4.5 + uT * (9. + rr * 6.) + rr * 9.));
         col += (hazeC * .6 + .1) * rl * step(.5, rr) * uAir * .24 * (.35 + .65 * foc); }
@@ -15594,6 +15674,23 @@ function rutaTrafico(dt, go, P) {
   const B = ruta.bd || (ruta.bd = new Float32Array(8)), lim = state.noFlash ? 0.55 : 1; for (let i = 0; i < 8; i++) { const a = Math.floor(Math.pow(i / 8, 1.35) * BANDS), z = Math.max(a + 2, Math.floor(Math.pow((i + 1) / 8, 1.35) * BANDS)), v = Math.min(1, Math.pow(bandX(a, Math.min(BANDS, z)), 1.25) * (1.25 + i * 0.07) + (i < 2 ? P * 0.3 : 0)) * musicGate * lim; B[i] += (v - B[i]) * (1 - Math.pow(v > B[i] ? 0.00002 : 0.012, dt)); }
   rutaPetalos(dt, go);
 }
+// el gran momento del coro: cuando la canción se abre, pasa algo distinto en cada ambiente (tren, bandada, fuegos artificiales o lluvia de estrellas)
+const RUTA_MOM = { tarde: 'aves', noche: 'fuegos', aurora: 'estrellas' };
+function rutaMomento(dt, go, amb, asp) {
+  const M = ruta.mom || (ruta.mom = { cool: 8, up: false, tr: null, av: null, fw: new Float32Array(16).fill(9), i: 0, left: 0, b: 0 }), db = dt * ruta.rt * go, up = (ruta.open ?? 0) > 0.72, dentro = ruta.ins > 0.3 || (ruta.zB > 0 && ruta.zA < 60), kind = RUTA_MOM[amb] || 'tren', R = Math.random;
+  M.cool -= db; if (M.kind !== kind) { M.kind = kind; M.left = 0; M.tr = M.av = null; M.fw.fill(9); M.cool = Math.min(M.cool, 4); }
+  if (!dentro && audible && M.cool <= 0 && (dropHit || (up && pulse.on && !M.up) || (up && pulse.on && ruta.beats % 16 === 0))) { M.cool = 72; M.b = 0;
+    if (kind === 'tren') { const len = 80, same = (M.n = (M.n || 0) + 1) % 3 !== 0; M.tr = { z: same ? -len - 6 : 330, len, dir: same ? 1 : -1 }; }
+    else if (kind === 'aves') M.av = { x: -0.25 * asp, y: 0.17, t: 0 };
+    else M.left = 32; }
+  if (pulse.on) M.up = up;
+  if (M.tr) { M.tr.z += db * (M.tr.dir > 0 ? 8.5 : -(14 * ruta.spd + 9)); if (dentro || (M.tr.dir > 0 ? M.tr.z > 400 : M.tr.z < -M.tr.len - 8)) M.tr = null; }
+  if (M.av) { M.av.t += db / 28; if (M.av.t >= 1 || dentro) M.av = null; }
+  for (let i = 0; i < 4; i++) M.fw[i * 4 + 2] += kind === 'fuegos' ? dt * musicGate : db / 2.2;
+  if (M.left > 0) { M.left -= db; const f = kind === 'fuegos', now = f ? pulse.on : pulse.on || (hits.snare && R() < 0.5);   // cada golpe lanza uno (sube y abre en el golpe siguiente)
+    if (now && !dentro) { const i = M.i++ % 4, o = i * 4; if (M.fw[o + 2] > (f ? 1.3 : 0.9)) { let x; do x = f ? (R() < 0.5 ? 0.09 + R() * 0.25 : 0.62 + R() * 0.29) : R() * 0.62; while (Math.abs(x - (M.lx ?? -1)) < 0.18); M.lx = x; M.fw[o] = x * asp; M.fw[o + 1] = f ? 0.285 + R() * 0.06 : 0.2 + R() * 0.18; M.fw[o + 2] = f ? -Math.min(0.55, 1 / ruta.rt) : 0; M.fw[o + 3] = R(); } } }
+  return M;
+}
 // de día y al atardecer, cada redoblante suelta un puñado de pétalos y hojas que vienen hacia el parabrisas
 function rutaPetalos(dt, go) {
   const L = ruta.pet || (ruta.pet = []), A = RUTA_AMB[rutaAmb()]; ruta.petC = Math.max(0, (ruta.petC || 0) - dt);
@@ -15680,6 +15777,10 @@ function drawRuta(dt) {
   if (ruta.star) { ruta.star.t += dt / (per * 1.6) * go; if (ruta.star.t >= 1) ruta.star = null; }
   gl.uniform3f(p.u.uStar, ruta.star ? ruta.star.x : 0, ruta.star ? ruta.star.y : 0, ruta.star ? ruta.star.t : 0);
   gl.uniform4f(p.u.uTun, ruta.zA, ruta.zB, Math.max(0.02, Math.min(1, (190 - ruta.zA) / 90)), (0.85 + 0.12 * P * (state.noFlash ? 0.4 : 1)) * (0.45 + 0.55 * musicGate)); gl.uniform3f(p.u.uTw, tun.wz, tun.wk * musicGate * (state.noFlash ? 0.4 : 1), tun.wz - 10); gl.uniform4fv(p.u['uBd[0]'], ruta.bd);
+  { const M = rutaMomento(dt, go, amb, asp), k = 1 - ruta.ins, T = M.tr, V = M.av, u3 = ((ruta.dist + 24) / 448) % 3, bos = Math.max(0, Math.min(1, u3 < 1.5 ? (1.04 - u3) * 9 : (u3 - 2.93) * 14));
+    gl.uniform4f(p.u.uTrn, T ? T.z : 0, T ? T.len : 0, T ? -T.dir : 0, T ? 1 : 0); gl.uniform4fv(p.u['uFw[0]'], M.fw); gl.uniform3f(p.u.uFwK, M.kind === 'fuegos' ? 1 : M.kind === 'estrellas' ? 2 : 0, state.noFlash ? 0 : 1, 0);
+    if (V) { const t = V.t; gl.uniform4f(p.u.uBrd, asp * (-0.2 + 1.35 * t), 0.2 + 0.14 * t, 0.034 - 0.011 * t, groove * Math.PI); } else gl.uniform4f(p.u.uBrd, 0, 0, 0, 0);
+    gl.uniform1f(p.u.uShf, k * (A.sun ? 0.20 * A.sun : (1 - A.night) * (1 - A.rain) * (1 - A.env[1]) * (1 - 0.6 * A.env[0]) * 0.17 * bos) * (0.7 + 0.4 * ruta.open + 0.15 * P)); }
   gl.uniform1f(p.u.uOpen, ruta.open); gl.uniform1f(p.u.uAir, A.rain * (1 - ruta.ins));
   // el vidrio en el túnel: deja de llover, pero las gotas que ya traía se quedan (casi quietas) y solo se van donde pasa la plumilla; al salir se moja otra vez
   { const in_ = ruta.ins > 0.5; ruta.wet = (ruta.wet ?? 1) + ((in_ ? 0.6 : 1) - (ruta.wet ?? 1)) * (1 - Math.pow(in_ ? 0.93 : 0.12, dt)); ruta.fan = (ruta.fan ?? 1) + ((in_ ? 0.06 : 1) - (ruta.fan ?? 1)) * (1 - Math.pow(in_ ? 0.72 : 0.12, dt)); ruta.dt_ = ((ruta.dt_ ?? time) + dt * musicGate * (1 - 0.88 * ruta.ins)) % 1000;
