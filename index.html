@@ -764,6 +764,7 @@
       <div class="group" role="group" aria-label="Animación" id="modes">
         <button data-mode="navidad">Navidad</button>
         <button data-mode="ruta">Ruta</button>
+        <button data-mode="playa">Playa</button>
         <button data-mode="autopista">Autopista</button>
         <button data-mode="light">Luz</button>
         <button data-mode="lago">Lago</button>
@@ -885,7 +886,7 @@
         <div class="seg" role="group" aria-label="Color del estrobo"><button data-strobe="bw">Blanco y negro</button><button data-strobe="lime">Lima</button><button data-strobe="palette">Paleta</button></div>
       </div>
       <a class="tt-link" href="https://www.tiktok.com/@sientelamusicaco" target="_blank" rel="noopener"><span class="tt-dot"></span><span>Síguenos en TikTok <small>@sientelamusicaco · canciones que se ven</small></span><span aria-hidden="true">↗</span></a>
-      <div id="verNote" style="text-align:center;font-size:11px;opacity:.5;margin-top:8px">Versión 380</div>
+      <div id="verNote" style="text-align:center;font-size:11px;opacity:.5;margin-top:8px">Versión 381</div>
     </div>
   </div>
   <div class="group">
@@ -1192,7 +1193,7 @@ document.getElementById('introSp').onclick = e => { e.stopPropagation(); documen
 // en el celular no se puede oír el audio de otras apps: ahí lo principal es conectar Spotify
 // en un celular o tableta (pantalla táctil sin ratón) no se puede capturar el audio del equipo: Spotify va primero y el micrófono como alternativa
 if ((matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches) || !('getDisplayMedia' in (navigator.mediaDevices || {}))) { document.getElementById('introAudio').hidden = true; document.getElementById('introSp').classList.add('main'); document.getElementById('introHint').hidden = true; document.getElementById('introMic').hidden = false; }
-{ const CATS = { esc: ['navidad', 'ruta', 'autopista', 'light', 'lago', 'fiordo', 'dunas', 'mirador', 'aurora', 'mountains', 'rain', 'stars', 'clouds'],
+{ const CATS = { esc: ['navidad', 'ruta', 'playa', 'autopista', 'light', 'lago', 'fiordo', 'dunas', 'mirador', 'aurora', 'mountains', 'rain', 'stars', 'clouds'],
     luz: ['anillo', 'arco', 'cuencos', 'vitral', 'bloques', 'lenses', 'disco', 'globes', 'icons', 'reeds', 'halos', 'beam', 'liquid', 'layers', 'portal', 'tunnel', 'pills', 'sphere', 'glass', 'bokeh', 'curtain', 'harp', 'eclipse', 'crystal'],
     por: ['cover', 'livecover', 'lyrics', 'artist', 'strobe', 'vinyl'] };
   const inCat = (m, c) => c === 'all' || (c === 'abs' ? !CATS.esc.includes(m) && !CATS.luz.includes(m) && !CATS.por.includes(m) : CATS[c].includes(m));
@@ -1971,7 +1972,8 @@ function bloom(src, strength, hMax) {
     x1.imageSmoothingQuality = 'high'; x1.globalCompositeOperation = x2.globalCompositeOperation = 'copy';
     x1.filter = `blur(${(w1 / 110).toFixed(2)}px)`; x1.drawImage(src, 0, 0, w1, h1); x1.filter = 'none';
     x2.filter = `blur(${(w2 / 30).toFixed(2)}px)`; x2.drawImage(b1, 0, 0, w2, h2); x2.filter = 'none';
-    if (GLX.lite && !recording) { x1.globalCompositeOperation = 'lighter'; x1.globalAlpha = 1; const k = 0.7; x1.save(); x1.globalCompositeOperation = 'multiply'; x1.fillStyle = `rgb(${k * 255 | 0},${k * 255 | 0},${k * 255 | 0})`; x1.fillRect(0, 0, w1, h1); x1.restore(); x1.imageSmoothingQuality = 'medium'; x1.drawImage(b2, 0, 0, w1, h1); bloom.o1 = null; bloom.o2 = b1; }
+    if (GLX.lite && !recording) { x1.globalAlpha = 1; x1.globalCompositeOperation = 'source-atop'; x1.fillStyle = 'rgba(0,0,0,.3)'; x1.fillRect(0, 0, w1, h1); x1.globalCompositeOperation = 'lighter';   // (con 'multiply' el borde difuso se llenaba de gris y salía un velo alrededor del cuadro)
+      x1.imageSmoothingQuality = 'medium'; x1.drawImage(b2, 0, 0, w1, h1); bloom.o1 = null; bloom.o2 = b1; }
     else { bloom.o1 = b1; bloom.o2 = b2; }
   } else {
     g1c.drawImage(src, 0, 0, g1.width, g1.height);
@@ -2781,7 +2783,7 @@ function makeCoverColor(img) {
 }
 function setBackdrop(canvasOrNull) { bgPrev = bgCur; bgCur = canvasOrNull; bgFade = 0; }
 // escenas que tapan toda la pantalla: el fondo de la portada debajo de ellas no se ve, así que no se pinta (salvo mientras se preparan)
-const OPAQUE = new Set(['autopista', 'dunas', 'mirador', 'dots', 'fire', 'aura', 'bloques', 'icons', 'liquid', 'pills', 'tubes', 'ciudad', 'fiordo', 'cuencos', 'cats', 'vitral', 'globes', 'tunnel', 'strobe', 'ruta', 'lago', 'arco', 'bust', 'harp', 'sphere', 'disco', 'portal', 'navidad', 'light', 'aurora', 'puffs', 'eclipse', 'crystal', 'magnet', 'lenses', 'reeds', 'layers', 'beam']);
+const OPAQUE = new Set(['playa', 'autopista', 'dunas', 'mirador', 'dots', 'fire', 'aura', 'bloques', 'icons', 'liquid', 'pills', 'tubes', 'ciudad', 'fiordo', 'cuencos', 'cats', 'vitral', 'globes', 'tunnel', 'strobe', 'ruta', 'lago', 'arco', 'bust', 'harp', 'sphere', 'disco', 'portal', 'navidad', 'light', 'aurora', 'puffs', 'eclipse', 'crystal', 'magnet', 'lenses', 'reeds', 'layers', 'beam']);
 function drawBackdrop(dt, boost = 1) {
   if (OPAQUE.has(state.mode) && GLX.ok && render.ok === state.mode) { bgFade = Math.min(1, bgFade + dt / 1.6); if (bgFade >= 1) bgPrev = null; return; }
   if (state.liveBg && state.coverBg) {
@@ -4651,6 +4653,7 @@ function drawRecOverlay() { const time = ltime;
     if (state.mode === 'ruta') { yV = 0.33; yH = 0.24; }
     if (state.mode === 'ciudad') { yV = 0.36; yH = 0.3; }   // la letra en el cielo, sobre las nubes (la ciudad queda libre abajo)
     if (state.mode === 'lago') { yV = 0.34; yH = 0.9; }   // en vertical, en el cielo despejado (abajo la tapaba TikTok y más arriba, la barca)
+    if (state.mode === 'playa') { yV = 0.34; yH = 0.24; }   // en el cielo: abajo, las olas y las huellas quedan libres
     if (state.mode === 'mirador') { yV = 0.4; yH = 0.87; }   // en vertical, en el cielo, sobre el horizonte (no sobre la persona)   // la letra sobre el lomo oscuro de la colina, bajo la persona: el cielo queda libre
     if (state.mode === 'navidad') { yV = 0.395; yH = 0.92; }   // en la Navidad (vertical), en la franja de pared lisa entre el alféizar y el televisor
     if (state.mode === 'bust') { yV = 0.33; yH = 0.86; }   // en vertical, sobre la cabeza
@@ -5483,7 +5486,7 @@ const GLX = { gl: null, c: null, ok: null, quad: null };
 function glReset() {
   const owners = [() => aur, () => auto, () => bust, () => caps, () => cats, () => circ, () => colm, () => coral, () => crystal, () => disco, () => dots, () => ecl, () => fan, () => faro, () => fire,
     () => glb, () => harp, () => icn, () => iri, () => lago, () => lava, () => lens, () => mir, () => mosaic, () => nudo, () => orbs, () => puffs, () => ruta, () => sak, () => silk, () => sky, () => sph,
-    () => tubo, () => vid, () => vit, () => drops3, () => cover3d, () => covGL, () => foc, () => auraG, () => magG, () => milky, () => lk, () => fr3, () => win_, () => rib, () => curG, () => vit2, () => city, () => neo, () => pil, () => tun, () => portal, () => lay, () => liq, () => beam, () => halo, () => reed, ...Object.keys(PAI).map(k => () => PAI[k])];
+    () => tubo, () => vid, () => vit, () => drops3, () => cover3d, () => covGL, () => foc, () => auraG, () => magG, () => milky, () => lk, () => fr3, () => pla, () => win_, () => rib, () => curG, () => vit2, () => city, () => neo, () => pil, () => tun, () => portal, () => lay, () => liq, () => beam, () => halo, () => reed, ...Object.keys(PAI).map(k => () => PAI[k])];
   const gone = v => v && typeof v === 'object' && (v instanceof WebGLTexture || v instanceof WebGLFramebuffer || v instanceof WebGLProgram || 'pr' in v || v.t instanceof WebGLTexture || v.f instanceof WebGLFramebuffer);
   for (const get of owners) { let o; try { o = get(); } catch (e) { continue; } if (!o || typeof o !== 'object') continue;
     for (const k of Object.keys(o)) if (gone(o[k])) o[k] = null; }
@@ -7834,6 +7837,174 @@ function drawLago3D(dt) {
   ctx.restore();
 }
 
+// ================= Escena: Playa que brilla =================
+// Una playa de noche con el mar bioluminiscente: vamos despacio por la orilla, detrás de unas huellas que se encienden solas.
+// Música: el tempo marca los pasos y las olas (una cada ocho tiempos); el bombo enciende la cresta y su luz corre hacia el fondo;
+// los graves hacen crecer las olas; cada tramo de la orilla brilla con su sonido (cerca los graves, lejos los platillos); las notas
+// encienden chispas en la arena mojada; los agudos, las estrellas; la voz, las casas del cabo. En silencio, quieta y en gris.
+const pla = { prog: null, b: 0, go: 0, rt: 2, d: 0, wz: 99, wk: 0, wa: 0, open: 0.4, bd: new Float32Array(8), hi: 0, vo: 0, nt: 0, kk: 0, star: null, palms: null };
+function playaSetup() {
+  pla.prog = glProgram(`uniform vec2 uRes; uniform float uNight, uD, uB, uOpen, uP, uHi, uVo, uNt, uHz, uSwell, uT, uYaw, uSh; uniform vec3 uTw, uStar, uTop, uHor, uDeep, uSand, uBio, uAcc, uWarm; uniform vec4 uBd[2];
+    ${GLSL_NOISE}
+    const float F = .92, HC = 1.95, LA = 6.4;
+    float h1(float x) { return fract(sin(x * 127.1) * 43758.5453); }
+    float v1(float x) { float i = floor(x), f = x - i; f = f * f * (3. - 2. * f); return mix(h1(i), h1(i + 1.), f); }
+    float bandAt(float f) { f = clamp(f, 0., 7.); float i = floor(f), k = f - i; int a = int(i), b = min(a + 1, 7); return mix(uBd[a / 4][a - (a / 4) * 4], uBd[b / 4][b - (b / 4) * 4], k); }
+    // la orilla: una bahía que se curva hacia el cabo. s = metros mar adentro (negativo, en la arena)
+    float shore(float z) { float w = z + uD; return uSh - .0045 * z * z / (1. + z * .012) + .55 * (v1(w * .11) - .5) + .22 * (v1(w * .37) - .5); }
+    // la ola: por dónde va (f), qué ola es (k) y cuánto levanta. El frente es empinado y la espalda, larga
+    float ph(float s, float w) { return s / LA + uB / 8. + .30 * v1(w * .045) + .07 * v1(w * .21); }
+    float amp(float s, float w, float k) { return uSwell * smoothstep(-.2, 4.2, s) * mix(1., .34, smoothstep(9., 26., s)) * (.62 + .62 * v1(w * .085 + k * 7.3)); }
+    float prof(float f, float s) { float b = mix(.15, .30, smoothstep(6., 16., s)), r = smoothstep(.44 - b, .44, f); return r * r * (1. - smoothstep(.44, .98, f)); }
+    float runup(float w) { float p = uB / 8. + .30 * v1(w * .045) + .07 * v1(w * .21), f = fract(p - .12); return .25 + 1.35 * smoothstep(0., .22, f) * (1. - smoothstep(.24, 1., f)) * (.75 + .5 * v1(w * .23)); }   // hasta dónde sube la lámina de agua por la arena
+    float hgt(vec2 q) { float s = shore(q.y) - q.x, w = q.y + uD; if (s < 0.) return -s * .055; float p = ph(s, w), k = floor(p); return amp(s, w, k) * prof(p - k, s) * smoothstep(70., 34., q.y); }
+    // cuánta luz hay en este tramo de la costa: la del momento, la de su sonido y la del bombo que la recorre
+    float luz(float z) { float w_ = (z - uTw.x) / (2.2 + uTw.x * .20); return .20 + .34 * uOpen + .62 * bandAt(1.75 * log2(max(z, 2.) / 2.)) * (.45 + .55 * uOpen) + 1.25 * uTw.y * exp(-w_ * w_) + .28 * uP; }
+    vec3 bioC(float e) { e = e / (1. + .28 * e); return mix(uBio * e, mix(uBio, vec3(.66, .95, 1.), .70) * e, smoothstep(.45, 1.35, e)); }
+    float lace(vec2 p) { vec2 q = p + (vec2(n(p * .7 + 3.), n(p * .7 + 19.)) - .5) * 1.4; float a = 1. - abs(2. * n(q * 1.7) - 1.), b = 1. - abs(2. * n(q * 4.1 + 7.) - 1.), c = n(q * 1.1 + 31.); return (smoothstep(.80, .985, a) * .85 + smoothstep(.80, .98, b) * .55) * smoothstep(.30, .62, c); }   // encaje de espuma
+    vec3 skyG(float y) { return mix(uHor, uTop, 1. - exp(-max(y, 0.) * 4.2)); }
+    vec3 stars(vec2 p, float dens, float y) { vec3 c = vec3(0.); for (int l = 0; l < 2; l++) { float sc = l == 0 ? 34. : 78.; vec2 q = p * sc, g = floor(q); float r = h(g + float(l) * 31.), th = l == 0 ? .955 : .93 - dens * .42; if (r < th) continue;
+        vec2 o = q - g - .5 - (vec2(h(g + 3.), h(g + 8.)) - .5) * .7; float m = (r - th) / (1. - th), d = length(o), rr = (l == 0 ? .10 + .10 * m * m : .15), aa = 1.4 * sc / uRes.y;
+        float tw = .55 + .45 * sin(uB * 1.5708 + r * 900.) * (.3 + uHi); c += mix(vec3(.72, .84, 1.), vec3(1., .88, .74), h(g + 5.)) * smoothstep(rr + aa, rr * .25, d) * tw * (l == 0 ? .55 + .7 * m : .38); } return c * smoothstep(.0, .16, y); }
+    vec3 sky(vec3 rd, float full) {
+      float y = rd.y / rd.z, x = rd.x / rd.z; vec3 c = skyG(y); c += uAcc * .20 * exp(-pow((x + .15) * 1.6, 2.)) * exp(-max(y, 0.) * 7.);
+      if (full < .5) return c;
+      // la Vía Láctea: sube desde el mar, con su núcleo claro y las nubes oscuras que la parten
+      vec2 a = vec2(x + .10 + uYaw * .75, y), dr = normalize(vec2(.36, 1.)); float u = dot(a, dr), v = dot(a, vec2(dr.y, -dr.x)); vec2 mp = vec2(u * 1.5, v * 4.4);
+      bool vl = abs(v) < .52; float f1 = vl ? fbm(mp * 2.2 + 3.) : 0., f2 = vl ? fbm(mp * 4.6 + vec2(9., 2. + f1 * 1.2)) : 0., w = .15 + .07 * f1, core = exp(-v * v / (w * w)), rift = smoothstep(.50, .66, f2) * exp(-pow((v + .02 + .10 * (f1 - .5)) / .085, 2.));
+      float mw = core * (.35 + 1.1 * smoothstep(.32, .75, f1)) * (1. - .82 * rift) * smoothstep(.0, .35, y) * mix(.40, 1., uNight);
+      c += mix(vec3(.30, .42, .78), mix(vec3(.95, .72, .82), uAcc + .25, .4), smoothstep(.25, .9, core * f1 * 1.5)) * mw * (.24 + .12 * uOpen);
+      c += stars(vec2(x, y), core, y) * mix(.45, 1., uNight);
+      if (uStar.z > 0.) { vec2 d_ = normalize(vec2(-.82, -.42)), q = vec2(x, y) - uStar.xy - d_ * uStar.z * .55; float al = dot(q, -d_), ac = abs(dot(q, vec2(d_.y, -d_.x))); c += vec3(.85, .95, 1.) * smoothstep(.0045 * (1. - al / .26), 0., ac) * step(0., al) * smoothstep(.26, 0., al) * sin(3.1416 * uStar.z) * 1.2; }
+      // unas nubes bajas y finas sobre el horizonte
+      float cl = smoothstep(.52, .74, fbm(vec2(x * 1.7 + uT * .006, y * 13.) + 5.)) * smoothstep(.015, .06, y) * smoothstep(.34, .10, y); c = mix(c, mix(uHor * .72 + uAcc * .10, uHor * 1.18 + .03, smoothstep(.10, .02, y)), cl * .55);
+      return c; }
+    // el pie: talón, planta y cinco dedos (p en metros, la punta hacia +y; sd: izquierdo o derecho)
+    float su(float a, float b, float k) { float h_ = max(k - abs(a - b), 0.) / k; return min(a, b) - h_ * h_ * k * .25; }
+    float pie(vec2 p, float sd) { p.x *= sd; float ta = length((p - vec2(-.004, -.098)) * vec2(1., .80)) - .034, bo = length((p - vec2(.004, .040)) * vec2(.92, 1.25)) - .046;   // sd positivo: el dedo gordo a la izquierda
+      vec2 a = vec2(.013, -.075), b = vec2(.026, .030), pa = p - a, ba = b - a; float ar = length(pa - ba * clamp(dot(pa, ba) / dot(ba, ba), 0., 1.)) - .0290, d = su(su(ta, ar, .030), bo, .030);   // el puente toca solo por fuera: por eso el arco
+      d = min(d, length((p - vec2(-.033, .120)) * vec2(1., .84)) - .0165); d = min(d, length(p - vec2(-.005, .126)) - .0112); d = min(d, length(p - vec2(.0180, .119)) - .0100); d = min(d, length(p - vec2(.0380, .107)) - .0090); d = min(d, length(p - vec2(.0550, .090)) - .0080); return d; }
+    void main() {
+      float asp = uRes.x / uRes.y; vec2 uv = vec2((vUv.x - .5) * asp, vUv.y - uHz); vec3 rd = vec3(uv.x / F - uYaw, uv.y / F, 1.), col; float lod = 1.4 / uRes.y;
+      // el cabo: lomas oscuras al fondo, que nacen a la derecha y bajan hacia el mar
+      float cx = rd.x, cy = rd.y, cab = (.018 + .085 * smoothstep(-.42, .38, cx) + .035 * (v1(cx * 5.2 + 3.) - .4) + .010 * v1(cx * 21.)) * smoothstep(-.62, -.40, cx) , cab2 = (.012 + .040 * v1(cx * 7. + 9.) + .006 * v1(cx * 33.)) * smoothstep(-.86, -.60, cx);
+      if (cy > 0.) { col = sky(rd, 1.); vec3 lj = mix(uHor, uTop, .55);
+        col = mix(col, mix(lj, uHor, .42), smoothstep(cab2 + lod, cab2 - lod, cy)); float mc = smoothstep(cab + lod, cab - lod, cy);
+        vec3 cc = mix(uTop * .55 + uDeep * .25, uHor * .55, smoothstep(.10, 0., cy) * .55); cc *= .86 + .28 * n(vec2(cx * 26., cy * 60.)); col = mix(col, cc, mc);
+        // las casas del cabo: pocas luces cálidas, que respiran con la voz
+        for (int i = 0; i < 7; i++) { float fi = float(i); vec2 p = vec2(-.30 + fi * .083 + .03 * h1(fi + 2.), .010 + .020 * h1(fi + 7.)); vec2 d = vec2(cx, cy) - p; float r2 = dot(d, d); col += uWarm * (exp(-r2 / .0000045) * .95 + exp(-r2 / .00022) * .20) * (.55 + .55 * h1(fi + 4.) + .5 * uVo) * step(p.y, .012 + .085 * smoothstep(-.42, .38, p.x)); } }
+      else {
+        // ---- el agua y la arena: se busca dónde toca el rayo el relieve de las olas ----
+        float top = 1.25 * uSwell + .02, iy = -1. / min(cy, -1e-4), t = max((HC - top) * iy, .3), t1 = HC * iy, hh = 0.; vec2 roce = vec2(9., 0.); bool agua = t < 75.;
+        float ts = t1; for (int i = 0; i < 4; i++) ts = clamp((HC + .055 * shore(ts)) / max(.055 * cx - cy, 1e-3), .3, t1);   // en la arena no hay olas: el punto se despeja directo
+        if (cx > 0. && shore(ts) - cx * ts < -.02 && shore(t) - cx * t < 0. && shore((t + ts) * .5) - cx * (t + ts) * .5 < 0.) { t = ts; agua = false; }
+        else if (agua) { float lt = t; bool toca = false; for (int i = 0; i < 48; i++) { hh = hgt(vec2(cx * t, t)); float d = HC + cy * t - hh; if (d < 0.) { toca = true; break; }
+              if (hh > .16 * uSwell) { float m = d / (t * lod / F); if (m < roce.x) roce = vec2(m, t); }   // por dónde pasa rozando una cresta: para suavizar su filo
+              lt = t; t += max(d / (abs(cy) + .95), (.010 + .005 * t) * (1. + .10 * float(i))); if (t > t1) { t = t1; toca = true; break; } }
+            if (!toca) t = t1; else for (int i = 0; i < 6; i++) { float m = (lt + t) * .5; if (HC + cy * m < hgt(vec2(cx * m, m))) t = m; else lt = m; } } else t = t1;
+        float X = cx * t, Z = t, W = Z + uD, S = shore(Z) - X, a = t * lod / F; vec2 q = vec2(X, Z); float E = luz(Z), fog = 1. - exp(-t * .0125);
+        float ru = runup(W), pw = ph(max(S, 0.), W), k = floor(pw), f = pw - k, A = amp(S, W, k), rom = smoothstep(.2, 2.2, S) * (1. - .75 * smoothstep(9., 20., S)), fin = exp(-a * 6.);
+        float o_ = S + ru, ori = smoothstep(0., .05 + 1.6 * a, o_); vec3 agu = vec3(0.);
+        if (S > -ru) {
+          float e = .05 + .02 * t, hx = agua ? (hgt(q + vec2(e, 0.)) - hgt(q - vec2(e, 0.))) / (2. * e) : 0., hz = agua ? (hgt(q + vec2(0., e)) - hgt(q - vec2(0., e))) / (2. * e) : 0.; if (S < .1) { hx = 0.; hz = 0.; }
+          float cn = max(dot(normalize(vec3(-hx, 1., -hz)), -normalize(rd)), .012); fin *= smoothstep(.035, .16, cn) * .999 + .001;   // visto casi de canto no hay detalle que valga: se promedia
+          float r1 = n(vec2(X * 1.3 + uT * .10, W * .75)), r2 = n(vec2(X * 3.7 - uT * .16, W * 2.1 + 4.)); vec3 nn = normalize(vec3(-hx + (r1 - .5) * .22 * fin + (r2 - .5) * .13 * fin, 1., -hz + (r2 - .5) * .12 * fin));
+          vec3 vd = normalize(rd), rr = reflect(vd, nn); rr.y = abs(rr.y); float fr = .03 + .97 * pow(1. - max(dot(nn, -vd), 0.), 5.); fr = min(fr, .82);
+          vec3 refl = skyG(rr.y / max(rr.z, .25)) + uAcc * .12 * exp(-rr.y * 5.);
+          float lvl = prof(f, S) * A / max(uSwell, .01); vec3 body = mix(uDeep, uDeep * 1.7 + uBio * .10, smoothstep(.25, .9, lvl) * rom);
+          col = mix(body, refl, fr * (1. - .55 * smoothstep(.3, .9, lvl) * rom));
+          // la luz viva: el frente de la ola se enciende por dentro, el labio brilla y la espuma deja su encaje
+          vec2 lp = vec2(X * 1.15 + .25 * r1, W * .62); float lc = lace(lp + vec2(uB * .03, 0.)) * mix(.35, 1., fin) + (1. - fin) * .22;
+          float cara = smoothstep(.27, .41, f) * (1. - smoothstep(.43, .47, f)), labio = exp(-pow((f - .435 - .012 * (r2 - .5)) / .022, 2.)), cola = smoothstep(.44, .50, f) * (1. - smoothstep(.55, .93, f)); labio *= mix(.45, 1., smoothstep(.02, .14, cn));
+          float br = .55 + .75 * v1(W * .33 + k * 5.1), fz = smoothstep(.15, .55, lvl);
+          float em = rom * br * (cara * fz * (.34 + .42 * r1) + labio * fz * (.85 + .5 * lc) + cola * lc * .62 * smoothstep(11., 5., S));
+          em += .16 * smoothstep(.62, .80, r1 * .6 + r2 * .5) * exp(-S * .035) * smoothstep(1., 5., S) * uOpen;                       // plancton que se aviva entre ola y ola
+          // la lámina que sube por la arena: el borde encendido y su encaje
+          float o = S + ru, bo = exp(-o * 5.), lam = smoothstep(2.6, .2, S) * smoothstep(0., .25, o); em += (bo * (1.05 + .5 * r2) + lam * lc * .52) * br;
+          col = mix(col, mix(uSand * .62, refl, .42), smoothstep(1.4, -.3, S) * .55);
+          col += bioC(em * E) * (1. - fog * .45); col += uBio * .045 * E * rom; agu = col;
+        }
+        if (ori < 1.) {
+          // la arena: seca y clara arriba; mojada y espejo junto al agua
+          float so = max(-S - ru, 0.), wet = smoothstep(1.55, .05, -S - .35 * ru) , g1_ = n(vec2(X * 1.1, W * .8)), g2_ = n(vec2(X * 5.2, W * 3.4)), g3_ = n(vec2(X * 1.7 + 5., W * 9. + 6. * g1_)), rip = smoothstep(.35, .70, g3_) - .5;
+          col = uSand * (.80 + .30 * g1_ + .22 * (g2_ - .5) * fin + .30 * rip * fin * (1. - wet) * exp(-t * .06)); vec3 rr = vec3(rd.x, -cy, 1.); float fr = .10 + .55 * pow(1. - min(-cy * 1.2, 1.), 3.);
+          col = mix(col, mix(uSand * .50, skyG(-cy) + uAcc * .10 * exp(cy * 5.), fr), wet * .92); col += uBio * E * (.20 * exp(-so * 1.5) + .055 * exp(-so * .45)) * mix(.6, 1.25, wet);   // el mar la ilumina
+          // chispas en la arena mojada: las notas
+          { vec2 sg = vec2(X, W) * 5.5, gi = floor(sg); float r = h(gi), on = smoothstep(.0, .5, uNt - fract(r * 17.)); vec2 o = sg - gi - .5 - (vec2(h(gi + 2.), h(gi + 6.)) - .5) * .6; col += bioC(1.) * smoothstep(.13, .02, length(o)) * step(.80, r) * on * smoothstep(1.7, .1, so) * exp(-t * .10); }
+          // las huellas: una por tiempo, delante de nosotros; la recién pisada se enciende y las demás se apagan despacio
+          if (t < 12.) for (int i = 0; i < 2; i++) { float id = floor(W / .92 + .5) + float(i) - 1. + step(.5, fract(W / .92 + .5)), za = id * .92, sd = mod(id, 2.) < .5 ? -1. : 1., age = (uD + 7.8 - za) / .92; if (age < 0.) continue; float zr = za - uD, px_ = shore(zr) + 1.75 + sd * .17 + .04 * (h1(id) - .5); vec2 p = vec2(X - px_, (Z - zr) * .84) / 2.0; p = mat2(.990, -.14 * sd, .14 * sd, .990) * p; if (abs(p.x) > .20 || abs(p.y) > .24) continue;
+              float d = pie(p, sd), ap = a / 2.05 * .8, m = smoothstep(ap, -ap, d), on = smoothstep(0., .25, age), li = on * (exp(-age * .36) * (.95 + .8 * uP) + .10 + .10 * uOpen), hon = smoothstep(0., -.022, d);
+              col = mix(col, uSand * .34 + uBio * .05, m * on * .85); col += uSand * .55 * exp(-pow((d - .011) / .006, 2.)) * smoothstep(-.05, .08, p.y + p.x * sd * .4) * on * exp(-ap * 60.);   // el hueco y el bordito de arena que levanta
+              col += bioC(1.) * li * (m * (.30 + .38 * hon + .22 * (g2_ - .5)) + .22 * exp(-max(d, 0.) * 60.) + .07 * exp(-max(d, 0.) * 13.)); }
+          col = mix(col, agu, ori);
+        }
+        if (roce.x < 1.2 && t > roce.y + .15) { float z = roce.y, w = z + uD, s_ = shore(z) - cx * z, p_ = ph(s_, w), k_ = floor(p_), l_ = prof(p_ - k_, s_) * amp(s_, w, k_) / max(uSwell, .01);
+          vec3 cr = uDeep * 1.5 + bioC(smoothstep(.2, 2.2, s_) * (1. - .75 * smoothstep(9., 20., s_)) * (.55 + .75 * v1(w * .33 + k_ * 5.1)) * smoothstep(.15, .55, l_) * 1.0 * luz(z)); col = mix(col, max(col, cr), clamp(1. - roce.x / 1.2, 0., 1.) * .8 * smoothstep(.15, .5, t - roce.y)); }
+        vec3 lej = uHor * .92 + uBio * .05 * uOpen; float ta = smoothstep(.02, .30, rd.x + uYaw * .4); lej = mix(lej, mix(uTop * .55 + uDeep * .25, uHor * .55, .38), ta * .85 * (1. - ori * step(0., S + ru)));   // del lado de tierra, la arena se pierde en la sombra del cerro
+        col = mix(col, lej, fog);
+        // las casas se reflejan en el agua, en hilos largos
+        if (S > 1.) for (int i = 0; i < 7; i++) { float fi = float(i), xh = -.30 + fi * .083 + .03 * h1(fi + 2.); float d = cx - xh + (n(vec2(cy * 90., fi + uT * .2)) - .5) * .02; col += uWarm * exp(-d * d / .000035) * exp(cy * 16.) * .16 * (.55 + .5 * uVo); }
+      }
+      { float hzg = exp(-abs(cy) * 34.); col += (uHor * .22 + uBio * .06 * uOpen) * hzg * (cy > 0. ? 1. - .6 * smoothstep(cab + .01, cab - .01, cy) : 1.); }
+      vec2 vg = (vUv - .5) * vec2(.9, 1.); col *= 1. - .42 * dot(vg, vg) * 1.6; col = col / (1. + .16 * max(max(col.r, col.g), col.b));
+      o = vec4(pow(max(col, 0.), vec3(.96)) + (h(gl_FragCoord.xy) - .5) / 255., 1.);
+    }`);
+}
+// la palmera, pintada una vez: tronco curvo con sus anillos y hojas de folíolos que caen; a contraluz, con un filo de luz del mar
+function playaPalma(v) {
+  const c = document.createElement('canvas'), S = 640; c.width = c.height = S; const g = c.getContext('2d'); let sd = v * 77 + 5; const R = () => (sd = (sd * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 5; i++) R();
+  const cx = S * 0.5, cy = S * 0.30, bx = S * (0.60 + 0.05 * v), qx = S * (0.62 + 0.03 * v), P = t => { const k = 1 - t; return [k * k * bx + 2 * k * t * qx + t * t * cx, k * k * S + 2 * k * t * S * 0.60 + t * t * cy]; };
+  // una hoja: el nervio sube y se dobla por su peso; a cada lado, folíolos largos y afilados que cuelgan más hacia la punta
+  const hoja = (an, L, peso, tono) => { const n = 46, pts = []; let x = cx, y = cy, vx = Math.cos(an), vy = Math.sin(an); for (let i = 0; i <= n; i++) { pts.push([x, y, Math.atan2(vy, vx)]); vy += peso / n * (0.5 + 1.2 * i / n); const m = Math.hypot(vx, vy); x += vx / m * L / n; y += vy / m * L / n; }
+    for (let i = 3; i <= n; i++) for (const lado of [-1, 1]) { const [px, py, pa] = pts[i], t = i / n, l = S * 0.115 * Math.pow(Math.sin(Math.PI * Math.min(0.97, 0.13 + t * 0.80)), 0.8) * (0.82 + 0.36 * R()), ab = pa + lado * (0.95 - 0.50 * t) + (R() - 0.5) * 0.16, dx = Math.cos(ab) * l, dy = Math.sin(ab) * l + l * (0.30 + 0.45 * t), w = S * 0.0042 * (1.2 - 0.55 * t), nx = -Math.sin(ab) * w, ny = Math.cos(ab) * w;
+      g.fillStyle = tono[lado * Math.cos(pa) < 0 ? 1 : 0]; g.beginPath(); g.moveTo(px - nx, py - ny); g.quadraticCurveTo(px + dx * 0.55 - nx, py + dy * 0.38 - ny, px + dx, py + dy); g.quadraticCurveTo(px + dx * 0.55 + nx, py + dy * 0.38 + ny, px + nx, py + ny); g.fill(); }
+    g.strokeStyle = tono[0]; g.lineCap = 'round'; for (let i = 1; i < pts.length; i++) { g.lineWidth = S * 0.0075 * (1 - 0.8 * i / n) + 0.6; g.beginPath(); g.moveTo(pts[i - 1][0], pts[i - 1][1]); g.lineTo(pts[i][0], pts[i][1]); g.stroke(); } };
+  const lejos = ['#0c1830', '#101f3d'], cerca = ['#060d1d', '#0a1530'], filo = ['#081226', '#17305a'], a_ = x => x + (R() - 0.5) * 0.20, l_ = x => S * x * (0.9 + 0.2 * R());
+  for (const a of [-2.95, -2.40, -2.02, -1.12, -0.74, -0.15]) hoja(a_(a), l_(0.31), 1.5 + R() * 0.5, lejos);
+  // el tronco: un poco más ancho en la base, con las marcas de las hojas viejas y un filo de luz del mar
+  { const N = 80, iz = [], de = []; for (let i = 0; i <= N; i++) { const t = i / N, [x, y] = P(t), w = S * (0.0135 - 0.0050 * t + 0.010 * Math.pow(1 - t, 9)) * (1 + 0.05 * Math.sin(i * 1.7)); iz.push([x - w, y]); de.push([x + w, y]); }
+    g.fillStyle = '#081125'; g.beginPath(); iz.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); de.reverse().forEach(([x, y]) => g.lineTo(x, y)); g.fill(); de.reverse();
+    g.lineWidth = 1.2; g.strokeStyle = 'rgba(40,74,124,.42)'; for (let i = 2; i < N; i += 2) { const [x, y] = iz[i], [x2] = de[i]; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo((x + x2) / 2, y + 3.2, x2, y); g.stroke(); }
+    g.lineWidth = S * 0.0036; g.strokeStyle = 'rgba(62,116,186,.60)'; g.beginPath(); iz.forEach(([x, y], i) => i ? g.lineTo(x + 1.4, y) : g.moveTo(x + 1.4, y)); g.stroke(); }
+  for (const a of [-3.12, -2.66, -2.18, -0.96, -0.48, -0.02]) hoja(a_(a), l_(0.34), 1.7 + R() * 0.7, filo);
+  for (const a of [2.72, 0.36]) hoja(a_(a), l_(0.21), 1.0, cerca);
+  for (let i = 0; i < 5; i++) { const x = cx + (i - 2) * S * 0.014, y = cy + S * (0.016 + 0.009 * (i % 2)); const q = g.createRadialGradient(x - 3, y - 3, 1, x, y, S * 0.015); q.addColorStop(0, '#1b3158'); q.addColorStop(1, '#070e1e'); g.fillStyle = q; g.beginPath(); g.ellipse(x, y, S * 0.0125, S * 0.0145, 0, 0, 6.2832); g.fill(); }
+  return c;
+}
+function drawPlaya(dt) {
+  if (!glInit()) { drawInfinity(dt); return; }
+  if (!pla.prog) playaSetup();
+  const night = state.theme === 'dark', gl = GLX.gl, p = pla.prog; void p.u;
+  { let tg = 1 / Math.max(0.25, Math.min(1.2, tempo.period || 0.5)); while (tg < 1.25) tg *= 2; while (tg > 2.6) tg /= 2; for (const c of [tg / 2, tg * 2]) if (c >= 1 && c <= 3 && Math.abs(Math.log(c / pla.rt)) < Math.abs(Math.log(tg / pla.rt))) tg = c; pla.rt += (tg - pla.rt) * (1 - Math.pow(0.85, dt)); }
+  pla.act = audible ? 2 : Math.max(0, (pla.act || 0) - dt); pla.go += ((pla.act > 0 ? 1 : 0) - pla.go) * (1 - Math.pow(0.02, dt)); if (pla.act <= 0 && pla.go < 0.01) pla.go = 0;
+  const db = dt * pla.rt * pla.go; pla.b += db; pla.d += db * 0.82; const nf = state.noFlash ? 0.45 : 1;
+  const op = Math.max(0, Math.min(1, (dynL - 0.42) / 0.45)); pla.open += ((audible ? op : 0.3) - pla.open) * (1 - Math.pow(op > pla.open ? 0.22 : 0.5, dt));
+  if (pulse.on) { pla.wz = 1.5; pla.wa = 0.65 + 0.55 * pulse.k; pla.wk = pla.wa * 0.6; pla.swV = (pla.swV || 0) + 0.5 * pulse.k; } pla.wz += db * 46; pla.wa *= Math.pow(0.30, db); pla.wk += (pla.wa - pla.wk) * (1 - Math.pow(0.0001, dt));
+  { const n_ = attHit(12, 44); pla.nt = Math.max(pla.nt * Math.pow(0.16, dt), Math.min(1.2, n_ * 1.1)); if (pulse.hit) pla.nt = Math.min(1.2, pla.nt + 0.5 * pulse.w); }
+  for (let i = 0; i < 8; i++) { const v = Math.min(1, bandX(Math.floor(i * BANDS / 8), Math.floor((i + 1) * BANDS / 8)) * 1.15) * musicGate; pla.bd[i] += (v - pla.bd[i]) * (1 - Math.pow(v > pla.bd[i] ? 0.00001 : 0.02, dt)); }
+  pla.hi += (bandX(40, BANDS) * musicGate - pla.hi) * (1 - Math.pow(0.02, dt)); pla.vo += (Math.min(1, voice * 1.4) - pla.vo) * (1 - Math.pow(0.05, dt));
+  pla.sw = (pla.sw ?? 0.5) + ((0.42 + 0.22 * pla.open + 0.20 * Math.min(1, bandX(0, 8))) * (0.55 + 0.45 * pla.go) - (pla.sw ?? 0.5)) * (1 - Math.pow(0.35, dt));
+  const bar = Math.floor(pla.b / 16); if (pulse.on && bar !== pla.bar && pla.open > 0.5) { pla.bar = bar; pla.star = { x: 0.05 + 0.25 * Math.random(), y: 0.42 + 0.2 * Math.random(), t: 0.001 }; } if (pla.star) { pla.star.t += db / 2.2; if (pla.star.t >= 1) pla.star = null; }
+  const tono = (c, l, a, b) => { const [h_, s_] = hexToHsl(rgbToHex(...c.map(Math.round))); return hexToRgb(hsl(h_, Math.max(a, Math.min(b, s_)), l)).map(v => v / 255); }, bl = (a, b, k) => a.map((v, j) => v * (1 - k) + b[j] * k);
+  const acc = tono(RGB[0], 58, 55, 90), U = night
+    ? { top: bl([0.012, 0.030, 0.105], tono(RGB[1], 9, 40, 80), 0.28), hor: bl([0.085, 0.20, 0.37], tono(RGB[1], 27, 35, 70), 0.25), deep: [0.010, 0.040, 0.095], sand: [0.115, 0.125, 0.205], bio: bl([0.03, 0.50, 1.0], tono(RGB[2], 55, 80, 100), 0.12) }
+    : { top: bl([0.16, 0.20, 0.50], tono(RGB[1], 32, 40, 70), 0.25), hor: bl([0.96, 0.56, 0.52], tono(RGB[0], 68, 50, 85), 0.30), deep: [0.055, 0.12, 0.27], sand: [0.36, 0.30, 0.38], bio: bl([0.05, 0.62, 1.0], tono(RGB[2], 55, 80, 100), 0.10) };
+  const vertical = W < H, hz = vertical ? 0.60 : 0.62, yaw = vertical ? 0.13 : 0.10, sh = vertical ? -1.05 : -0.95,   /* en vertical la cámara mira más hacia el mar: así entran las olas */ [cw, ch] = glCanvas(0.85), P = Math.max(0, pulse.x) * nf * musicGate, u = p.u;
+  gl.useProgram(p.pr); gl.uniform2f(u.texel, 1 / cw, 1 / ch); gl.uniform2f(u.uRes, cw, ch); gl.uniform1f(u.uNight, night ? 1 : 0); gl.uniform1f(u.uD, pla.d % 4100); gl.uniform1f(u.uB, pla.b % 4000); gl.uniform1f(u.uT, pla.b * 0.5 % 1000);   // hasta el temblor del agua va con la canción
+ 
+  gl.uniform1f(u.uOpen, pla.open * (0.4 + 0.6 * musicGate)); gl.uniform1f(u.uP, P); gl.uniform1f(u.uHi, pla.hi); gl.uniform1f(u.uVo, pla.vo * musicGate); gl.uniform1f(u.uNt, pla.nt * musicGate); gl.uniform1f(u.uHz, hz); gl.uniform1f(u.uSwell, pla.sw); gl.uniform1f(u.uYaw, yaw); gl.uniform1f(u.uSh, sh);
+  gl.uniform3f(u.uTw, pla.wz, pla.wk * musicGate * nf, 0); gl.uniform3f(u.uStar, pla.star ? pla.star.x : 0, pla.star ? pla.star.y : 0, pla.star ? pla.star.t : 0); gl.uniform4fv(u['uBd[0]'], pla.bd);
+  gl.uniform3fv(u.uTop, U.top); gl.uniform3fv(u.uHor, U.hor); gl.uniform3fv(u.uDeep, U.deep); gl.uniform3fv(u.uSand, U.sand); gl.uniform3fv(u.uBio, U.bio); gl.uniform3fv(u.uAcc, acc); gl.uniform3f(u.uWarm, 1, 0.70, 0.36);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch); gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(GLX.c, 0, 0, W, H);
+  // las palmeras, a la derecha, pasan despacio; las hojas se mecen con los graves
+  const pal = pla.palms || (pla.palms = [0, 1, 2].map(playaPalma)), paso = 11, i0 = Math.floor(pla.d / paso);
+  for (let i = 7; i >= 0; i--) { const id = i0 + i, z = id * paso + 6 - pla.d, r = Math.abs(Math.sin(id * 91.7) * 437.5) % 1, r2 = Math.abs(Math.sin(id * 37.1) * 911.3) % 1; if (z < 3.2) continue; const k = 0.92 * H / z, alto = 7.6 + 2.6 * r, xs = sh - 0.0045 * z * z / (1 + z * 0.012), x = W / 2 + (xs + (vertical ? 4.4 : 6.6) + 2.2 * r2 + z * (0.045 + yaw)) * k, y = H * (1 - hz) + (1.95 - 0.35) * k, s = alto * k; if (x - s * 0.62 > W) continue;
+    ctx.save(); ctx.globalAlpha = Math.min(1, (z - 3.2) / 1.6) * Math.max(0, Math.min(1, (80 - z) / 25)); ctx.translate(x, y); { const q = ctx.createRadialGradient(0, 0, 0, 0, 0, s * 0.11); q.addColorStop(0, night ? 'rgba(5,9,22,.75)' : 'rgba(40,30,58,.6)'); q.addColorStop(1, 'rgba(5,9,22,0)'); ctx.save(); ctx.scale(1, 0.16); ctx.fillStyle = q; ctx.beginPath(); ctx.arc(0, 0, s * 0.11, 0, 6.2832); ctx.fill(); ctx.restore(); }   // su sombra en la arena: queda sembrada
+    ctx.transform(1, 0, 0.018 * Math.sin(pla.b * Math.PI / 4 + r * 6) * (0.6 + bandX(0, 10)) + 0.012 * P, 1, 0, 0); ctx.drawImage(pal[id % 3], -s * (0.60 + 0.05 * (id % 3)), -s, s, s); ctx.restore(); }
+  bloom(GLX.c, (night ? 0.34 : 0.20) + 0.14 * P + 0.10 * pla.open); ctx.restore();
+}
+
 // ================= Escena: Luz (faro pintado, en 3D) =================
 // Un faro de piedra en lo alto de un acantilado, junto al mar, de noche (o a la hora dorada), como un fondo pintado a
 // mano: el acantilado con rocas y pasto, olas que rompen con espuma en la base, el mar que refleja la luna con su camino
@@ -9561,8 +9732,8 @@ function glCoverBind(p, unit = 5) {
 // al grabar: si el equipo no llega a 30 cuadros por segundo, las capas de luz suave (que no tienen bordes nítidos)
 // se calculan algo más pequeñas; el texto, la letra y lo dibujado a mano siguen a resolución completa
 let recGL = 1, recSlow = 0, recFast = 0, recDropped = false;
-const REC_SHARP = new Set(['cuencos', 'anillo', 'arco', 'fiordo', 'dunas', 'lago', 'ruta', 'autopista', 'light', 'aurora', 'mirador', 'disco', 'vitral', 'bloques', 'lenses', 'globes', 'reeds', 'icons', 'tubos', 'circles']);
-const REC_HEAVY = new Set(['fiordo', 'ciudad', 'ruta', 'lago', 'autopista', 'aurora', 'light', 'mirador', 'disco', 'bust', 'tubes', 'bokeh', 'fluid', 'eclipse']);
+const REC_SHARP = new Set(['playa', 'cuencos', 'anillo', 'arco', 'fiordo', 'dunas', 'lago', 'ruta', 'autopista', 'light', 'aurora', 'mirador', 'disco', 'vitral', 'bloques', 'lenses', 'globes', 'reeds', 'icons', 'tubos', 'circles']);
+const REC_HEAVY = new Set(['playa', 'fiordo', 'ciudad', 'ruta', 'lago', 'autopista', 'aurora', 'light', 'mirador', 'disco', 'bust', 'tubes', 'bokeh', 'fluid', 'eclipse']);
 function recPerf(ms, dt) {
   if (!recording) { recGL = 1; recSlow = recFast = 0; recDropped = false; return; }
   const budget = 1000 / recFps;   // lo que puede tardar un cuadro para no retrasar el siguiente
@@ -16371,7 +16542,7 @@ function drawAuto(dt) {
   ctx.restore();
 }
 
-const scenes = { bloques: drawBloques, ciudad: drawCity, pills: drawPills, tunnel: drawTunnel, portal: drawPortal, layers: drawLayers, liquid: drawLiquid, beam: drawBeam, halos: drawHalos, reeds: drawReeds, navidad: drawNavidad, fiordo: drawFiordo, dunas: drawDunas, anillo: drawAnillo, arco: drawArco, cuencos: drawPuntosSuave, lago: drawLago3D, mirador: drawMirador, aurora: drawAurora, autopista: drawAuto, ruta: drawRuta, circles: drawCircles, tubos: drawTubos, gallery: drawGallery, pixels: drawPixels, corales: drawCorales, nudo: drawNudo, iris: drawIris, vidrios: drawVidrios, disco: drawDisco, icons: drawIcons, columns: drawColumns, traces: drawTraces, fan: drawFan, globes: drawGlobes, vitral: drawVitral, lenses: drawLenses, sphere: drawSphere, capsules: drawCapsules, livecover: drawLiveCover, loop: drawLoop, comet: drawComet, silk: drawSilk, crystal: drawCrystal, fire: drawFire, paint: drawPaint, harp: drawHarp, eclipse: drawEclipse, orbs: drawDrops, curtain: drawCurtain, cats: drawCats, bust: drawBust, puffs: drawPuffs, dots: drawSakura, lava: drawLava, glass: drawGlass, tubes: drawTubes, tiles: drawTilesMosaic, vinyl: drawVinyl, stars: drawStars, magnet: drawMagnet, cover: drawCover, fluid: drawFluid, light: drawLuz3D, rain: drawRain, strobe: drawStrobe, artist: drawArtistScene, flowers: drawFlowers, clouds: drawClouds, lyrics: drawLyricsScene, bars: drawBars, mountains: drawMountains, ink: drawInk, bokeh: drawBokeh, aura: drawAura, infinity: drawInfinity };
+const scenes = { bloques: drawBloques, ciudad: drawCity, pills: drawPills, tunnel: drawTunnel, portal: drawPortal, layers: drawLayers, liquid: drawLiquid, beam: drawBeam, halos: drawHalos, reeds: drawReeds, navidad: drawNavidad, fiordo: drawFiordo, dunas: drawDunas, anillo: drawAnillo, arco: drawArco, cuencos: drawPuntosSuave, lago: drawLago3D, mirador: drawMirador, aurora: drawAurora, autopista: drawAuto, ruta: drawRuta, playa: drawPlaya, circles: drawCircles, tubos: drawTubos, gallery: drawGallery, pixels: drawPixels, corales: drawCorales, nudo: drawNudo, iris: drawIris, vidrios: drawVidrios, disco: drawDisco, icons: drawIcons, columns: drawColumns, traces: drawTraces, fan: drawFan, globes: drawGlobes, vitral: drawVitral, lenses: drawLenses, sphere: drawSphere, capsules: drawCapsules, livecover: drawLiveCover, loop: drawLoop, comet: drawComet, silk: drawSilk, crystal: drawCrystal, fire: drawFire, paint: drawPaint, harp: drawHarp, eclipse: drawEclipse, orbs: drawDrops, curtain: drawCurtain, cats: drawCats, bust: drawBust, puffs: drawPuffs, dots: drawSakura, lava: drawLava, glass: drawGlass, tubes: drawTubes, tiles: drawTilesMosaic, vinyl: drawVinyl, stars: drawStars, magnet: drawMagnet, cover: drawCover, fluid: drawFluid, light: drawLuz3D, rain: drawRain, strobe: drawStrobe, artist: drawArtistScene, flowers: drawFlowers, clouds: drawClouds, lyrics: drawLyricsScene, bars: drawBars, mountains: drawMountains, ink: drawInk, bokeh: drawBokeh, aura: drawAura, infinity: drawInfinity };
 let last = performance.now();
 // Ruido muy leve encima de todo: evita las "bandas" que se ven en los degradados
 // oscuros de las pantallas de 8 bits y hace que se vean continuos.
