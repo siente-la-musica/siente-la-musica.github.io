@@ -873,7 +873,7 @@
       <div class="row-set" id="installRow" hidden><span>Instalar como app <small id="installNote">Ábrela desde el escritorio o la pantalla de inicio, sin barra del navegador</small></span> <button class="primary keep" id="btnInstall">Instalar</button></div>
       <div class="set-sec">Escenas</div>
       <div class="row-set"><span>Ambiente de la Ruta <small>El modo del carro: en Auto sigue el tema (de noche, noche lluviosa; de día, atardecer)</small></span>
-        <div class="seg" role="group" aria-label="Ambiente de la Ruta" style="flex-wrap:wrap"><button data-ruta="auto">Auto</button><button data-ruta="dia">Día</button><button data-ruta="tarde">Atardecer</button><button data-ruta="noche">Noche</button><button data-ruta="lluvia">Lluvia</button><button data-ruta="nochell">Noche lluviosa</button><button data-ruta="amanecer">Amanecer</button><button data-ruta="nieve">Nieve</button><button data-ruta="desierto">Desierto</button><button data-ruta="aurora">Aurora</button></div>
+        <div class="seg" role="group" aria-label="Ambiente de la Ruta" style="flex-wrap:wrap"><button data-ruta="auto">Auto</button><button data-ruta="dia">Día</button><button data-ruta="tarde">Atardecer</button><button data-ruta="noche">Noche</button><button data-ruta="lluvia">Lluvia</button><button data-ruta="nochell">Noche lluviosa</button><button data-ruta="amanecer">Amanecer</button><button data-ruta="nieve">Nieve</button><button data-ruta="desierto">Desierto</button><button data-ruta="aurora">Aurora</button><button data-ruta="girasol">Girasoles</button></div>
       </div>
       <div class="row-set"><span>Ambiente de la Navidad <small>La hora del día en la habitación: en Auto sigue el tema (de día, tarde; de noche, noche)</small></span>
         <div class="seg" role="group" aria-label="Ambiente de la Navidad" style="flex-wrap:wrap"><button data-nav="auto">Auto</button><button data-nav="dia">Mañana</button><button data-nav="tarde">Tarde</button><button data-nav="noche">Noche</button></div>
@@ -885,7 +885,7 @@
         <div class="seg" role="group" aria-label="Color del estrobo"><button data-strobe="bw">Blanco y negro</button><button data-strobe="lime">Lima</button><button data-strobe="palette">Paleta</button></div>
       </div>
       <a class="tt-link" href="https://www.tiktok.com/@sientelamusicaco" target="_blank" rel="noopener"><span class="tt-dot"></span><span>Síguenos en TikTok <small>@sientelamusicaco · canciones que se ven</small></span><span aria-hidden="true">↗</span></a>
-      <div id="verNote" style="text-align:center;font-size:11px;opacity:.5;margin-top:8px">Versión 377</div>
+      <div id="verNote" style="text-align:center;font-size:11px;opacity:.5;margin-top:8px">Versión 378</div>
     </div>
   </div>
   <div class="group">
@@ -14988,13 +14988,15 @@ const RUTA_AMB = {
   nieve:   { top: [0.42, 0.56, 0.78], hor: [0.84, 0.90, 0.97], gnd: [0.74, 0.81, 0.92], tree: [0.10, 0.22, 0.25], cl0: [0.97, 0.98, 1], cl1: [0.66, 0.74, 0.86], cov: 0.46, night: 0.1, lamp: 0.35, sun: 0, rain: 0, city: 0, pink: [0.20, 0.33, 0.40], cum: 0.7, cab: 2.1, env: [1, 0, 0, 0.35], snf: 1 },
   desierto: { top: [0.10, 0.40, 0.76], hor: [1.0, 0.83, 0.62], gnd: [0.74, 0.47, 0.27], tree: [0.19, 0.34, 0.17], cl0: [1, 0.96, 0.88], cl1: [0.80, 0.78, 0.84], cov: 0.6, night: 0, lamp: 0, sun: 0, rain: 0, city: 0, pink: [0.93, 0.74, 0.50], cum: 0.9, cab: 2.2, env: [0, 1, 0, 0] },
   aurora:  { top: [0.010, 0.020, 0.060], hor: [0.035, 0.085, 0.13], gnd: [0.085, 0.115, 0.20], tree: [0.010, 0.022, 0.034], cl0: [0.06, 0.09, 0.15], cl1: [0.02, 0.03, 0.06], cov: 0.95, night: 1, lamp: 0.8, sun: 0, rain: 0, city: 0, pink: [0.018, 0.034, 0.05], cum: 0, cab: 1.05, env: [1, 0, 1, 0], snf: 0.3 },
+  // sfl: campo de girasoles a los dos lados
+  girasol: { top: [0.10, 0.36, 0.80], hor: [0.99, 0.90, 0.70], gnd: [0.34, 0.42, 0.13], tree: [0.10, 0.29, 0.12], cl0: [1, 0.98, 0.92], cl1: [0.72, 0.74, 0.88], cov: 0.53, night: 0, lamp: 0, sun: 0, rain: 0, city: 0, pink: [0.16, 0.36, 0.13], cum: 1, cab: 2.3, sfl: 1 },
 };
-for (const k in RUTA_AMB) { const A = RUTA_AMB[k]; A.env = A.env || [0, 0, 0, 0]; A.snf = A.snf || 0; }
+for (const k in RUTA_AMB) { const A = RUTA_AMB[k]; A.env = A.env || [0, 0, 0, 0]; A.snf = A.snf || 0; A.sfl = A.sfl || 0; }
 // en Auto, cada túnel sale a otro lugar (el orden alterna día y noche para que se note)
-const RUTA_VIAJE = ['tarde', 'aurora', 'dia', 'nochell', 'nieve', 'noche', 'desierto', 'lluvia', 'amanecer'];
+const RUTA_VIAJE = ['tarde', 'aurora', 'dia', 'nochell', 'nieve', 'noche', 'desierto', 'lluvia', 'girasol', 'amanecer'];
 function rutaSetup() {
   ruta.prog = glProgram(`uniform vec2 uRes, uPiv; uniform float uDist, uT, uNight, uLamp, uSun, uRain, uCity, uTail, uSway, uP, uHi, uWip, uGlow, uHz, uBob, uCov, uCut, uCum, uCurve, uRoll;
-    uniform vec3 uTop, uHor, uGnd, uTree, uPink, uCl0, uCl1, uC0, uC1, uC2, uMel, uCarC; uniform vec4 uOn[3], uWp, uTr[18], uTs[18], uTun, uBd[2]; uniform vec3 uTw; uniform float uOpen, uAir, uExpo, uWet, uFan, uDT, uSnF, uShf; uniform vec4 uEnv, uTrn, uBrd, uFw[4]; uniform vec3 uFwK; uniform int uTn; uniform vec3 uStar;
+    uniform vec3 uTop, uHor, uGnd, uTree, uPink, uCl0, uCl1, uC0, uC1, uC2, uMel, uCarC; uniform vec4 uOn[3], uWp, uTr[18], uTs[18], uTun, uBd[2]; uniform vec3 uTw; uniform float uOpen, uAir, uExpo, uWet, uFan, uDT, uSnF, uShf, uSfl; uniform vec4 uEnv, uTrn, uBrd, uFw[4]; uniform vec3 uFwK; uniform int uTn; uniform vec3 uStar;
     ${GLSL_NOISE}
     float h1(float x) { return fract(sin(x * 127.1) * 43758.5453); }
     const float HC = 1.25, K = .55, SP = 14.;
@@ -15105,6 +15107,39 @@ function rutaSetup() {
       float gp = smoothstep(a, -a, sdBox(vec2(min(u, 20. - u), y - 1.95), vec2(.34, 1.2), .02)); if (m < 1.) { c = mix(dk * (1. + .6 * step(.5, fract(u * 7.))), c, m); m = max(m, gp); if (nt > .5) { float sk = bx(y, -.1, .75, a); c = mix(dk * .8, c, m); m = max(m, sk); } }                          // el fuelle entre vagones
       c += lit * nt * .10 * exp(-max(dw, 0.) * 2.2) * m; gWin = gl * nt * m * dot(inn, vec3(.4));
       return vec4(c, m); }
+    // ---- el campo de girasoles: hileras de plantas sobre dos lomas suaves, a los lados de la vía ----
+    // cada hilera es un plano que mira a la cámara; se recorren de cerca a lejos y se para en cuanto algo tapa el punto (por eso pesa poco).
+    // En la estrofa miran de lado y algo caídos; en el coro todos giran hacia ti. El bombo cruza el campo como una ola de viento y luz.
+    vec4 flor(vec2 p, float k, float X, float z, float w, float r0, float a, float bo) {
+      float cx = X / w + .5 * mod(k, 2.), ci = floor(cx), f1 = h(vec2(ci, mod(k, 997.))), f2 = h(vec2(ci + 41., mod(k, 991.))), T = smoothstep(.25, .8, uOpen + (f1 - .5) * .25), lv = bandAt(1.6 * log2(max(z, 3.4) / 3.4));
+      float q_ = (z - uTw.z) / (3. + uTw.z * .16), wv = (uTun.y <= 0. || uTun.x > z ? 1. : 0.) * exp(-q_ * q_) * uTw.y;
+      float sw = sin(uT * 1.3 + X * .4 - z * .22) * .045 + wv * .15, r = min(r0 * (.86 + .26 * f2) * (1. + .10 * lv + .20 * wv), w * .47), lim = w * .5 - r * 1.03, x = (fract(cx) - .5) * w;
+      vec2 c = vec2(clamp((f1 - .5) * w * .5 + sw, -lim, lim), 1.10 + .30 * f2 - .10 * (1. - T) + .08 * wv);
+      // las hojas: una mata tupida, clara arriba y honda abajo
+      float n1 = n(vec2(X * 3.4 + k * 1.7, p.y * 3. + k)), n2 = n(vec2(X * 7.5 - k, p.y * 6.5 + k * 2.3)), top = .74 + .30 * n(vec2(X * 2.6 + k * 3.1, k * 1.3)), m = smoothstep(top + a, top - a, p.y + (n2 - .5) * .22);
+      vec3 g = mix(vec3(.055, .17, .06), vec3(.24, .46, .11), smoothstep(.15, .95, p.y + (n1 - .5) * .7)); g = mix(g, vec3(.46, .64, .16), smoothstep(.56, .68, n2) * smoothstep(.35, .85, p.y) * exp(-a * 7.));
+      m *= smoothstep(-a, a, bo - .25 - .5 * n2 - .35 * max(p.y, 0.)) * mix(smoothstep(.02, .22 + a, p.y - n1 * .18), 1., smoothstep(.8, 1.6, bo)); g += vec3(.24, .29, .06) * wv * smoothstep(.1, .8, p.y); vec4 o = vec4(g, m);   // la orilla del campo, irregular
+      float st = smoothstep(.032 + a, .032 - a, abs(x - mix(.5 * c.x, c.x, smoothstep(.4, c.y, p.y)))) * step(p.y, c.y); if (bo - sign(X) * x < .62) return o;   // cada planta va entera o no va: decide su centro, no el filo del campo
+      o = mix(o, vec4(vec3(.27, .46, .13) * mix(.35, 1., smoothstep(.15, .85, p.y)), 1.), st * (1. - m));
+      vec2 q = (vec2(x, p.y) - c) / r; float sd = f1 < .5 ? -1. : 1.; q.x /= mix(.60, .97, T); q.y /= mix(.84, .98, T);
+      float ro = length(q), ar = a / r; if (ro > 1.12) return o;
+      float an = atan(q.y, q.x) + f2 * 6.28, pe = .72 + .30 * pow(abs(cos(an * 7.5)), .65), pi_ = .60 + .27 * pow(abs(sin(an * 7.5)), .65);
+      float mp = smoothstep(pe + ar, pe - ar, ro), up = smoothstep(-.9, .8, q.y - q.x * .4);
+      vec3 pc = mix(vec3(.93, .47, .02), vec3(1., .77, .09), smoothstep(.36, .82, ro)) * (.80 + .26 * up); pc = mix(pc * vec3(.90, .80, .62), pc * 1.05 + vec3(.0, .035, .01), smoothstep(pi_ + ar, pi_ - ar, ro)); pc *= 1. - .16 * smoothstep(.25, .0, abs(sin(an * 7.5))) * exp(-ar * 9.) * step(ro, pi_);
+      vec2 dq = q - vec2(sd * .10 * (1. - T), .05 * (1. - T)); float rd_ = length(dq), md = smoothstep(.42 + ar, .42 - ar, rd_);
+      vec3 dc = mix(vec3(.23, .11, .04), vec3(.42, .22, .06), smoothstep(.16, .38, rd_)); dc = mix(dc, vec3(.30, .25, .07), smoothstep(.15, .02, rd_) * .8); dc *= .80 + .45 * up; dc *= 1. + .5 * (h(floor(dq * 17.) + ci) - .5) * exp(-ar * 16.);
+      pc *= 1. - .35 * smoothstep(.56, .42, rd_) * (1. - md); pc = mix(pc, dc, md); pc += (vec3(.22, .17, .06) * wv + vec3(.13, .08, .01) * lv) * (1. - md * .6);
+      return mix(o, vec4(pc, 1.), mp); }
+    vec4 girasoles(vec2 uv, float asp, float px, float zO, vec3 hz_, float fk, out float zh) {
+      zh = 1e9; float pa = (uv.x - .5) * asp / K, b = (uv.y - uHz) / K; vec4 A = vec4(0.); if (b > .16) return A;
+      float zs = max(1.6, .7 * (pa > 0. ? 4.5 : 5.7) / max(abs(pa), .01)), S = 1.25, k = ceil((zs + uDist) / S); bool far = false;
+      for (int i = 0; i < 44; i++) { float z = k * S - uDist; if (!far && z > 27.) { far = true; S = 5.; k = ceil((max(z, zs) + uDist) / S); z = k * S - uDist; } if (z > 125. || z > zO) break; float kk = k; k += 1.; if (HC + b * z < 0.) break; if (inT(z)) continue;   // el rayo ya tocó el suelo
+        float X = pa * z - uCurve * z * z, l = X > 0. ? X - 4.5 : -5.7 - X; if (l < -.6) continue;
+        float Y = HC + b * z - 6.2 * (1. - exp(-max(l, 0.) * .034)); if (Y > 1.85) continue;
+        float a = z / K * px; vec4 f = far ? flor(vec2(0., Y), kk, X, z, 1.02, .40, a, l) : flor(vec2(0., Y), kk, X, z, .84, .31, a, l); if (f.a <= .002) continue;
+        f.rgb *= 1. - .30 * (1. - uNight) * smoothstep(.46, .60, n(vec2(X * .022 + uT * .03, (z + uDist) * .0145))) * smoothstep(3., 14., z);   // la misma sombra de nubes que corre por el suelo
+        f.rgb = mix(f.rgb, hz_, 1. - exp(-z * fk)); if (A.a < .5 && A.a + (1. - A.a) * f.a >= .5) zh = z; A += (1. - A.a) * vec4(f.rgb * f.a, f.a); if (A.a > .985) break; }
+      return A; }
     vec3 scene(vec2 uv, float foc) {
       float asp = uRes.x / uRes.y, px = 1.5 / uRes.y; vec3 col;
       float fogK = mix(.008, .022, uRain) * exp2((.5 - uOpen) * 1.5) * (1. + 1.7 * uEnv.w), gX = 0., gz = 1e4;   // en la parte tranquila la bruma cierra el camino; en el coro se despeja
@@ -15183,6 +15218,7 @@ function rutaSetup() {
         col = mix(col, silC, sil);
         float m2 = (.014 + .045 * n(vec2(mx * 2.1 + 11., 4.)) + .012 * n(vec2(mx * 7., 2.))) * (1. - uCity * .75);
         col = mix(col, mix(mix(uTree * 1.2, uGnd * .85, uEnv.y), hazeC, .5), smoothstep(m2 + px, m2 - px, dy0));
+        if (uSfl > 0.) { float hl = smoothstep(m2 + px, m2 - px, dy0), rw = .5 + .5 * sin(dy0 / m2 * 26. + 5. * n(vec2(mx * 5., 3.))); col = mix(col, mix(mix(vec3(.80, .56, .10), vec3(.99, .77, .20), rw), hazeC, .28), hl * uSfl * smoothstep(.38, .52, n(vec2(mx * 3.1 + 5., 8.)))); }
         float tl = (.01 + .02 * n(vec2(mx * 9., 5.)) + .009 * n(vec2(mx * 30., 2.))) * (1. - uCity * .5);                  // la arboleda lejana, sobre el horizonte
         col = mix(col, mix(mix(uTree * 1.05, uGnd * .8, uEnv.y), hazeC, .3), smoothstep(tl + px, tl - px, dy0)); }
       } else {
@@ -15211,7 +15247,8 @@ function rutaSetup() {
         { vec2 fc = vec2(X, zz) * 1.5, fi = floor(fc); float fr = h(fi);
           float dot_ = smoothstep(.2, .1, length(fract(fc) - .5 - (vec2(h(fi + 3.), h(fi + 7.)) - .5) * .55)) * step(.66, fr) * smoothstep(45., 5., z) * smoothstep(3., 3.4, abs(X + .9)) * (1. - uEnv.x) * (1. - uEnv.y);
           gnd = mix(gnd, (fr > .87 ? vec3(1., .62, .78) : fr > .73 ? vec3(1., .88, .35) : vec3(1., .99, .94)) * mix(1., .07, uNight), dot_ * .92); }
-        { float u3 = mod(zz / 448., 3.), cK = smoothstep(2., 2.14, u3) * smoothstep(3., 2.86, u3) * (1. - uEnv.y);
+        if (uSfl > 0.) { float l = (X > 0. ? X - 4.5 : -5.7 - X) + (n(vec2(X * .9, zz * .8)) - .5) * .9 + (n(vec2(X * 3., zz * 3.)) - .5) * .4; gnd *= 1. - .35 * uSfl * smoothstep(-.9, .3, l); gnd = mix(gnd, vec3(.055, .17, .06), uSfl * smoothstep(-.05, .45, l)); }
+        { float u3 = mod(zz / 448., 3.), cK = smoothstep(2., 2.14, u3) * smoothstep(3., 2.86, u3) * (1. - uEnv.y) * (1. - uSfl);
           if (cK > 0.) { float shore = mix(60., 3.3, cK) + (n(vec2(zz * .08, 3.)) - .5) * 2.2, sx = X - shore;   // la orilla se acerca a la vía y luego se aleja
             vec3 sand = mix(vec3(.86, .78, .6), vec3(.07, .07, .09), uNight) * (.92 + .16 * n(vec2(X * 2., zz * 2.)));
             sand = mix(sand, uGnd, uEnv.x);
@@ -15247,6 +15284,7 @@ function rutaSetup() {
               float un = smoothstep(a, -a, sdBox(vec2(X, y - .45), vec2(1.15, .32), .08)); col = mix(col, mix(vec3(.05) * (1. - nt * .7), hazeC, fg), un); col = mix(col, mix(c, hazeC, fg), f); }
             vec3 lc = hl > 0. ? vec3(1., .94, .8) : vec3(1., .12, .07); for (int k = 0; k < 2; k++) { vec2 sp = proj(vec3(TX - 1.45 + (k == 0 ? -.95 : .95), TY + 1.18, z0), asp), d = vec2((uv.x - sp.x) * asp, uv.y - sp.y); float e2 = dot(d, d); col += lc * (exp(-e2 / (.00002 + .02 / (z0 * z0))) * .5 + (hl > 0. ? exp(-e2 / .004) * .32 : exp(-e2 / .0007) * .22)) * mix(.45, 1., uNight) * exp(-z0 * fogK * .5); } }
           if (uv.y < uHz && uNight > .5 && gz > z0 && gz < z0 + uTrn.y && gX < -6. && gX > TX - 1.) col += vec3(1., .74, .42) * exp(-(gX - TX) / 4.2) * .16 * exp(-gz * fogK) * (.7 + .5 * bandAt(fract(gz / 20.) * 7.)) * (1. - mW) * (1. - mF); } }
+      float fz = 1e9; if (uSfl > .01 && mW < 1.) { vec4 g_ = girasoles(uv, asp, px, zOcc, hazeC, fogK * .55, fz); col = col * (1. - g_.a * uSfl * (1. - mW)) + g_.rgb * uSfl * (1. - mW); }
       // la neblina baja del amanecer: bancos que corren sobre el campo y se abren en el coro
       if (uEnv.w > 0.) { float dh_ = uv.y - uHz; col = mix(col, hazeC * 1.04, uEnv.w * (1. - mW) * (1. - mF) * exp(-dh_ * dh_ / (dh_ > 0. ? .006 : .012)) * (.45 + .75 * n(vec2(uv.x * asp * 2.2 + uT * .05, dh_ * 14.))) * mix(.95, .4, uOpen)); }
       // ---- al borde de la vía: árboles en dos planos y la baranda (cada uno en su plano vertical) ----
@@ -15308,7 +15346,7 @@ function rutaSetup() {
       for (int i = 0; i < 18; i++) { if (i >= uTn) break; vec4 A_ = uTr[i], B_ = uTs[i]; if (A_.z > zOcc) continue; float z = A_.z, X = A_.w, r1 = B_.x, r2 = B_.y, id = B_.w, side = X < 0. ? -1. : 1.;
         float R = 1.5 + r1 * .9, th = 1.5 + r2 * 1.1, sc = K / z; vec2 c = A_.xy, d = vec2((uv.x - c.x) * asp, uv.y - c.y) / sc; { float ft = th + R * .75, bo = 1. + .075 * min(uTail, 1.2) * (.6 + .6 * r2); d.y = (d.y + ft) / bo - ft; d.x *= 1. + (bo - 1.) * .6; }
         if (uv.y < uHz) { vec2 gs = vec2(gX - X, (gz - z) * .55); float g_ = dot(gs, gs) / (R * R * 1.3); if (g_ < 7. && uNight < 1.) col *= 1. - .34 * exp(-g_) * (1. - uNight); }   // su sombra en el pasto
-        if (abs(d.x) > R * 1.5 || d.y > R * 1.4 || d.y < -(th + R)) continue;
+        if (z > fz || abs(d.x) > R * 1.5 || d.y > R * 1.4 || d.y < -(th + R)) continue;
         float aa = px / sc, fg = 1. - exp(-z * fogK * 1.2);
         if (uEnv.y > .5) { float gy = d.y + th + R * .75, sL = side; vec3 cc_; float cm_;      // en el desierto: cactus de brazos y alguna roca
           if (r2 > .3) { float hC = 2.3 + r1 * 2.2, a1 = hC * (.36 + .12 * r2), a2 = hC * (.5 + .1 * r1), s_ = r1 > .7 ? 1. : -1.; vec2 pc = vec2(d.x, gy);
@@ -15498,14 +15536,14 @@ function rutaSetup() {
     }`);
 }
 // los árboles de este cuadro, de atrás hacia adelante: posición en pantalla, distancia y lado; y su forma (dos azares, variante y número)
-function rutaTrees(gl, u, dist, curve, asp, hz, des) {
+function rutaTrees(gl, u, dist, curve, asp, hz, des, sfl) {
   const T = ruta.tr || (ruta.tr = { a: new Float32Array(72), b: new Float32Array(72) }), h1 = x => { const v = Math.sin(x * 127.1) * 43758.5453; return v - Math.floor(v); }, ss = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
   const base = Math.floor(dist / 7), fr = dist / 7 - base; let n = 0;
   for (let sd = 0; sd < 2; sd++) for (let i = 8; i >= 0; i--) {
     const z = (i + 1 - fr) * 7, id = i + base + sd * 57; if (z < 1.2) continue;
-    const u3 = ((z + dist) / 448) % 3, r1 = h1(id), r2 = h1(id + 13.7); if (r1 < (des ? 0.42 : u3 < 1 ? 0.1 : 0.6)) continue;
+    const u3 = ((z + dist) / 448) % 3, r1 = h1(id), r2 = h1(id + 13.7); if (r1 < (sfl ? 0.72 : des ? 0.42 : u3 < 1 ? 0.1 : 0.6)) continue;
     if (ruta.zB > 0 && z > ruta.zA - 2 && z < ruta.zB + 2) continue;   // ni dentro del túnel
-    const cK = ss(2, 2.14, u3) * ss(3, 2.86, u3); if (!des && sd === 1 && cK > 0.02 && 4.9 + r2 * 2.6 > 60 + (3.3 - 60) * cK - 3.5) continue;   // nada de árboles en el agua
+    const cK = ss(2, 2.14, u3) * ss(3, 2.86, u3); if (!des && !sfl && sd === 1 && cK > 0.02 && 4.9 + r2 * 2.6 > 60 + (3.3 - 60) * cK - 3.5) continue;   // nada de árboles en el agua
     const X = sd === 0 ? -6.9 - r2 * 2.6 : 4.9 + r2 * 2.6, R = 1.5 + r1 * 0.9, th = 1.5 + r2 * 1.1, j = n * 4;
     T.a[j] = 0.5 + (X + curve * z * z) * 0.55 / (z * asp); T.a[j + 1] = hz - (1.25 - th - R * 0.75) * 0.55 / z; T.a[j + 2] = z; T.a[j + 3] = X;
     T.b[j] = r1; T.b[j + 1] = r2; T.b[j + 2] = Math.floor(h1(id + 5) * 4); T.b[j + 3] = id; n++;
@@ -15675,7 +15713,7 @@ function rutaTrafico(dt, go, P) {
   rutaPetalos(dt, go);
 }
 // el gran momento del coro: cuando la canción se abre, pasa algo distinto en cada ambiente (tren, bandada, fuegos artificiales o lluvia de estrellas)
-const RUTA_MOM = { tarde: 'aves', noche: 'fuegos', aurora: 'estrellas' };
+const RUTA_MOM = { tarde: 'aves', girasol: 'aves', noche: 'fuegos', aurora: 'estrellas' };
 function rutaMomento(dt, go, amb, asp) {
   const M = ruta.mom || (ruta.mom = { cool: 8, up: false, tr: null, av: null, fw: new Float32Array(16).fill(9), i: 0, left: 0, b: 0 }), db = dt * ruta.rt * go, up = (ruta.open ?? 0) > 0.72, dentro = ruta.ins > 0.3 || (ruta.zB > 0 && ruta.zA < 60), kind = RUTA_MOM[amb] || 'tren', R = Math.random;
   M.cool -= db; if (M.kind !== kind) { M.kind = kind; M.left = 0; M.tr = M.av = null; M.fw.fill(9); M.cool = Math.min(M.cool, 4); }
@@ -15771,7 +15809,7 @@ function drawRuta(dt) {
   const tail = Math.min(1.6, ruta.tail * 0.6 + bandX(0, 10) * 0.35) * (state.noFlash ? 0.5 : 1);
   gl.uniform1f(p.u.uTail, tail); gl.uniform1f(p.u.uSway, ruta.sway); gl.uniform1f(p.u.uP, P); gl.uniform1f(p.u.uHi, ruta.hi); gl.uniform1f(p.u.uWip, wphi % (Math.PI * 2)); gl.uniform1f(p.u.uGlow, ruta.glow);
   gl.uniform1f(p.u.uCut, 1 - (dy - H * 0.012 - Lo.hb) / H - 0.012); gl.uniform1f(p.u.uHz, hz); gl.uniform1f(p.u.uBob, P * 0.004 + Math.sin(groove * Math.PI) * 0.0012 * musicGate + ruta.traf.buf * 0.12);
-  gl.uniform3fv(p.u.uTop, A.top); gl.uniform3fv(p.u.uHor, hor); gl.uniform3fv(p.u.uGnd, A.gnd); gl.uniform3fv(p.u.uTree, A.tree); gl.uniform3fv(p.u.uPink, A.pink); gl.uniform1f(p.u.uCum, A.cum); gl.uniform3fv(p.u.uCl0, A.cl0); gl.uniform4fv(p.u.uEnv, A.env); gl.uniform1f(p.u.uSnF, A.snf * (1 - ruta.ins)); gl.uniform3fv(p.u.uCl1, A.cl1);
+  gl.uniform3fv(p.u.uTop, A.top); gl.uniform3fv(p.u.uHor, hor); gl.uniform3fv(p.u.uGnd, A.gnd); gl.uniform3fv(p.u.uTree, A.tree); gl.uniform3fv(p.u.uPink, A.pink); gl.uniform1f(p.u.uCum, A.cum); gl.uniform3fv(p.u.uCl0, A.cl0); gl.uniform4fv(p.u.uEnv, A.env); gl.uniform1f(p.u.uSnF, A.snf * (1 - ruta.ins)); gl.uniform1f(p.u.uSfl, A.sfl); gl.uniform3fv(p.u.uCl1, A.cl1);
   gl.uniform3fv(p.u.uC0, sat(RGB[0], 58)); gl.uniform3fv(p.u.uC1, sat(RGB[1], 58)); gl.uniform3fv(p.u.uC2, sat(RGB[2], 60)); gl.uniform3fv(p.u.uMel, melodyColor().map(v => v / 255)); gl.uniform3fv(p.u.uCarC, sat(RGB[1], 52, 60));
   if (pulse.on && ruta.beats % 8 === 4 && !ruta.star) ruta.star = { x: (0.1 + Math.random() * 0.4) * asp, y: 0.22 + Math.random() * 0.14, t: 0.001 };
   if (ruta.star) { ruta.star.t += dt / (per * 1.6) * go; if (ruta.star.t >= 1) ruta.star = null; }
@@ -15785,7 +15823,7 @@ function drawRuta(dt) {
   // el vidrio en el túnel: deja de llover, pero las gotas que ya traía se quedan (casi quietas) y solo se van donde pasa la plumilla; al salir se moja otra vez
   { const in_ = ruta.ins > 0.5; ruta.wet = (ruta.wet ?? 1) + ((in_ ? 0.6 : 1) - (ruta.wet ?? 1)) * (1 - Math.pow(in_ ? 0.93 : 0.12, dt)); ruta.fan = (ruta.fan ?? 1) + ((in_ ? 0.06 : 1) - (ruta.fan ?? 1)) * (1 - Math.pow(in_ ? 0.72 : 0.12, dt)); ruta.dt_ = ((ruta.dt_ ?? time) + dt * musicGate * (1 - 0.88 * ruta.ins)) % 1000;
     gl.uniform1f(p.u.uWet, A.rain * ruta.wet); gl.uniform1f(p.u.uFan, ruta.fan); gl.uniform1f(p.u.uDT, ruta.dt_); } gl.uniform1f(p.u.uExpo, ruta.expo);
-  gl.uniform4fv(p.u['uOn[0]'], ruta.on); rutaTrees(gl, p.u, ruta.dist % 13440, curve, cw / ch, hz, AT.env[1]);
+  gl.uniform4fv(p.u['uOn[0]'], ruta.on); rutaTrees(gl, p.u, ruta.dist % 13440, curve, cw / ch, hz, AT.env[1], AT.sfl);
   if (!ruta.treeTex) { ruta.treeTex = gl.createTexture(); glUpload(ruta.treeTex, ruta.treeAtlas || rutaTreeAtlas()); }
   gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, ruta.treeTex); gl.uniform1i(p.u.uTreeTex, 6); gl.activeTexture(gl.TEXTURE0);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);
@@ -15817,7 +15855,7 @@ function drawRuta(dt) {
     ctx.fillStyle = '#16171c'; ctx.beginPath(); ctx.roundRect(-10 * k, -16 * k, 22 * k, 32 * k, 5 * k); ctx.fill(); ctx.strokeStyle = 'rgba(170,176,192,.4)'; ctx.lineWidth = 1.3 * k; ctx.stroke();
     ctx.restore();
     ctx.fillStyle = '#0b0c10'; ctx.beginPath(); ctx.arc(Lo.pivX, Lo.pivY, 19 * k, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(170,176,192,.35)'; ctx.lineWidth = 1.5 * k; ctx.stroke(); }
-  if (ruta.pet.length && ruta.ins < 0.5) { const pk_ = [rgba(A.pink.map(v => Math.min(255, v * 270)), 1), rgba(A.sun ? [255, 176, 92] : [255, 226, 236], 1), rgba(mix(0.4), 1)]; if (AT.env[0]) pk_.fill('#f6faff'); if (AT.env[1]) pk_.fill('#f0c68c'); ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, yv); ctx.clip();
+  if (ruta.pet.length && ruta.ins < 0.5) { const pk_ = [rgba(A.pink.map(v => Math.min(255, v * 270)), 1), rgba(A.sun ? [255, 176, 92] : [255, 226, 236], 1), rgba(mix(0.4), 1)]; if (AT.env[0]) pk_.fill('#f6faff'); if (AT.env[1]) pk_.fill('#f0c68c'); if (AT.sfl) { pk_[0] = '#ffc21f'; pk_[1] = '#ffdf6e'; pk_[2] = '#f79a12'; } ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, yv); ctx.clip();
     for (const p of ruta.pet) { const k = 0.55 * H / p.z, X = W / 2 + (p.x + curve * p.z * p.z) * k, Y = H * (1 - hz) + (1.25 - p.y) * k, r = p.s * k; ctx.globalAlpha = Math.min(1, (36 - p.z) / 8) * 0.95; ctx.fillStyle = pk_[p.c * 3 | 0]; ctx.beginPath(); ctx.ellipse(X, Y, r, r * (0.35 + 0.3 * Math.abs(Math.cos(p.r))), p.r, 0, 6.2832); ctx.fill(); }
     ctx.restore(); }
   // (arriba la cabina es casi toda transparente: se copian solo el techo con el retrovisor, los parales y el tablero)
