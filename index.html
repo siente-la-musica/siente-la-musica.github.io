@@ -766,6 +766,7 @@
         <button data-mode="ruta">Ruta</button>
         <button data-mode="playa">Playa</button>
         <button data-mode="tren">Tren</button>
+        <button data-mode="medusas">Medusas</button>
         <button data-mode="autopista">Autopista</button>
         <button data-mode="light">Luz</button>
         <button data-mode="lago">Lago</button>
@@ -887,7 +888,7 @@
         <div class="seg" role="group" aria-label="Color del estrobo"><button data-strobe="bw">Blanco y negro</button><button data-strobe="lime">Lima</button><button data-strobe="palette">Paleta</button></div>
       </div>
       <a class="tt-link" href="https://www.tiktok.com/@sientelamusicaco" target="_blank" rel="noopener"><span class="tt-dot"></span><span>Síguenos en TikTok <small>@sientelamusicaco · canciones que se ven</small></span><span aria-hidden="true">↗</span></a>
-      <div id="verNote" style="text-align:center;font-size:11px;opacity:.5;margin-top:8px">Versión 384</div>
+      <div id="verNote" style="text-align:center;font-size:11px;opacity:.5;margin-top:8px">Versión 385</div>
     </div>
   </div>
   <div class="group">
@@ -1194,7 +1195,7 @@ document.getElementById('introSp').onclick = e => { e.stopPropagation(); documen
 // en el celular no se puede oír el audio de otras apps: ahí lo principal es conectar Spotify
 // en un celular o tableta (pantalla táctil sin ratón) no se puede capturar el audio del equipo: Spotify va primero y el micrófono como alternativa
 if ((matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches) || !('getDisplayMedia' in (navigator.mediaDevices || {}))) { document.getElementById('introAudio').hidden = true; document.getElementById('introSp').classList.add('main'); document.getElementById('introHint').hidden = true; document.getElementById('introMic').hidden = false; }
-{ const CATS = { esc: ['navidad', 'ruta', 'playa', 'tren', 'autopista', 'light', 'lago', 'fiordo', 'dunas', 'mirador', 'aurora', 'mountains', 'rain', 'stars', 'clouds'],
+{ const CATS = { esc: ['navidad', 'ruta', 'playa', 'tren', 'medusas', 'autopista', 'light', 'lago', 'fiordo', 'dunas', 'mirador', 'aurora', 'mountains', 'rain', 'stars', 'clouds'],
     luz: ['anillo', 'arco', 'cuencos', 'vitral', 'bloques', 'lenses', 'disco', 'globes', 'icons', 'reeds', 'halos', 'beam', 'liquid', 'layers', 'portal', 'tunnel', 'pills', 'sphere', 'glass', 'bokeh', 'curtain', 'harp', 'eclipse', 'crystal'],
     por: ['cover', 'livecover', 'lyrics', 'artist', 'strobe', 'vinyl'] };
   const inCat = (m, c) => c === 'all' || (c === 'abs' ? !CATS.esc.includes(m) && !CATS.luz.includes(m) && !CATS.por.includes(m) : CATS[c].includes(m));
@@ -2784,7 +2785,7 @@ function makeCoverColor(img) {
 }
 function setBackdrop(canvasOrNull) { bgPrev = bgCur; bgCur = canvasOrNull; bgFade = 0; }
 // escenas que tapan toda la pantalla: el fondo de la portada debajo de ellas no se ve, así que no se pinta (salvo mientras se preparan)
-const OPAQUE = new Set(['playa', 'tren', 'autopista', 'dunas', 'mirador', 'dots', 'fire', 'aura', 'bloques', 'icons', 'liquid', 'pills', 'tubes', 'ciudad', 'fiordo', 'cuencos', 'cats', 'vitral', 'globes', 'tunnel', 'strobe', 'ruta', 'lago', 'arco', 'bust', 'harp', 'sphere', 'disco', 'portal', 'navidad', 'light', 'aurora', 'puffs', 'eclipse', 'crystal', 'magnet', 'lenses', 'reeds', 'layers', 'beam']);
+const OPAQUE = new Set(['playa', 'tren', 'medusas', 'autopista', 'dunas', 'mirador', 'dots', 'fire', 'aura', 'bloques', 'icons', 'liquid', 'pills', 'tubes', 'ciudad', 'fiordo', 'cuencos', 'cats', 'vitral', 'globes', 'tunnel', 'strobe', 'ruta', 'lago', 'arco', 'bust', 'harp', 'sphere', 'disco', 'portal', 'navidad', 'light', 'aurora', 'puffs', 'eclipse', 'crystal', 'magnet', 'lenses', 'reeds', 'layers', 'beam']);
 function drawBackdrop(dt, boost = 1) {
   if (OPAQUE.has(state.mode) && GLX.ok && render.ok === state.mode) { bgFade = Math.min(1, bgFade + dt / 1.6); if (bgFade >= 1) bgPrev = null; return; }
   if (state.liveBg && state.coverBg) {
@@ -4654,6 +4655,7 @@ function drawRecOverlay() { const time = ltime;
     if (state.mode === 'ruta') { yV = 0.33; yH = 0.24; }
     if (state.mode === 'ciudad') { yV = 0.36; yH = 0.3; }   // la letra en el cielo, sobre las nubes (la ciudad queda libre abajo)
     if (state.mode === 'lago') { yV = 0.34; yH = 0.9; }   // en vertical, en el cielo despejado (abajo la tapaba TikTok y más arriba, la barca)
+    if (state.mode === 'medusas') { yV = 0.76; yH = 0.88; }   // abajo, sobre la punta de los tentáculos: la campana queda libre
     if (state.mode === 'tren') { yV = 0.27; yH = 0.24; }   // en el cielo, sobre el horizonte
     if (state.mode === 'playa') { yV = 0.34; yH = 0.24; }   // en el cielo: abajo, las olas y las huellas quedan libres
     if (state.mode === 'mirador') { yV = 0.4; yH = 0.87; }   // en vertical, en el cielo, sobre el horizonte (no sobre la persona)   // la letra sobre el lomo oscuro de la colina, bajo la persona: el cielo queda libre
@@ -5488,7 +5490,7 @@ const GLX = { gl: null, c: null, ok: null, quad: null };
 function glReset() {
   const owners = [() => aur, () => auto, () => bust, () => caps, () => cats, () => circ, () => colm, () => coral, () => crystal, () => disco, () => dots, () => ecl, () => fan, () => faro, () => fire,
     () => glb, () => harp, () => icn, () => iri, () => lago, () => lava, () => lens, () => mir, () => mosaic, () => nudo, () => orbs, () => puffs, () => ruta, () => sak, () => silk, () => sky, () => sph,
-    () => tubo, () => vid, () => vit, () => drops3, () => cover3d, () => covGL, () => foc, () => auraG, () => magG, () => milky, () => lk, () => fr3, () => pla, () => tre, () => win_, () => rib, () => curG, () => vit2, () => city, () => neo, () => pil, () => tun, () => portal, () => lay, () => liq, () => beam, () => halo, () => reed, ...Object.keys(PAI).map(k => () => PAI[k])];
+    () => tubo, () => vid, () => vit, () => drops3, () => cover3d, () => covGL, () => foc, () => auraG, () => magG, () => milky, () => lk, () => fr3, () => pla, () => tre, () => mdu, () => win_, () => rib, () => curG, () => vit2, () => city, () => neo, () => pil, () => tun, () => portal, () => lay, () => liq, () => beam, () => halo, () => reed, ...Object.keys(PAI).map(k => () => PAI[k])];
   const gone = v => v && typeof v === 'object' && (v instanceof WebGLTexture || v instanceof WebGLFramebuffer || v instanceof WebGLProgram || 'pr' in v || v.t instanceof WebGLTexture || v.f instanceof WebGLFramebuffer);
   for (const get of owners) { let o; try { o = get(); } catch (e) { continue; } if (!o || typeof o !== 'object') continue;
     for (const k of Object.keys(o)) if (gone(o[k])) o[k] = null; }
@@ -8107,6 +8109,93 @@ function drawTren(dt) {
   ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(GLX.c, 0, 0, W, H); bloom(GLX.c, (night ? 0.26 : 0.12) + 0.10 * P + 0.08 * T.open); ctx.restore();
 }
 
+// ================= Escena: Medusas =================
+// Medusas de luz en aguas profundas. La campana es una cúpula translúcida de verdad (se ven su cara de adelante, la de atrás y lo
+// que lleva adentro). El bombo la contrae y la impulsa; cada tentáculo y cada luz del borde es un sonido; la voz mueve y enciende
+// los velos; los platillos avivan el plancton y, en el coro, sube todo un grupo desde el fondo.
+const mdu = { prog: null, b: 0, rt: 2, go: 0, open: 0.3, n: 0, ws: 9, wa: 0, nt: 0, hi: 0, vo: 0, gr: 0, bd: new Float32Array(8), a: new Float32Array(36), c: new Float32Array(36), l: null };
+function medusasSetup() {
+  mdu.prog = glProgram(`uniform vec2 uRes; uniform float uNight, uB, uOpen, uP, uHi, uVo, uNt, uGr, uY; uniform vec2 uW; uniform vec3 uTop, uMid, uBot, uC0, uC1, uC2; uniform vec4 uM[9], uN[9], uBd[2];
+    ${GLSL_NOISE}
+    float h1(float x) { return fract(sin(x * 127.1) * 43758.5453); }
+    float bd(float f) { int a = int(clamp(f, 0., 7.)); return uBd[a / 4][a - (a / 4) * 4]; }
+    // la piel de la campana en un punto: lat (0 el borde, 1 la punta), fi (la vuelta) y cuánto mira hacia nosotros
+    vec4 piel(float lat, float fi, float nz, float ro, vec3 ca, vec3 cb, float a, float se) {
+      float e = max(1. - abs(nz), 0.), ed = e * e * sqrt(e), k = fi / 6.2832, sr = max(ro, .05);
+      float v = n(vec2(cos(fi) * 2.2 + se, sin(fi) * 2.2 + lat * 2.4)), li = abs(fract(k * 16. + .5) - .5) / 16. * 6.2832 * sr, can = smoothstep(.016 + a, .004, li) * smoothstep(.0, .16, lat) * smoothstep(1., .72, lat) * min(1., .02 / a);
+      float bo = exp(-lat * 13.), ci = floor(k * 24.), pd = (fract(k * 24.) - .5) / 24. * 6.2832 * sr, lz = bd(mod(ci, 8.)), be = exp(-(pd * pd + (lat - .035) * (lat - .035) * .8) / (.0011 + a * a)) * min(1., .03 / a);
+      vec2 q = ro * vec2(cos(fi), sin(fi)); float qa = floor(k * 4.) * 1.5708 + .7854; vec2 qd = vec2(cos(qa), sin(qa)), qe = q - .30 * qd; float gd = length(qe * vec2(1.)) - .150, ab = smoothstep(-.10, .12, dot(qe, qd) + .03 * v), go = exp(-gd * gd / (.0012 + .0016 * v)) * ab * (.7 + .6 * v) + .30 * smoothstep(.04, -.14, gd) * (.4 + .6 * ab);   // los cuatro pétalos de adentro
+      vec3 c = mix(ca, cb, smoothstep(.15, .95, lat + (v - .5) * .5)); float al = .10 + .16 * v * (1. - lat * .4) + .74 * ed;
+      vec3 l = c * al * (.55 + .5 * uGr) + mix(ca, vec3(1.), .35) * (ed * .55 + bo * .42) + mix(cb, vec3(1.), .30) * can * (.20 + .35 * uNt) + mix(uC2, vec3(1.), .25) * go * (.26 + .50 * uGr) * smoothstep(.45, .85, lat + .2) + mix(uC2, vec3(1.), .5) * be * (.12 + 1.25 * lz);
+      return vec4(l, clamp(al * .62 + bo * .22 + go * .12, 0., .92)); }
+    void capa(inout vec3 col, vec4 c, float k) { col = col * (1. - c.a * k) + c.rgb * k; }
+    void main() {
+      float asp = uRes.x / uRes.y, px = 1.3 / uRes.y; vec2 uv = vec2((vUv.x - .5) * asp, vUv.y);
+      // el agua: claridad arriba, hondura abajo, y rayos de luz que respiran con el sonido
+      vec3 col = mix(uBot, uMid, smoothstep(-.05, .62, uv.y)); col = mix(col, uTop, smoothstep(.45, 1.12, uv.y));
+      { vec2 r = uv - vec2(-.18, 1.35); float an = atan(r.x, -r.y), ra = n(vec2(an * 7. + uB * .035, 2.)) * .62 + n(vec2(an * 17. - uB * .05, 7.)) * .38; col += mix(uTop, vec3(.8, .95, 1.), .35) * smoothstep(.44, .82, ra) * exp(-length(r) * 1.15) * (.42 + .55 * uOpen + .30 * bd(floor(clamp(an * 5. + 4., 0., 7.)))) * mix(.8, 1., uNight); }
+      col *= .90 + .20 * n(vec2(uv.x * 1.6 + uB * .02, uv.y * 2.4 - uY * .5));
+      // plancton: motas que quedan atrás a medida que subimos
+      for (int l = 0; l < 3; l++) { float k = float(l), sc = 9. + k * 9.; vec2 q = vec2(uv.x + .02 * sin(uB * .4 + k * 2.), uv.y + uY * (.62 - .17 * k)) * sc + k * 17., g = floor(q), o = q - g - .5 - (vec2(h(g + 3.), h(g + 8.)) - .5) * .7; float r = h(g), s = .035 + .05 * h(g + 5.); if (r > .60) col += mix(uC1, vec3(.85, 1., 1.), .55) * smoothstep(s + 1.5 * sc * px, 0., length(o)) * (.10 + .20 * r + .9 * uHi * step(.8, h(g + floor(uB * 2.) * 7.))) * (1. - k * .22); }
+      // las medusas, de lejos a cerca
+      for (int i = 0; i < 9; i++) { vec4 M = uM[i], N = uN[i]; if (N.z < .01) continue; float R = M.z, se = N.w; vec2 d = uv - M.xy; if (abs(d.x) > R * 2.6 || d.y > R * 1.9 || d.y < -R * 4.9) continue;
+        float cr = cos(M.w), sr = sin(M.w); vec2 p = vec2(cr * d.x + sr * d.y, -sr * d.x + cr * d.y) / R; float lej = smoothstep(.13, .045, R), a = px / R + lej * .045, c = N.x, w = mix(1.0, .74, c), hh = mix(.70, .92, c), cut = mix(-.04, -.34, c), ti = .42 + .26 * sin(uB * .11 + se * 5.), ct = cos(ti), st = sin(ti), vis = N.z;
+        vec3 ca = mix(uC0, uC1, N.y), cb = mix(uC1, uC2, N.y);
+        col += ca * exp(-dot(p * vec2(1., 1.15), p * vec2(1., 1.15)) * .85) * (.10 + .20 * uGr + .14 * c) * vis * mix(1., .6, lej);   // la luz que deja en el agua
+        float iw = 1. / (w * w), ih = 1. / (hh * hh), A = st * st * ih + ct * ct * iw, B = p.y * st * ct * (iw - ih), C = p.x * p.x * iw + p.y * p.y * (ct * ct * ih + st * st * iw) - 1., D = B * B - A * C, sq = sqrt(max(D, 0.)), in_ = smoothstep(0., a * 3.2, D);
+        vec4 F = vec4(0.), T = vec4(0.);
+        if (D > 0.) for (int s = 0; s < 2; s++) { float z = (-B + (s == 0 ? sq : -sq)) / A, Y = p.y * ct - z * st, Z = p.y * st + z * ct, y = Y / hh, fi = atan(p.x, Z) + 3.14159, lc = cut + .030 * cos(fi * 16.) * (1. - c * .5), m = smoothstep(-a, a, y - lc); if (m <= 0.) continue;
+          vec3 nn = normalize(vec3(p.x * iw, Y * ih, Z * iw)); float nz = -nn.y * st + nn.z * ct; vec4 k = piel(clamp((y - lc) / (1. - cut), 0., 1.), fi, nz, sqrt(max(1. - y * y, 0.)), ca, cb, a, se); k *= m * in_; if (s == 0) T = k; else F = k; }
+        capa(col, T, vis * .72);
+        // los velos: cintas anchas y rizadas que cuelgan del centro y siguen la voz
+        if (p.y < .32) for (int j = 0; j < 4; j++) { float fj = float(j), s = .22 - p.y, L = 2.5 + .7 * h1(fj + se * 9.) + .4 * uVo; if (s < 0. || s > L) break; float u = s / L, wv = sin(s * 2.1 - uB * 1.5708 + fj * 1.7 + se * 3.) * (.05 + .16 * u) * (1. + .7 * uVo), x = p.x - (fj - 1.5) * .13 * (1. + .8 * u) * w - wv - .10 * u * u * sin(uB * .20 + se * 4.) * 3.;
+          float ru = .5 * sin(s * 11. - uB * 1.5708 * 2. + fj * 2.3) + .5 * sin(s * 19. + fj * 5. + uB * .8), wi = (.055 + .085 * sin(3.1416 * pow(u, .55))) * (1. - u * .55) * (1. + .30 * ru), wa = max(wi, a * 1.2), q = x / wa, m = smoothstep(1. + a / wa, 1. - a / wa, abs(q)) * min(1., wi / wa); if (m <= 0.) continue;
+          float pl = .5 + .5 * sin(q * 3.6 + ru * 2.6 + s * 5.), fo = smoothstep(0., .14, u) * smoothstep(1., .55, u), ej = min(pow(abs(q), 5.), 1.) * smoothstep(1.4, .4, a / wi); vec3 vc = mix(cb, ca, u) * (.20 + .34 * pl) + mix(uC2, vec3(1.), .45) * ej * .42; float al = (.16 + .30 * pl + .30 * ej) * fo * m; capa(col, vec4(vc * (.65 + .9 * uVo + .3 * uGr) * fo * m, al * .55), vis * mix(1., .7, lej)); }
+        // los tentáculos: hilos que salen del borde; cada uno es un sonido y el bombo les baja una gota de luz
+        for (int j = 0; j < 14; j++) { float fj = float(j), an = (fj + .5) / 14. * 6.2832 + uB * .04, bx = w * .97 * sin(an) * sqrt(1. - cut * cut), by = cut * hh * ct + w * cos(an) * st * .95, s = by - p.y, L = 2.3 + 1.9 * h1(fj * 3.1 + se * 7.); if (s < 0. || s > L) continue; float u = s / L; if (abs(p.x - bx * (1. - .22 * smoothstep(0., 1.4, s))) > .46 + .070 * s + .03 * s * s + .30 * u * u) continue; float lv = bd(mod(fj * 3., 8.)), am = .035 * s + .055 * s * s * .5, fz = s * 2.4 - uB * 1.5708 + fj * .9 + se * 6.;
+          float x = bx * (1. - .22 * smoothstep(0., 1.4, s)) + am * sin(fz) + .022 * sin(s * 7. - uB * 3.1416 + fj) * s * (.4 + lv) + .30 * u * u * sin(uB * .20 + se * 4.), dx = am * 2.4 * cos(fz), di = abs(p.x - x) / sqrt(1. + dx * dx), g = .0085 * (1.25 - u), m = smoothstep(g + a, max(g - a, 0.), di) * min(1., 2.2 * g / a), fo = pow(1. - u, .7) * smoothstep(0., .05, s);
+          float go = exp(-pow((s - uW.x - h1(fj) * .25) / .16, 2.)) * uW.y; vec3 tc = mix(ca, uC2, h1(fj + 3.)); col += (mix(tc, vec3(1.), .30) * m * (.20 + .80 * lv + 1.3 * go) + tc * exp(-di * 15.) * (.035 + .22 * lv + .55 * go)) * fo * vis * mix(1., .55, lej); }
+        capa(col, F, vis);
+        col += mix(uC2, vec3(1.), .3) * exp(-dot(p - vec2(0., .16), p - vec2(0., .16)) * 9.) * (.05 + .30 * uGr + .18 * uP) * vis;   // el corazón de luz
+      }
+      vec2 vg = vUv - .5; col *= 1. - .55 * dot(vg, vg); col = col / (1. + .16 * max(max(col.r, col.g), col.b)); o = vec4(max(col, 0.) + (h(gl_FragCoord.xy) - .5) / 255., 1.);
+    }`);
+}
+function drawMedusas(dt) {
+  if (!glInit()) { drawInfinity(dt); return; }
+  if (!mdu.prog) medusasSetup();
+  const T = mdu, night = state.theme === 'dark', gl = GLX.gl, p = T.prog, vertical = W < H, asp = W / H, nf = state.noFlash ? 0.45 : 1; void p.u;
+  { let tg = 1 / Math.max(0.25, Math.min(1.2, tempo.period || 0.5)); while (tg < 1.1) tg *= 2; while (tg > 2.4) tg /= 2; for (const c of [tg / 2, tg * 2]) if (c >= 0.95 && c <= 2.8 && Math.abs(Math.log(c / T.rt)) < Math.abs(Math.log(tg / T.rt))) tg = c; T.rt += (tg - T.rt) * (1 - Math.pow(0.85, dt)); }
+  T.act = audible ? 2 : Math.max(0, (T.act || 0) - dt); T.go += ((T.act > 0 ? 1 : 0) - T.go) * (1 - Math.pow(0.05, dt)); if (T.act <= 0 && T.go < 0.006) T.go = 0;
+  const db = dt * T.rt * T.go; T.b += db; const op = Math.max(0, Math.min(1, (dynL - 0.42) / 0.45)); T.open += ((audible ? op : 0.3) - T.open) * (1 - Math.pow(op > T.open ? 0.22 : 0.5, dt));
+  if (pulse.on) { T.n++; T.ws = 0; T.wa = 0.55 + 0.6 * pulse.k; } T.ws += db * 3.4; T.wa *= Math.pow(0.45, db);
+  { const n_ = attHit(12, 44); T.nt = Math.max(T.nt * Math.pow(0.12, dt), Math.min(1.2, n_ * 1.1)); if (pulse.hit) T.nt = Math.min(1.2, T.nt + 0.5 * pulse.w); }
+  for (let i = 0; i < 8; i++) { const v = Math.min(1, bandX(Math.floor(i * BANDS / 8), Math.floor((i + 1) * BANDS / 8)) * 1.15) * musicGate; T.bd[i] += (v - T.bd[i]) * (1 - Math.pow(v > T.bd[i] ? 0.0001 : 0.03, dt)); }
+  const f = (k, v, a, b) => { T[k] += (v - T[k]) * (1 - Math.pow(v > T[k] ? a : b, dt)); }; f('hi', bandX(40, BANDS) * musicGate, 0.0005, 0.05); f('vo', Math.min(1, voice * 1.4) * musicGate, 0.01, 0.12); f('gr', Math.min(1.1, bandX(0, 12) * 1.1) * musicGate, 0.0001, 0.05);
+  // cada medusa: la grande va al frente; las demás, a distintas distancias. x, y (en altos de pantalla), tamaño, semilla
+  if (!T.l) T.l = [[0, 0.62, 0.160, 0.13, 0], [-0.62, 0.78, 0.100, 0.47, 1], [0.66, 0.46, 0.112, 0.81, 2], [-0.44, 0.30, 0.060, 0.29, 1], [0.42, 0.92, 0.054, 0.63, 2], [-0.90, 0.40, 0.078, 0.93, 2], [0.94, 0.88, 0.070, 0.37, 1], [0.50, 0.12, 0.042, 0.71, 2], [-0.34, 1.05, 0.036, 0.19, 1]].map(([x, y, r, s, g]) => ({ x, y, r, s, g, c: 0, cv: 0, v: 0, on: 0 }));
+  T.sube = (T.sube || 0) + db * (0.018 + 0.030 * T.open);
+  T.l.forEach((m, i) => {
+    // la contracción: el bombo la cierra de golpe y se vuelve a abrir despacio (las de atrás, turnándose)
+    if (pulse.on && (m.g === 0 || (T.n + m.g) % 2 === 0)) { m.cv += (8.5 + 5 * pulse.k) * (m.g ? 0.9 : 1); m.v += (0.16 + 0.16 * pulse.k) * (m.g ? 0.8 : 0.62); }
+    m.cv += (-(m.c - 0.12 - 0.05 * Math.sin(T.b * Math.PI / 4 + m.s * 9)) * 46 - m.cv * 8.5) * dt; m.c = Math.max(-0.12, Math.min(1.05, m.c + m.cv * dt)); m.v *= Math.pow(0.10, dt);
+    if (m.g === 0) { m.dy = (m.dy || 0) + (m.v - 0.09 * T.go - (m.dy || 0) * 1.7) * dt; } else { m.y += (m.v * 0.55 + 0.006 * T.rt * T.go) * dt * (0.5 + m.r * 7); if (m.y > 1.12 + m.r * 5) { m.y = -m.r * 2.2; m.on = 0; } }
+    const quiere = i < 3 ? 1 : Math.max(0, Math.min(1, (T.open - 0.26 - i * 0.035) * 4.5)); m.on += (quiere - m.on) * (1 - Math.pow(0.35, dt));
+    const wx = vertical ? 0.62 : 1, va = Math.sin(T.b * 0.16 + m.s * 12), sc = (vertical ? 0.90 : 1) * (m.g === 0 ? 1 + 0.10 * T.open : 1), j = i * 4;
+    T.a[j] = m.x * asp * (vertical ? 0.72 : 0.62) * (vertical ? 1.15 : 1) + va * (m.g === 0 ? 0.045 * wx : 0.03) ; T.a[j + 1] = m.g === 0 ? 0.655 + (m.dy || 0) + 0.012 * Math.sin(T.b * 0.31) : m.y; T.a[j + 2] = m.r * sc; T.a[j + 3] = -0.20 * Math.cos(T.b * 0.16 + m.s * 12) - (m.g === 0 ? 0 : 0.12 * Math.sin(m.s * 40));
+    T.c[j] = m.c; T.c[j + 1] = m.g === 0 ? 0.12 : (m.s * 7.3) % 1; T.c[j + 2] = m.on * (m.g === 0 ? 1 : 0.55 + 0.45 * Math.min(1, m.r / 0.09)); T.c[j + 3] = m.s; });
+  // de lejos a cerca
+  if (!T.or) { T.or = T.l.map((m, i) => i).sort((a, b) => T.l[a].r - T.l[b].r); T.a2 = new Float32Array(36); T.c2 = new Float32Array(36); } T.or.forEach((i, k) => { for (let q = 0; q < 4; q++) { T.a2[k * 4 + q] = T.a[i * 4 + q]; T.c2[k * 4 + q] = T.c[i * 4 + q]; } });
+  const tono = (c, l, a, b) => { const [h_, s_] = hexToHsl(rgbToHex(...c.map(Math.round))); return hexToRgb(hsl(h_, Math.max(a, Math.min(b, s_)), l)).map(v => v / 255); }, bl = (a, b, k) => a.map((v, j) => v * (1 - k) + b[j] * k);
+  const U = night ? { top: bl([0.045, 0.190, 0.330], tono(RGB[1], 22, 45, 80), 0.22), mid: bl([0.012, 0.055, 0.135], tono(RGB[1], 9, 45, 80), 0.22), bot: [0.004, 0.012, 0.040] } : { top: bl([0.62, 0.86, 0.92], tono(RGB[1], 74, 40, 70), 0.20), mid: bl([0.22, 0.52, 0.70], tono(RGB[1], 46, 40, 65), 0.20), bot: bl([0.10, 0.25, 0.48], tono(RGB[2], 28, 40, 65), 0.20) };
+  const [cw, ch] = glCanvas(0.85), P = Math.max(0, pulse.x) * nf * musicGate, u = p.u;
+  gl.useProgram(p.pr); gl.uniform2f(u.texel, 1 / cw, 1 / ch); gl.uniform2f(u.uRes, cw, ch); gl.uniform1f(u.uNight, night ? 1 : 0); gl.uniform1f(u.uB, T.b % 4000); gl.uniform1f(u.uOpen, T.open * (0.4 + 0.6 * musicGate)); gl.uniform1f(u.uP, P); gl.uniform1f(u.uHi, T.hi); gl.uniform1f(u.uVo, T.vo); gl.uniform1f(u.uNt, T.nt * musicGate); gl.uniform1f(u.uGr, T.gr * (0.7 + 0.3 * nf)); gl.uniform1f(u.uY, T.sube % 400);
+  gl.uniform2f(u.uW, T.ws, T.wa * musicGate * nf); gl.uniform3fv(u.uTop, U.top); gl.uniform3fv(u.uMid, U.mid); gl.uniform3fv(u.uBot, U.bot); gl.uniform3fv(u.uC0, tono(RGB[0], 60, 60, 92)); gl.uniform3fv(u.uC1, tono(RGB[1], 62, 60, 92)); gl.uniform3fv(u.uC2, tono(RGB[2], 66, 60, 95));
+  gl.uniform4fv(u['uM[0]'], T.a2); gl.uniform4fv(u['uN[0]'], T.c2); gl.uniform4fv(u['uBd[0]'], T.bd);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch); gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(GLX.c, 0, 0, W, H); bloom(GLX.c, (night ? 0.26 : 0.10) + 0.10 * P + 0.08 * T.open); ctx.restore();
+}
+
 // ================= Escena: Luz (faro pintado, en 3D) =================
 // Un faro de piedra en lo alto de un acantilado, junto al mar, de noche (o a la hora dorada), como un fondo pintado a
 // mano: el acantilado con rocas y pasto, olas que rompen con espuma en la base, el mar que refleja la luna con su camino
@@ -9834,8 +9923,8 @@ function glCoverBind(p, unit = 5) {
 // al grabar: si el equipo no llega a 30 cuadros por segundo, las capas de luz suave (que no tienen bordes nítidos)
 // se calculan algo más pequeñas; el texto, la letra y lo dibujado a mano siguen a resolución completa
 let recGL = 1, recSlow = 0, recFast = 0, recDropped = false;
-const REC_SHARP = new Set(['playa', 'tren', 'cuencos', 'anillo', 'arco', 'fiordo', 'dunas', 'lago', 'ruta', 'autopista', 'light', 'aurora', 'mirador', 'disco', 'vitral', 'bloques', 'lenses', 'globes', 'reeds', 'icons', 'tubos', 'circles']);
-const REC_HEAVY = new Set(['playa', 'tren', 'fiordo', 'ciudad', 'ruta', 'lago', 'autopista', 'aurora', 'light', 'mirador', 'disco', 'bust', 'tubes', 'bokeh', 'fluid', 'eclipse']);
+const REC_SHARP = new Set(['playa', 'tren', 'medusas', 'cuencos', 'anillo', 'arco', 'fiordo', 'dunas', 'lago', 'ruta', 'autopista', 'light', 'aurora', 'mirador', 'disco', 'vitral', 'bloques', 'lenses', 'globes', 'reeds', 'icons', 'tubos', 'circles']);
+const REC_HEAVY = new Set(['playa', 'tren', 'medusas', 'fiordo', 'ciudad', 'ruta', 'lago', 'autopista', 'aurora', 'light', 'mirador', 'disco', 'bust', 'tubes', 'bokeh', 'fluid', 'eclipse']);
 function recPerf(ms, dt) {
   if (!recording) { recGL = 1; recSlow = recFast = 0; recDropped = false; return; }
   const budget = 1000 / recFps;   // lo que puede tardar un cuadro para no retrasar el siguiente
@@ -16679,7 +16768,7 @@ function drawAuto(dt) {
   ctx.restore();
 }
 
-const scenes = { bloques: drawBloques, ciudad: drawCity, pills: drawPills, tunnel: drawTunnel, portal: drawPortal, layers: drawLayers, liquid: drawLiquid, beam: drawBeam, halos: drawHalos, reeds: drawReeds, navidad: drawNavidad, fiordo: drawFiordo, dunas: drawDunas, anillo: drawAnillo, arco: drawArco, cuencos: drawPuntosSuave, lago: drawLago3D, mirador: drawMirador, aurora: drawAurora, autopista: drawAuto, ruta: drawRuta, playa: drawPlaya, tren: drawTren, circles: drawCircles, tubos: drawTubos, gallery: drawGallery, pixels: drawPixels, corales: drawCorales, nudo: drawNudo, iris: drawIris, vidrios: drawVidrios, disco: drawDisco, icons: drawIcons, columns: drawColumns, traces: drawTraces, fan: drawFan, globes: drawGlobes, vitral: drawVitral, lenses: drawLenses, sphere: drawSphere, capsules: drawCapsules, livecover: drawLiveCover, loop: drawLoop, comet: drawComet, silk: drawSilk, crystal: drawCrystal, fire: drawFire, paint: drawPaint, harp: drawHarp, eclipse: drawEclipse, orbs: drawDrops, curtain: drawCurtain, cats: drawCats, bust: drawBust, puffs: drawPuffs, dots: drawSakura, lava: drawLava, glass: drawGlass, tubes: drawTubes, tiles: drawTilesMosaic, vinyl: drawVinyl, stars: drawStars, magnet: drawMagnet, cover: drawCover, fluid: drawFluid, light: drawLuz3D, rain: drawRain, strobe: drawStrobe, artist: drawArtistScene, flowers: drawFlowers, clouds: drawClouds, lyrics: drawLyricsScene, bars: drawBars, mountains: drawMountains, ink: drawInk, bokeh: drawBokeh, aura: drawAura, infinity: drawInfinity };
+const scenes = { bloques: drawBloques, ciudad: drawCity, pills: drawPills, tunnel: drawTunnel, portal: drawPortal, layers: drawLayers, liquid: drawLiquid, beam: drawBeam, halos: drawHalos, reeds: drawReeds, navidad: drawNavidad, fiordo: drawFiordo, dunas: drawDunas, anillo: drawAnillo, arco: drawArco, cuencos: drawPuntosSuave, lago: drawLago3D, mirador: drawMirador, aurora: drawAurora, autopista: drawAuto, ruta: drawRuta, playa: drawPlaya, tren: drawTren, medusas: drawMedusas, circles: drawCircles, tubos: drawTubos, gallery: drawGallery, pixels: drawPixels, corales: drawCorales, nudo: drawNudo, iris: drawIris, vidrios: drawVidrios, disco: drawDisco, icons: drawIcons, columns: drawColumns, traces: drawTraces, fan: drawFan, globes: drawGlobes, vitral: drawVitral, lenses: drawLenses, sphere: drawSphere, capsules: drawCapsules, livecover: drawLiveCover, loop: drawLoop, comet: drawComet, silk: drawSilk, crystal: drawCrystal, fire: drawFire, paint: drawPaint, harp: drawHarp, eclipse: drawEclipse, orbs: drawDrops, curtain: drawCurtain, cats: drawCats, bust: drawBust, puffs: drawPuffs, dots: drawSakura, lava: drawLava, glass: drawGlass, tubes: drawTubes, tiles: drawTilesMosaic, vinyl: drawVinyl, stars: drawStars, magnet: drawMagnet, cover: drawCover, fluid: drawFluid, light: drawLuz3D, rain: drawRain, strobe: drawStrobe, artist: drawArtistScene, flowers: drawFlowers, clouds: drawClouds, lyrics: drawLyricsScene, bars: drawBars, mountains: drawMountains, ink: drawInk, bokeh: drawBokeh, aura: drawAura, infinity: drawInfinity };
 let last = performance.now();
 // Ruido muy leve encima de todo: evita las "bandas" que se ven en los degradados
 // oscuros de las pantallas de 8 bits y hace que se vean continuos.
