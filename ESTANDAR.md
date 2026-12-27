@@ -122,5 +122,8 @@ Pruebas (se hacen y se informan con su resultado):
 
 - Auditorías medidas con cuadros y video reales, en vertical y horizontal, en modo oscuro y claro.
 - Comparar con las referencias del usuario. Mejorar antes de quitar. No repetir errores.
+- **Que abra rápido en Windows**: ahí el navegador traduce cada programa 3D con el compilador de Direct3D, y el tiempo crece más
+  rápido que el tamaño (Ruta llegó a 33 s y no abría). Un programa nuevo debe prepararse en menos de 8 s medidos con ese compilador;
+  si pesa más, se parte en etapas o variantes.
 - Verificar antes de publicar; informar con honestidad lo que falta.
 - Subir la versión en cada publicación (`sw.js` y «Versión N»).
