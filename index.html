@@ -875,7 +875,7 @@
       <div class="row-set" id="installRow" hidden><span>Instalar como app <small id="installNote">Ábrela desde el escritorio o la pantalla de inicio, sin barra del navegador</small></span> <button class="primary keep" id="btnInstall">Instalar</button></div>
       <div class="set-sec">Escenas</div>
       <div class="row-set"><span>Ambiente de la Ruta <small>El modo del carro: en Auto sigue el tema (de noche, noche lluviosa; de día, atardecer)</small></span>
-        <div class="seg" role="group" aria-label="Ambiente de la Ruta" style="flex-wrap:wrap"><button data-ruta="auto">Auto</button><button data-ruta="dia">Día</button><button data-ruta="tarde">Atardecer</button><button data-ruta="noche">Noche</button><button data-ruta="lluvia">Lluvia</button><button data-ruta="nochell">Noche lluviosa</button><button data-ruta="amanecer">Amanecer</button><button data-ruta="nieve">Nieve</button><button data-ruta="desierto">Desierto</button><button data-ruta="aurora">Aurora</button><button data-ruta="girasol">Girasoles</button><button data-ruta="luci">Luciérnagas</button></div>
+        <div class="seg" role="group" aria-label="Ambiente de la Ruta" style="flex-wrap:wrap"><button data-ruta="auto">Auto</button><button data-ruta="dia">Día</button><button data-ruta="nublado">Nublado</button><button data-ruta="tarde">Atardecer</button><button data-ruta="noche">Noche</button><button data-ruta="lluvia">Lluvia</button><button data-ruta="nochell">Noche lluviosa</button><button data-ruta="amanecer">Amanecer</button><button data-ruta="nieve">Nieve</button><button data-ruta="desierto">Desierto</button><button data-ruta="aurora">Aurora</button><button data-ruta="girasol">Girasoles</button><button data-ruta="luci">Luciérnagas</button></div>
       </div>
       <div class="row-set"><span>Ambiente de la Navidad <small>La hora del día en la habitación: en Auto sigue el tema (de día, tarde; de noche, noche)</small></span>
         <div class="seg" role="group" aria-label="Ambiente de la Navidad" style="flex-wrap:wrap"><button data-nav="auto">Auto</button><button data-nav="dia">Mañana</button><button data-nav="tarde">Tarde</button><button data-nav="noche">Noche</button></div>
@@ -887,7 +887,7 @@
         <div class="seg" role="group" aria-label="Color del estrobo"><button data-strobe="bw">Blanco y negro</button><button data-strobe="lime">Lima</button><button data-strobe="palette">Paleta</button></div>
       </div>
       <a class="tt-link" href="https://www.tiktok.com/@sientelamusicaco" target="_blank" rel="noopener"><span class="tt-dot"></span><span>Síguenos en TikTok <small>@sientelamusicaco · canciones que se ven</small></span><span aria-hidden="true">↗</span></a>
-      <div id="verNote" style="text-align:center;font-size:11px;opacity:.5;margin-top:8px">Versión 383</div>
+      <div id="verNote" style="text-align:center;font-size:11px;opacity:.5;margin-top:8px">Versión 384</div>
     </div>
   </div>
   <div class="group">
@@ -15264,11 +15264,12 @@ const RUTA_AMB = {
   // sfl: campo de girasoles a los dos lados
   girasol: { top: [0.10, 0.36, 0.80], hor: [0.99, 0.90, 0.70], gnd: [0.34, 0.42, 0.13], tree: [0.10, 0.29, 0.12], cl0: [1, 0.98, 0.92], cl1: [0.72, 0.74, 0.88], cov: 0.53, night: 0, lamp: 0, sun: 0, rain: 0, city: 0, pink: [0.16, 0.36, 0.13], cum: 1, cab: 2.3, sfl: 1 },
   // luci: campo de pasto alto, de noche, con luciérnagas (usa el mismo terreno del campo de girasoles)
+  nublado: { top: [0.40, 0.48, 0.60], hor: [0.80, 0.84, 0.87], gnd: [0.21, 0.32, 0.18], tree: [0.085, 0.20, 0.125], cl0: [0.90, 0.92, 0.95], cl1: [0.52, 0.58, 0.68], cov: 0.30, night: 0, lamp: 0, sun: 0, rain: 0, city: 0, pink: [0.66, 0.43, 0.54], cum: 0.8, cab: 2.0, env: [0, 0, 0, 0.22], nub: 1 },   // cielo cubierto, sin lluvia; en el coro se abre y bajan rayos de luz
   luci:    { top: [0.016, 0.034, 0.088], hor: [0.070, 0.135, 0.205], gnd: [0.018, 0.036, 0.030], tree: [0.008, 0.018, 0.022], cl0: [0.085, 0.12, 0.19], cl1: [0.030, 0.045, 0.085], cov: 0.72, night: 0.88, lamp: 0, sun: 0, rain: 0, city: 0, pink: [0.02, 0.04, 0.035], cum: 0, cab: 1.05, sfl: 1, luci: 1 },
 };
 for (const k in RUTA_AMB) { const A = RUTA_AMB[k]; A.env = A.env || [0, 0, 0, 0]; A.snf = A.snf || 0; A.sfl = A.sfl || 0; }
 // en Auto, cada túnel sale a otro lugar (el orden alterna día y noche para que se note)
-const RUTA_VIAJE = ['tarde', 'aurora', 'dia', 'nochell', 'nieve', 'noche', 'desierto', 'lluvia', 'girasol', 'luci', 'amanecer'];
+const RUTA_VIAJE = ['tarde', 'aurora', 'dia', 'nublado', 'nochell', 'nieve', 'noche', 'desierto', 'lluvia', 'girasol', 'luci', 'amanecer'];
 // Cada ambiente tiene su propio programa, con solo lo que usa: en Windows, el programa con todo junto tardaba 33 s en prepararse
 // (medido con el traductor de Direct3D). Va en dos etapas: la 0 (lo que se ve al abrir, unos 4 a 8 s) y la 1, que se prepara
 // después sin que se note y suma el túnel, los carros de frente, las casas y los momentos del coro. A la vista son idénticas.
@@ -15278,6 +15279,7 @@ function rutaSetup(amb = rutaAmb(), e = GLX.par ? 0 : 1) {
   no(A.rain, 'uRain'); no(A.sun, 'uSun'); no(A.city, 'uCity'); no(A.env[0], 'uEnv.x'); no(A.env[1], 'uEnv.y'); no(A.env[2], 'uEnv.z'); no(A.env[3], 'uEnv.w'); no(A.snf, 'uSnF');
   const fs = `#define GIRA ${A.luci ? 2 : A.sfl ? 1 : 0}
     #define ETAPA ${e}
+    #define SOMBRA ${A.nub ? '.15' : '1.'}
     #define CASAS ${e && A.night >= 0.9 ? 1 : 0}
     uniform vec2 uRes, uPiv; uniform float uAp; uniform float uDist, uT, uNight, uLamp, uSun, uRain, uCity, uTail, uSway, uP, uHi, uWip, uGlow, uHz, uBob, uCov, uCut, uCum, uCurve, uRoll;
     uniform vec3 uTop, uHor, uGnd, uTree, uPink, uCl0, uCl1, uC0, uC1, uC2, uMel, uCarC; uniform vec4 uOn[3], uWp, uTr[18], uTs[18], uTun, uBd[2]; uniform vec3 uTw; uniform float uOpen, uAir, uExpo, uWet, uFan, uDT, uSnF, uShf, uSfl; uniform vec4 uEnv, uTrn, uBrd, uFw[4]; uniform vec3 uFwK; uniform int uTn; uniform vec3 uStar;
@@ -15532,7 +15534,7 @@ function rutaSetup(amb = rutaAmb(), e = GLX.par ? 0 : 1) {
         asf += uSun * vec3(1., .62, .32) * exp(-pow((uv.x - .42) * asp / .09, 2.)) * smoothstep(4., 45., z) * .3;   // el sol se refleja en la vía
         rd = mix(asf, paint * (.3 + 1. * beam + (1. - uNight) * .7), max(dash * .9, edges * .8));
         // la sombra de los árboles cae a manchas sobre la orilla de la vía
-        if (uNight < 1. && uRain < 1.) rd *= 1. - .3 * (1. - uNight) * (1. - uRain) * smoothstep(.47, .6, n(vec2(X * .7 + 3., zz * .22))) * smoothstep(.9, 2.7, abs(X + .9)) * step(secT(zz), .5) * (1. - uEnv.y);
+        if (uNight < 1. && uRain < 1.) rd *= 1. - .3 * SOMBRA * (1. - uNight) * (1. - uRain) * smoothstep(.47, .6, n(vec2(X * .7 + 3., zz * .22))) * smoothstep(.9, 2.7, abs(X + .9)) * step(secT(zz), .5) * (1. - uEnv.y);
         if (uEnv.x > 0.) rd = mix(rd, uGnd * (.92 + .1 * n(vec2(X * 3., zz))) * (1. + beam * 1.5), uEnv.x * max(smoothstep(2.1, 2.9, abs(X + .9) + (n(vec2(X * 1.1, zz * .35)) - .5) * 1.1), .16 * smoothstep(.45, .7, n(vec2(X * 1.6, zz * .12))))); }
         if (road < 1.) { gnd = uGnd * (.8 + .45 * n(vec2(X * .5, zz * .3))) * (.9 + .3 * n(vec2(X * 2.6, zz * .9))) + uGnd * beam * mix(2., .8, uEnv.x);
         if (uEnv.x > 0.) gnd = mix(gnd, uGnd * (.86 + .26 * n(vec2(X * .35, zz * .2))) * (1. + beam * .8), uEnv.x * .8) + vec3(.10, .75, .45) * uEnv.z * (.02 + .07 * bandAt(uv.x * 7.));
@@ -15556,7 +15558,7 @@ function rutaSetup(amb = rutaAmb(), e = GLX.par ? 0 : 1) {
         }
         if (uTun.y <= 0. || uTun.x > z) { float w_ = (z - uTw.z) / (2.5 + uTw.z * .16); rd += mix(uC0, vec3(1.), .25) * (dash * 1.5 + edges * .5 + .07) * exp(-w_ * w_) * uTw.y * mix(.75, 1., uNight); }
         col = mix(gnd, rd, road);
-        col *= 1. - .30 * (1. - uNight) * (1. - uRain) * (1. - .7 * uEnv.w) * smoothstep(.46, .60, n(vec2(X * .022 + uT * .03, zz * .0145))) * smoothstep(3., 14., z);   // las sombras de las nubes corren por el campo
+        col *= 1. - .30 * SOMBRA * (1. - uNight) * (1. - uRain) * (1. - .7 * uEnv.w) * smoothstep(.46, .60, n(vec2(X * .022 + uT * .03, zz * .0145))) * smoothstep(3., 14., z);   // las sombras de las nubes corren por el campo
         if (inT(z)) { vec3 lt = tLit(z, zz); col = mix(vec3(.2, .19, .185) * (.9 + .2 * n(vec2(X * 2., zz))), vec3(.085, .083, .088) * (.85 + .3 * n(vec2(X * 3., zz * 1.5))), smoothstep(3.05 + aa, 3.05 - aa, abs(X + .9)));
           col = mix(col, mix(vec3(.72, .68, .56), vec3(.95, .62, .06), step(abs(X + .9), 1.3)), max(dash * .9, edges * .8)) * (lt * .95 + .03) + vec3(.09, .08, .066) * beam; col += lt * .05 * smoothstep(3., .2, abs(X + .9)); fog = 1. - exp(-z * .013); col = mix(col, tHaze(), fog) + tExit() * exp(-max(uTun.y - z, 0.) / 7.) * .32 * road; }
         else col = mix(col, hazeC, fog);
@@ -16027,7 +16029,7 @@ function rutaTrafico(dt, go, P) {
   rutaPetalos(dt, go);
 }
 // el gran momento del coro: cuando la canción se abre, pasa algo distinto en cada ambiente (tren, bandada, fuegos artificiales o lluvia de estrellas)
-const RUTA_MOM = { tarde: ['aves', 'mariposas'], girasol: ['mariposas', 'aves'], amanecer: ['mariposas', 'tren'], noche: ['fuegos'], aurora: ['estrellas'], luci: ['estrellas'] };   // si hay dos, se turnan
+const RUTA_MOM = { tarde: ['aves', 'mariposas'], girasol: ['mariposas', 'aves'], amanecer: ['mariposas', 'tren'], noche: ['fuegos'], aurora: ['estrellas'], luci: ['estrellas'], nublado: ['aves', 'tren'] };   // si hay dos, se turnan
 function rutaMomento(dt, go, amb, asp) {
   const M = ruta.mom || (ruta.mom = { cool: 8, up: false, tr: null, av: null, fw: new Float32Array(16).fill(9), i: 0, left: 0, b: 0 }), db = dt * ruta.rt * go, up = (ruta.open ?? 0) > 0.72, dentro = ruta.ins > 0.3 || (ruta.zB > 0 && ruta.zA < 60), list = RUTA_MOM[amb] || ['tren'], R = Math.random;
   M.cool -= db; if (M.amb !== amb) { M.amb = amb; M.kind = list[0]; M.turn = 0; M.left = 0; M.tr = M.av = null; if (M.mar) M.mar.out = true; M.fw.fill(9); M.cool = Math.min(M.cool, 4); }
@@ -16201,7 +16203,7 @@ function drawRuta(dt) {
   { const M = rutaMomento(dt, go, amb, asp), k = 1 - ruta.ins, T = M.tr, V = M.av, u3 = ((ruta.dist + 24) / 448) % 3, bos = Math.max(0, Math.min(1, u3 < 1.5 ? (1.04 - u3) * 9 : (u3 - 2.93) * 14));
     gl.uniform4f(p.u.uTrn, T ? T.z : 0, T ? T.len : 0, T ? -T.dir : 0, T ? 1 : 0); gl.uniform4fv(p.u['uFw[0]'], M.fw); gl.uniform3f(p.u.uFwK, M.kind === 'fuegos' ? 1 : M.kind === 'estrellas' ? 2 : 0, state.noFlash ? 0 : 1, 0);
     if (V) { const t = V.t; gl.uniform4f(p.u.uBrd, asp * (-0.2 + 1.35 * t), 0.2 + 0.14 * t, 0.034 - 0.011 * t, groove * Math.PI); } else gl.uniform4f(p.u.uBrd, 0, 0, 0, 0);
-    gl.uniform1f(p.u.uShf, k * (A.sun ? 0.20 * A.sun : (1 - A.night) * (1 - A.rain) * (1 - A.env[1]) * (1 - 0.6 * A.env[0]) * 0.17 * bos) * (0.7 + 0.4 * ruta.open + 0.15 * P)); }
+    gl.uniform1f(p.u.uShf, k * (AT.nub ? 0.34 * Math.max(0, Math.min(1, (ruta.open - 0.45) / 0.35)) : A.sun ? 0.20 * A.sun : (1 - A.night) * (1 - A.rain) * (1 - A.env[1]) * (1 - 0.6 * A.env[0]) * 0.17 * bos) * (0.7 + 0.4 * ruta.open + 0.15 * P)); }
   gl.uniform1f(p.u.uOpen, ruta.open); gl.uniform1f(p.u.uAir, A.rain * (1 - ruta.ins));
   // el vidrio en el túnel: deja de llover, pero las gotas que ya traía se quedan (casi quietas) y solo se van donde pasa la plumilla; al salir se moja otra vez
   { const in_ = ruta.ins > 0.5; ruta.wet = (ruta.wet ?? 1) + ((in_ ? 0.6 : 1) - (ruta.wet ?? 1)) * (1 - Math.pow(in_ ? 0.93 : 0.12, dt)); ruta.fan = (ruta.fan ?? 1) + ((in_ ? 0.06 : 1) - (ruta.fan ?? 1)) * (1 - Math.pow(in_ ? 0.72 : 0.12, dt)); ruta.dt_ = ((ruta.dt_ ?? time) + dt * musicGate * (1 - 0.88 * ruta.ins)) % 1000;
