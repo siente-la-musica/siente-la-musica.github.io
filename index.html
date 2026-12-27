@@ -888,7 +888,7 @@
         <div class="seg" role="group" aria-label="Color del estrobo"><button data-strobe="bw">Blanco y negro</button><button data-strobe="lime">Lima</button><button data-strobe="palette">Paleta</button></div>
       </div>
       <a class="tt-link" href="https://www.tiktok.com/@sientelamusicaco" target="_blank" rel="noopener"><span class="tt-dot"></span><span>Síguenos en TikTok <small>@sientelamusicaco · canciones que se ven</small></span><span aria-hidden="true">↗</span></a>
-      <div id="verNote" style="text-align:center;font-size:11px;opacity:.5;margin-top:8px">Versión 386</div>
+      <div id="verNote" style="text-align:center;font-size:11px;opacity:.5;margin-top:8px">Versión 387</div>
     </div>
   </div>
   <div class="group">
@@ -986,7 +986,6 @@ function resize() {
     if (typeof blobs !== 'undefined') for (const b of blobs) { b.x *= kx; b.y *= ky; b.maxR *= km; }
     if (inkCopy) ictx.drawImage(inkCopy, 0, 0, W, H);
     if (typeof drops !== 'undefined') { for (const d of drops) { d.x *= kx; d.y *= ky; d.floor *= ky; d.len *= km; } for (const q of ripples) { q.x *= kx; q.y *= ky; } splashes.length = 0; }
-    if (typeof glass !== 'undefined') { for (const d of [...glass.small, ...glass.big]) { d.x *= kx; d.y *= ky; d.r *= km; if (d.last != null) d.last *= ky; if (d.px != null) { d.px *= kx; d.py *= ky; } } glass.key = W + 'x' + H; }   // el rastro también, o se dibujaría un escalón
     // Si solo cambió la calidad (la forma es la misma), el mosaico, los inflables y el cielo se conservan
     // escalados en vez de empezar de cero (antes los cuadros cambiaban de dibujo de golpe)
     if (Math.abs(kx - ky) < 0.02) {
@@ -2785,7 +2784,7 @@ function makeCoverColor(img) {
 }
 function setBackdrop(canvasOrNull) { bgPrev = bgCur; bgCur = canvasOrNull; bgFade = 0; }
 // escenas que tapan toda la pantalla: el fondo de la portada debajo de ellas no se ve, así que no se pinta (salvo mientras se preparan)
-const OPAQUE = new Set(['playa', 'tren', 'medusas', 'autopista', 'dunas', 'mirador', 'dots', 'fire', 'aura', 'bloques', 'icons', 'liquid', 'pills', 'tubes', 'ciudad', 'fiordo', 'cuencos', 'cats', 'vitral', 'globes', 'tunnel', 'strobe', 'ruta', 'lago', 'arco', 'bust', 'harp', 'sphere', 'disco', 'portal', 'navidad', 'light', 'aurora', 'puffs', 'eclipse', 'crystal', 'magnet', 'lenses', 'reeds', 'layers', 'beam']);
+const OPAQUE = new Set(['playa', 'tren', 'medusas', 'glass', 'autopista', 'dunas', 'mirador', 'dots', 'fire', 'aura', 'bloques', 'icons', 'liquid', 'pills', 'tubes', 'ciudad', 'fiordo', 'cuencos', 'cats', 'vitral', 'globes', 'tunnel', 'strobe', 'ruta', 'lago', 'arco', 'bust', 'harp', 'sphere', 'disco', 'portal', 'navidad', 'light', 'aurora', 'puffs', 'eclipse', 'crystal', 'magnet', 'lenses', 'reeds', 'layers', 'beam']);
 function drawBackdrop(dt, boost = 1) {
   if (OPAQUE.has(state.mode) && GLX.ok && render.ok === state.mode) { bgFade = Math.min(1, bgFade + dt / 1.6); if (bgFade >= 1) bgPrev = null; return; }
   if (state.liveBg && state.coverBg) {
@@ -9101,164 +9100,127 @@ function drawRain(dt) {
 
 
 // ================= Escena: Ventana =================
-// Lluvia sobre un vidrio. Detrás, la portada (o las luces de la paleta) desenfocada, como vista por
-// una ventana mojada. Cada gota es una lente: muestra el fondo nítido e invertido, con su brillo y su
-// borde. Las gotas grandes resbalan a tirones, dejan un rastro de gotitas y se comen las que tocan.
-// Con los graves caen gotas nuevas; con más energía llueve más; en un drop hay un relámpago.
-const glass = { bg: null, bgc: null, sharp: null, sc: null, small: [], big: [], flash: 0, key: '' };
-function glassBackground(night) {
-  // Fondo a baja resolución: la portada si la hay; si no, luces de colores de la paleta
-  const bw = 480, bh = Math.max(120, Math.round(480 * H / W));
-  if (!glass.sharp || glass.sharp.width !== bw || glass.sharp.height !== bh) { glass.sharp = document.createElement('canvas'); glass.sharp.width = bw; glass.sharp.height = bh; glass.sc = glass.sharp.getContext('2d'); glass.bg = document.createElement('canvas'); glass.bg.width = bw; glass.bg.height = bh; glass.bgc = glass.bg.getContext('2d'); }
-  const x = glass.sc, img = recording ? coverClean : (coverClean || coverAny);
-  x.globalCompositeOperation = 'source-over';
-  x.fillStyle = night ? '#07070b' : '#e9e6ee'; x.fillRect(0, 0, bw, bh);
-  if (img && state.coverBg !== false) {
-    const k = Math.max(bw / img.width, bh / img.height), dw = img.width * k, dh = img.height * k;
-    x.globalAlpha = night ? 0.9 : 1; x.drawImage(img, (bw - dw) / 2, (bh - dh) / 2, dw, dh); x.globalAlpha = 1;
-  }
-  // luces que respiran con la música (como una ciudad tras el vidrio)
-  x.globalCompositeOperation = night ? 'lighter' : 'source-over';
-  for (let i = 0; i < 9; i++) {
-    const px = (0.1 + ((i * 0.37) % 0.85)) * bw + Math.sin(time * 0.1 + i) * bw * 0.03, py = (0.25 + ((i * 0.53) % 0.6)) * bh;
-    const lv = spec[Math.floor(i / 9 * BANDS * 0.8)], P = Math.max(0, pulse.x), r = bh * (0.12 + lv * 0.18 + beatSoft * 0.03 + P * 0.07);
-    const g = x.createRadialGradient(px, py, 0, px, py, r); g.addColorStop(0, rgba(RGB[i % 3], Math.min(1, (img ? 0.12 : night ? 0.3 : 0.42) + lv * 0.4 + beatSoft * 0.15 + P * 0.5))); g.addColorStop(1, rgba(RGB[i % 3], 0));
-    x.fillStyle = g; x.fillRect(px - r, py - r, r * 2, r * 2);
-  }
-  if (glass.flash > 0.01) { x.globalCompositeOperation = 'lighter'; x.fillStyle = `rgba(220,230,255,${glass.flash * (state.noFlash ? 0.25 : 0.7)})`; x.fillRect(0, 0, bw, bh); }
-  x.globalCompositeOperation = 'source-over';
-  // versión desenfocada (lo que se ve por el vidrio)
-  const b = glass.bgc; b.filter = CAN_BLUR ? 'blur(10px)' : 'none'; b.clearRect(0, 0, bw, bh); b.drawImage(glass.sharp, 0, 0); b.filter = 'none';
-}
-function glassDrop(x, y, r, stretch = 1) {   // una gota: lente que invierte el fondo, con borde y brillo
-  const s = glass.sharp, kx = s.width / W, ky = s.height / H, span = r * 5;
-  ctx.save();
-  ctx.beginPath(); ctx.ellipse(x, y, r, r * stretch, 0, 0, Math.PI * 2); ctx.clip();
-  ctx.translate(x, y); ctx.scale(1, -1);
-  ctx.drawImage(s, (x - span) * kx, (y - span) * ky, span * 2 * kx, span * 2 * ky, -r, -r * stretch, r * 2, r * 2 * stretch);
-  ctx.restore();
-  const g = ctx.createRadialGradient(x - r * 0.25, y - r * 0.3 * stretch, r * 0.1, x, y, r * 1.05);
-  g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.75, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.35)');
-  ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y, r, r * stretch, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.ellipse(x - r * 0.35, y - r * 0.4 * stretch, r * 0.22, r * 0.14 * stretch, -0.5, 0, Math.PI * 2); ctx.fill();
-}
-// Ventana: una ventana de verdad en una noche de lluvia. Detrás, luces de ciudad desenfocadas (colores de la portada);
-// sobre el vidrio empañado, gotas pequeñas quietas y gotas grandes que resbalan dejando su rastro; cada gota es un lente
-// que muestra las luces invertidas y nítidas. Resbalan al ritmo; el bombo las empuja; la voz enciende una ventana cálida.
-const win_ = { prog: null, t: 0, kk: 0, vo: 0, C: new Float32Array(12), lv: new Float32Array(4) };
+// Una avenida de noche vista por una ventana mojada. Afuera, la ciudad desenfocada: cada luz es un disco que pertenece a un sonido y
+// los carros pasan con la canción. En el vidrio, gotas de agua de verdad: cada una es un lente (adentro se ve la ciudad al revés), al
+// tocarse se juntan, resbalan con el golpe y limpian el vaho por donde pasan. Cada nota deja gotitas nuevas, el bombo estrella las
+// grandes, la voz enciende el resplandor del fondo y en el coro el vaho se abre.
+const win_ = { prog: null, tC: null, tW: null, tF: null, b: 0, rt: 2, go: 0, open: 0.3, k: 0, hi: 0, vo: 0, ev: 0, n: 0, fl: 0, D: [], bd: new Float32Array(8), hb: new Float32Array(8), key: '', ck: '', W: null, S: null, F: null, C: null, base: null, L: null, sp: null, no: null };
 function winSetup() {
-  win_.prog = glProgram(`uniform vec2 uRes; uniform float uT, uKick, uNight, uGate, uVo; uniform vec3 uC[4], uBg, uMel; uniform float uLv[4];
-    float hs(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-    vec3 city(vec2 p, float soft) {   // las luces de la ciudad detrás del vidrio (soft: 1 empañado, 0 nítido)
-      vec3 col = mix(uBg * .6, uBg * 1.4, smoothstep(0., 1., p.y));
-      for (int L = 0; L < 3; L++) { float fl = float(L); vec2 g = p * (3. + fl * 2.) + fl * 5.1; vec2 gi = floor(g), gf = fract(g) - .5;
-        float h = hs(gi + fl); if (h > .45) { int ci = int(mod(h * 37., 4.)); vec3 c = uC[0]; float lv = uLv[0]; for (int k = 1; k < 4; k++) if (k == ci) { c = uC[k]; lv = uLv[k]; }
-          vec2 o = (vec2(hs(gi + 2.), hs(gi + 5.)) - .5) * .2; float r = .09 + .1 * hs(gi + 9.);   /* cada luz cabe en su celda (nunca sale cortada) */
-          float b = smoothstep(r + .04 + soft * .14, r - .03, length(gf - o)) * smoothstep(.2, .55, p.y + .1 * fl);
-          col += c * b * (.35 + .6 * lv) * (.5 + .5 * uGate); } }
-      col += mix(uMel, vec3(1., .75, .45), .5) * exp(-pow(length((p - vec2(.62, .6)) * vec2(1.5, 1.)) / (.14 + .1 * soft), 2.)) * uVo * .8;   // la voz: una ventana cálida al fondo
-      return col;
-    }
+  win_.prog = glProgram(`uniform sampler2D uC, uW, uF; uniform vec2 uRes; uniform float uB, uNight, uHi, uVo, uOpen, uP, uFl; uniform vec3 uMist, uMel;
+    ${GLSL_NOISE}
     void main() {
-      float asp = uRes.x / uRes.y; vec2 p = vec2(vUv.x * asp, vUv.y);
-      vec2 off = vec2(0.); float wet = 0., trail = 0.;
-      // gotas pequeñas quietas
-      for (int k = 0; k < 2; k++) { vec2 g = p * (17. + 9. * float(k)) + float(k) * 3.7; vec2 gi = floor(g), gf = fract(g) - .5; float h = hs(gi + float(k) * 11.); vec2 o = (vec2(hs(gi + 1.), hs(gi + 3.)) - .5) * .7;   /* gotas al azar, de varios tamaños */
-        float r = (.06 + .2 * fract(h * 7.)) * step(.62, h); vec2 d = gf - o; float m = r > .001 ? smoothstep(r, r * .6, length(d)) : 0.; off += d * m * .9; wet = max(wet, m); }   /* sin gota, nada (evita un cálculo inválido) */
-      // gotas grandes que resbalan, cada una por su columna, con su rastro de gotitas
-      for (int k = 0; k < 2; k++) { float fk = float(k); vec2 g = vec2(p.x * (7. + fk * 3.), p.y); float col_ = floor(g.x), hx = hs(vec2(col_, fk));
-        float sp = .1 + .15 * hx, y = 1.15 - fract(uT * sp + hx * 7.) * 1.4, x = col_ + .5 + .25 * sin(p.y * 9. + hx * 20.) * .3;
-        vec2 d = vec2((g.x - x) / (7. + fk * 3.) * asp, p.y - y) * vec2(1., 1.); float R = .018 + .012 * hx;
-        float m = smoothstep(R, R * .55, length(d * vec2(1., .8))); off += d / R * m * .025; wet = max(wet, m);
-        float tr = smoothstep(.02, .0, abs(d.x)) * smoothstep(y, y + .25, p.y) * smoothstep(y + .45, y + .1, p.y); trail = max(trail, tr * step(.5, hx)); }
-      float soft = (1. - wet) * (1. - trail * .8);
-      vec3 col = city(p - off * 1.1, soft) * (1. + .25 * wet);   /* la gota: un lente que aclara lo de atrás */
-      col += mix(col, vec3(1.), .5) * pow(wet, 3.) * .15;   // el brillo de la gota (agua, no mancha)
-      col = mix(col, col * 1.08 + .03, soft * .25);   // el vaho del vidrio
-      if (uNight < .5) col = mix(col, col * .85 + .18, .4);
-      col *= 1. - .12 * pow(length(vUv - .5) * 1.3, 2.);
-      o = vec4(col, 1.);
+      float asp = uRes.x / uRes.y; vec2 uv = vUv, q = vec2(uv.x * asp, uv.y);
+      vec3 c = textureLod(uC, uv, 0.).rgb, dif = textureLod(uC, uv, 5.).rgb, amb = textureLod(uC, uv, 7.).rgb;
+      dif = mix(dif, textureLod(uC, uv + vec2(.03, .02), 5.).rgb, .5);
+      float lim = texture(uF, uv).r, va = (.46 - .30 * uOpen) * (.70 + .55 * n(q * 2.3 + 4.)) * (1. - .92 * lim);
+      // el aguacero afuera: hilos que se ven donde hay luz
+      { float x = q.x * 95. + q.y * 5., i = floor(x), r = h(vec2(i, 3.)), y = fract(q.y * (2.6 + 2. * r) + uB * (1.3 + .8 * r) + r * 9.); c += (dif * .9 + .015) * smoothstep(.5, .1, abs(fract(x) - .5)) * smoothstep(0., .5, y) * smoothstep(1., .85, y) * step(.45, r) * (.10 + .24 * uOpen) * mix(.30, 1., uNight); }
+      c += uMel * uVo * .30 * exp(-dot((uv - vec2(.5, .47)) * vec2(asp * .9, 1.7), (uv - vec2(.5, .47)) * vec2(asp * .9, 1.7)) * 5.);
+      // el vaho: agua finísima que difunde la luz
+      vec3 vh = dif * .95 + amb * .22 + uMist; c = mix(c, vh, va);
+      { vec2 g = q * 150., i = floor(g), o_ = g - i - .5 - (vec2(h(i + 2.), h(i + 7.)) - .5) * .5; float r = h(i), s = .12 + .26 * h(i + 5.), m = smoothstep(s + .16, s - .10, length(o_)) * step(.38, r); c += (dif + .015) * m * smoothstep(.14, -.14, o_.y) * .22 * (1. - lim * .9); }
+      // las gotas
+      vec4 w = texture(uW, uv); float A = w.a, aa = max(fwidth(A), .015), m = smoothstep(.5 - aa, .5 + aa, A);
+      float so = texture(uW, uv + vec2(-.0015, .0065)).a; c *= 1. - .42 * smoothstep(.25, .62, so) * (1. - m);   // su sombra en el vidrio
+      if (m > 0.) { vec2 nn = (w.rg / max(A, .01) - .5) * 2.; float e = length(nn);
+        vec3 d = textureLod(uC, clamp(uv - nn * vec2(1. / asp, 1.) * .30, .004, .996), 2.4).rgb; d = d * 1.18 + amb * .10;   // un lente: la ciudad al revés
+        d *= 1. - .80 * smoothstep(.55, 1.02, e) * smoothstep(-.9, .5, nn.y + .25);                                     // el borde de arriba, oscuro
+        d += (dif * .85 + amb * .5 + .03) * smoothstep(.50, .95, e) * smoothstep(.15, -.85, nn.y) * .9;                    // y el de abajo recoge la luz
+        d += (vec3(.85, .92, 1.) * .55 + amb) * exp(-dot(nn - vec2(-.36, .46), nn - vec2(-.36, .46)) / .018) * (.55 + .9 * uHi) * mix(1., .9, uNight);
+        d += amb * uP * .35; c = mix(c, d, m); }
+      c += vec3(.55, .62, .85) * uFl * (.25 + .5 * uv.y); vec2 vg = uv - .5; c *= 1. - .62 * dot(vg, vg) * mix(.45, 1., uNight);
+      c = c / (1. + .12 * max(max(c.r, c.g), c.b)); o = vec4(max(c, 0.) + (h(gl_FragCoord.xy) - .5) / 255., 1.);
     }`);
 }
-function drawWindow(dt) {
-  if (!glInit()) return drawGlass(dt);
-  if (!win_.prog) winSetup();
-  const night = state.theme === 'dark', P = Math.max(0, pulse.x), gl = GLX.gl;
-  if (pulse.hit) { nudgeAdd('win', (0.35 * musicGate) * pulse.w); win_.kk = Math.max(win_.kk || 0, pulse.w); }
-  win_.kk *= Math.exp(-dt * 5);
-  win_.t += dt * musicGate * (0.6 + energy * 1.4) + nudgeTake('win', dt);
-  win_.vo += (Math.min(1, voice * 1.4) - win_.vo) * (1 - Math.pow(0.05, dt));
-  [[0, 10], [10, 24], [24, 38], [38, BANDS]].forEach(([a, b], k) => { const v = Math.pow(bandX(a, b), 1.2) * musicGate + (k === 0 ? P * 0.4 : 0); win_.lv[k] += (v - win_.lv[k]) * (1 - Math.pow(v > win_.lv[k] ? 0.001 : 0.06, dt)); });
-  const sat = (c, l) => { const [h_, s_] = hexToHsl(rgbToHex(...c)); return hexToRgb(hsl(h_, Math.max(72, Math.min(95, s_ * 1.2)), l)).map(v => v / 255); };
-  [sat(RGB[0], 58), sat(RGB[1], 62), sat(RGB[2], 56), sat(mix(0.5), 66)].forEach((c, k) => win_.C.set(c, k * 3));
-  const [hh] = hexToHsl(rgbToHex(...mix(0.5)));
-  const [cw, ch] = glCanvas(0.85), p = win_.prog;
-  gl.useProgram(p.pr);
-  gl.uniform2f(p.u.uRes, cw, ch); gl.uniform1f(p.u.uT, win_.t); gl.uniform1f(p.u.uKick, win_.kk); gl.uniform1f(p.u.uNight, night ? 1 : 0); gl.uniform1f(p.u.uGate, musicGate); gl.uniform1f(p.u.uVo, win_.vo);
-  gl.uniform3fv(p.u['uC[0]'], win_.C); gl.uniform1fv(p.u['uLv[0]'], win_.lv); gl.uniform3fv(p.u.uMel, melodyColor().map(v => v / 255)); gl.uniform3fv(p.u.uBg, hexToRgb(hsl(hh, 35, night ? 8 : 60)).map(v => v / 255));
-  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);
-  gl.disable(gl.BLEND); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(GLX.c, 0, 0, W, H); ctx.restore();
-  if (night) bloom(GLX.c, 0.3 + P * 0.2);
+const winCv = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(2, Math.round(w)); c.height = Math.max(2, Math.round(h)); return c; };
+// la forma de una gota: rojo y verde dicen hacia dónde mira el agua en cada punto; la transparencia, su espesor (al sumarse, se juntan)
+function winGota() { const N = 96, c = winCv(N, N), x = c.getContext('2d'), I = x.createImageData(N, N), D = I.data;
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const u = (i + 0.5) / N * 2 - 1, v = (j + 0.5) / N * 2 - 1, d = Math.hypot(u, v), k = (j * N + i) * 4, q = Math.min(1, d / 0.71) / Math.max(d, 1e-4); D[k] = 255 * (0.5 + 0.5 * u * q * 0.98); D[k + 1] = 255 * (0.5 - 0.5 * v * q * 0.98); D[k + 2] = 128; D[k + 3] = 255 * Math.max(0, Math.min(1, (1 - d) * 1.72)); }
+  x.putImageData(I, 0, 0); return c; }
+// un punto de luz fuera de foco: disco parejo con el filo apenas más claro
+function winDisco(c) { const N = 96, k = winCv(N, N), x = k.getContext('2d'), g = x.createRadialGradient(48, 48, 0, 48, 48, 46); for (const [t, a] of [[0, 0.62], [0.55, 0.66], [0.80, 0.80], [0.88, 0.92], [0.94, 0.55], [1, 0]]) g.addColorStop(t, rgba(c, a)); x.fillStyle = g; x.fillRect(0, 0, N, N); return k; }
+// un aviso de neón fuera de foco: la misma luz, alargada
+function winBarra(c) { const w = 72, h_ = 216, k = winCv(w, h_), x = k.getContext('2d'), I = x.createImageData(w, h_), D = I.data, st = [[0, 0.60], [0.55, 0.64], [0.80, 0.78], [0.88, 0.90], [0.94, 0.52], [1, 0]]; for (let j = 0; j < h_; j++) for (let i = 0; i < w; i++) { const u = i + 0.5 - w / 2, v = Math.max(0, Math.abs(j + 0.5 - h_ / 2) - (h_ - w) / 2), d = Math.hypot(u, v) / (w / 2 - 1), o = (j * w + i) * 4; let a = 0; for (let m = 1; m < st.length; m++) if (d <= st[m][0]) { const f = (d - st[m - 1][0]) / (st[m][0] - st[m - 1][0]); a = st[m - 1][1] + (st[m][1] - st[m - 1][1]) * f; break; } D[o] = c[0]; D[o + 1] = c[1]; D[o + 2] = c[2]; D[o + 3] = 255 * a; } x.putImageData(I, 0, 0); return k; }
+// el reflejo de una luz en el piso mojado: una veta que se apaga hacia abajo
+function winVeta(c) { const k = winCv(48, 96), x = k.getContext('2d'), I = x.createImageData(48, 96), D = I.data; for (let j = 0; j < 96; j++) for (let i = 0; i < 48; i++) { const u = (i + 0.5) / 24 - 1, v = (j + 0.5) / 96, o = (j * 48 + i) * 4; D[o] = c[0]; D[o + 1] = c[1]; D[o + 2] = c[2]; D[o + 3] = 255 * Math.max(0, Math.exp(-u * u * 3.4) - 0.034) * Math.min(1, v * 7) * Math.pow(1 - v, 1.4) * (0.80 + 0.20 * Math.sin(v * 46 + Math.sin(v * 17) * 2)); } x.putImageData(I, 0, 0); return k; }
+// la avenida: todo en perspectiva hacia el fondo. Devuelve el fondo ya desenfocado y la lista de luces
+function winCiudad(night, asp) {
+  const T = win_, k = Math.min(1, 1024 / Math.max(asp, 1) / 900), ch = Math.round((asp < 1 ? 1024 : 1024 / asp)), cw = Math.round(ch * asp), a = winCv(cw, ch), x = a.getContext('2d'); let s = 11; const R = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const cx = cw * 0.5 + ch * 0.03, hy = ch * 0.60, mz = (p, q, f) => p.map((v, i) => v + (q[i] - v) * f), P1 = RGB[0], P2 = RGB[1], tint = mz(P1, P2, 0.5), L = [];
+  const cT = night ? mz([4, 7, 19], tint, 0.05) : mz([104, 134, 172], tint, 0.08), cH = night ? mz([40, 40, 78], tint, 0.34) : mz([196, 206, 218], tint, 0.12);
+  { const g = x.createLinearGradient(0, 0, 0, hy); g.addColorStop(0, rgba(cT, 1)); g.addColorStop(0.55, rgba(mz(cT, cH, 0.38), 1)); g.addColorStop(1, rgba(cH, 1)); x.fillStyle = g; x.fillRect(0, 0, cw, hy + 2); }
+  // torres del fondo, en tres planos de bruma
+  for (let l = 0; l < 3; l++) for (let X = -0.1 * ch; X < cw + 0.1 * ch;) { const w = ch * (0.028 + 0.045 * R()) * (1 + l * 0.35), dx = Math.abs(X + w / 2 - cx) / ch, H_ = ch * (0.07 + 0.17 * R() + l * 0.02 + 0.22 * Math.min(0.8, dx) * (0.6 + 0.6 * R())); x.fillStyle = rgba(mz(cH, night ? [5, 7, 17] : [70, 92, 124], 0.42 + l * 0.24), 1); x.fillRect(X, hy - H_, w * 0.94, H_ + 2);
+    { const n = 2 + Math.floor(R() * 4); for (let i = 0; i < n; i++) L.push({ x: X + w * (0.2 + 0.6 * R()), y: hy - H_ * (0.12 + 0.8 * R()), r: 0.0068 + 0.0022 * l, t: R() < 0.62 ? 0 : 1 + Math.floor(R() * 3), q: R(), a: 0.62 + l * 0.12 }); } X += w * (1 + 0.25 * R()); }
+  // las fachadas a los dos lados de la avenida
+  const Z = [14, 9.5, 6.6, 4.7, 3.4, 2.5, 1.85, 1.35, 1.0, 0.74, 0.54, 0.39, 0.28, 0.20], an = 0.30, su = 0.17;
+  for (let i = 0; i < Z.length - 1; i++) for (const sd of [-1, 1]) { const z1 = Z[i], z0 = Z[i + 1], Hb = 0.75 + 1.15 * R(), X1 = cx + sd * an / z1 * ch, X0 = cx + sd * an / z0 * ch, f = Math.min(1, z0 / 9), wall = mz(night ? [5, 6, 15] : [50, 70, 100], cH, f * 0.55); if ((sd < 0 ? X1 : cw - X1) < -ch * 0.1) continue;
+    const g = x.createLinearGradient(X1, 0, X0, 0); g.addColorStop(0, rgba(mz(wall, cH, 0.14), 1)); g.addColorStop(1, rgba(wall, 1)); x.fillStyle = g; x.beginPath(); x.moveTo(X1, hy - Hb / z1 * ch); x.lineTo(X0, hy - Hb / z0 * ch); x.lineTo(X0, hy + su / z0 * ch); x.lineTo(X1, hy + su / z1 * ch); x.fill();
+    const col = z0 > 4 ? 2 : z0 > 1.5 ? 3 : 4, fil = z0 > 4 ? 4 : 7; for (let c = 0; c < col; c++) for (let r = 0; r < fil; r++) { if (R() > 0.56) continue; const z = 1 / (1 / z1 + (1 / z0 - 1 / z1) * (c + 0.5) / col), h_ = 0.06 + (Hb - 0.12) * (r + 0.6) / fil, X = cx + sd * an / z * ch, Y = hy - h_ / z * ch; if (X < -20 || X > cw + 20 || Y < -20) continue; L.push({ x: X, y: Y, r: 0.0088 + 0.0062 * Math.min(1.5, 0.7 / z), t: R() < 0.66 ? 0 : 1 + Math.floor(R() * 3), q: R(), a: 0.90 }); }
+    // avisos de neón: barras verticales de luz
+    if (z0 < 6 && z0 > 0.42 && R() < 0.62) { const z = (z0 + z1) / 2, X = cx + sd * (an - 0.018) / z * ch, t = 1 + Math.floor(R() * 3), q = R(), rr = 0.0115 + 0.009 * Math.min(1.3, 0.6 / z); L.push({ x: X, y: hy - 0.13 / z * ch - rr * 3 * ch, r: rr, t, q, a: 0.95, neon: 1 }); } }
+  // la calzada mojada
+  x.globalCompositeOperation = 'destination-over'; x.fillStyle = rgba(night ? [6, 8, 17] : [66, 86, 116], 1); x.fillRect(0, 0, cw, ch); x.globalCompositeOperation = 'source-over';
+  { const g = x.createLinearGradient(0, hy, 0, ch); g.addColorStop(0, rgba(mz(cH, cT, 0.25), 1)); g.addColorStop(0.35, rgba(night ? mz([15, 18, 34], tint, 0.10) : [80, 102, 132], 1)); g.addColorStop(1, rgba(night ? [7, 9, 19] : [58, 78, 108], 1)); x.fillStyle = g; x.beginPath(); x.moveTo(cx, hy); x.lineTo(cx + an / 0.2 * ch, hy + su / 0.2 * ch); x.lineTo(cx - an / 0.2 * ch, hy + su / 0.2 * ch); x.fill(); }
+  // faroles a los lados
+  for (const z of [8, 5.4, 3.7, 2.55, 1.75, 1.2, 0.82, 0.56]) for (const sd of [-1, 1]) L.push({ x: cx + sd * 0.215 / z * ch, y: hy - 0.235 / z * ch, r: 0.0105 + 0.014 * Math.min(1.3, 0.55 / z), t: 4, q: 0.05 + 0.9 * Math.min(1, z / 8), a: 0.95, far: 1, g: hy + su / z * ch });
+  const b = winCv(cw, ch), y = b.getContext('2d'), bl = ch * 0.0105; if (CAN_BLUR) { y.filter = `blur(${bl.toFixed(1)}px)`; y.drawImage(a, -bl * 2, -bl * 2, cw + bl * 4, ch + bl * 4); y.filter = 'none'; } else { const m = winCv(cw / 14, ch / 14); m.getContext('2d').drawImage(a, 0, 0, m.width, m.height); y.imageSmoothingQuality = 'high'; y.drawImage(m, 0, 0, cw, ch); }
+  T.base = b; T.L = L; T.C = winCv(cw, ch); T.geo = { cx, hy, ch, cw, su };
 }
 function drawGlass(dt) {
-  const night = state.theme === 'dark';
-  if (glass.key !== W + 'x' + H) { glass.small = []; glass.big = []; glass.key = W + 'x' + H; }
-  if (dropHit) glass.flash = 1; glass.flash *= Math.pow(0.02, dt);
-  glassBackground(night);
-  ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(glass.bg, 0, 0, W, H); ctx.restore();
-  const P = Math.max(0, pulse.x), glow = beatSoft * 0.05 + P * 0.24 + bandX(0, BANDS) * 0.12;
-  if (glow > 0.01) { ctx.save(); ctx.globalCompositeOperation = night ? 'lighter' : 'soft-light'; ctx.fillStyle = rgba(mix(0.5), glow * (night ? 0.5 : 1.8)); ctx.fillRect(0, 0, W, H); ctx.restore(); }   // (de noche más contenida: no se quema a blanco) la luz tras el vidrio late con cada golpe
-  // la voz: detrás del vidrio se enciende una luz del color de la nota, como una ventana iluminada al fondo
-  const gv = drawGlass.v = (drawGlass.v || 0) + (Math.min(1, voice * 1.5) - (drawGlass.v || 0)) * (1 - Math.pow(0.1, dt));
-  if (gv > 0.02) { ctx.save(); ctx.globalCompositeOperation = night ? 'lighter' : 'soft-light'; glowSpot(W * (0.5 + 0.2 * Math.sin(time * 0.05)), H * 0.42, MIN * (0.35 + gv * 0.3), melodyColor(), gv * (night ? 0.2 : 0.5)); ctx.restore(); }
-  const u = MIN / 1000;
-  // el vidrio limpio por los rastros de las gotas: lo de detrás se ve nítido y se vuelve a empañar en unos segundos
-  if (!glass.wet || glass.wet.width !== glass.sharp.width || glass.wet.height !== glass.sharp.height) {
-    glass.wet = document.createElement('canvas'); glass.wet.width = glass.sharp.width; glass.wet.height = glass.sharp.height; glass.wc = glass.wet.getContext('2d');
-    glass.view = document.createElement('canvas'); glass.view.width = glass.sharp.width; glass.view.height = glass.sharp.height; glass.vc = glass.view.getContext('2d');
-  }
-  glass.wc.globalCompositeOperation = 'destination-out'; glass.wc.fillStyle = `rgba(0,0,0,${1 - Math.pow(0.5, dt / 3.5)})`; glass.wc.fillRect(0, 0, glass.wet.width, glass.wet.height); glass.wc.globalCompositeOperation = 'source-over';
-  { const v = glass.vc; v.globalCompositeOperation = 'source-over'; v.clearRect(0, 0, glass.view.width, glass.view.height); v.drawImage(glass.sharp, 0, 0);
-    v.globalCompositeOperation = 'destination-in'; v.filter = CAN_BLUR ? 'blur(1.5px)' : 'none'; v.drawImage(glass.wet, 0, 0); v.filter = 'none'; v.globalCompositeOperation = 'source-over';
-    ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(glass.view, 0, 0, W, H); ctx.restore(); }
-  // gotitas quietas: llueve más con más energía
-  const want = 70 + energy * 110;
-  for (let k = 0; k < 6 && glass.small.length < want; k++) if (Math.random() < 0.5 + energy) glass.small.push({ x: Math.random() * W, y: Math.random() * H, r: u * (5 + Math.random() * Math.random() * 12), a: 0 });
-  // gotas grandes: algunas bajan desde arriba y, con cada golpe, una gota nueva choca contra el vidrio
-  if (Math.random() < dt * (0.5 + energy * 1.2) && glass.big.length < 14)
-    glass.big.push({ x: Math.random() * W, y: -u * 30, r: u * (15 + Math.random() * 14), vy: 0, hold: 0, last: 0, a: 1 });
-  if (pulse.on) {
-    if (glass.big.length < 24 && energy > 0.05) glass.big.push({ x: W * (0.06 + Math.random() * 0.88), y: H * (0.06 + Math.random() * 0.6), r: u * (14 + Math.random() * 12 + pulse.k * 10), vy: 0, hold: 0.35 + Math.random() * 0.6, last: 0, a: 0 });
-    // el golpe sacude el vidrio: las gotas que estaban quietas se sueltan y bajan un tramo
-    for (const d of glass.big) if (d.a >= 1) { d.hold = 0; d.vy += u * (140 + 280 * pulse.k) * (d.r / (u * 20)); }
-  }
-  // con cada golpe el vidrio vibra un instante (como una ventana junto a un parlante)
-  const shake = (beatSoft * 0.4 + P * 1.5) * u * 2, sx = Math.sin(time * 90) * shake, sy = Math.cos(time * 77) * shake;
-  for (const d of glass.small) { d.a = Math.min(1, d.a + dt * 3); glassDrop(d.x + sx, d.y + sy, d.r * d.a * (1 + beatSoft * 0.06)); }
-  for (let i = glass.big.length - 1; i >= 0; i--) {
-    const d = glass.big[i];
-    d.a = Math.min(1, (d.a ?? 1) + dt * 9);   // la gota que acaba de chocar aparece de golpe
-    // resbala a tirones: se frena (la retiene el vidrio) y de pronto corre
-    d.hold -= dt;
-    if (d.hold <= 0) { d.vy += (u * 900 * (d.r / (u * 14))) * dt; if (Math.random() < dt * 1.5) { d.hold = 0.1 + Math.random() * 0.5; d.vy *= 0.2; } }
-    else d.vy *= Math.pow(0.05, dt);
-    d.vy *= 1 + bass * 0.02;
-    d.y += d.vy * dt; d.x += Math.sin(d.y * 0.02 + i) * u * 6 * dt;
-    // rastro: por donde pasó la gota el vidrio queda limpio (se ve nítido lo de detrás) y se empaña despacio
-    if (d.px != null) { const wc = glass.wc, kx = glass.wet.width / W, ky = glass.wet.height / H;
-      wc.lineCap = 'round'; wc.strokeStyle = 'rgba(255,255,255,.35)'; wc.lineWidth = d.r * 1.25 * kx; wc.beginPath(); wc.moveTo(d.px * kx, d.py * ky); wc.lineTo(d.x * kx, d.y * ky); wc.stroke();
-      wc.strokeStyle = '#fff'; wc.lineWidth = d.r * 0.75 * kx; wc.stroke(); }
-    d.px = d.x; d.py = d.y;
-    // se come las gotitas que toca y deja un rastro de gotitas detrás
-    for (let j = glass.small.length - 1; j >= 0; j--) { const s_ = glass.small[j]; if (Math.abs(s_.x - d.x) < d.r && Math.abs(s_.y - d.y) < d.r) { glass.small.splice(j, 1); d.r = Math.min(u * 38, d.r + s_.r * 0.08); } }
-    if (d.y - d.last > d.r * 0.9) { d.last = d.y; if (Math.random() < 0.7) glass.small.push({ x: d.x + (Math.random() - 0.5) * d.r * 0.6, y: d.y - d.r * 1.2, r: d.r * (0.18 + Math.random() * 0.2), a: 1 }); }
-    const pop = d.a < 1 ? 1 + (1 - d.a) * 0.35 : 1;   // al chocar se aplasta y se recoge
-    glassDrop(d.x + sx, d.y + sy, d.r * Math.min(1, d.a * 1.6) * pop * (1 + beatSoft * 0.03 + P * 0.04), 1 + Math.min(0.35, d.vy / (u * 2000)));
-    if (d.y > H + d.r * 3) glass.big.splice(i, 1);
-  }
-  if (glass.small.length > want + 120) glass.small.splice(0, glass.small.length - want - 120);
+  if (!glInit()) { drawBokeh(dt); return; }
+  if (!win_.prog) winSetup();
+  const T = win_, night = state.theme === 'dark', gl = GLX.gl, p = T.prog, asp = W / H, R = Math.random, nf = state.noFlash ? 0.45 : 1; void p.u;
+  { let tg = 1 / Math.max(0.25, Math.min(1.2, tempo.period || 0.5)); while (tg < 1.1) tg *= 2; while (tg > 2.4) tg /= 2; for (const c of [tg / 2, tg * 2]) if (c >= 0.95 && c <= 2.8 && Math.abs(Math.log(c / T.rt)) < Math.abs(Math.log(tg / T.rt))) tg = c; T.rt += (tg - T.rt) * (1 - Math.pow(0.85, dt)); }
+  T.act = audible ? 2 : Math.max(0, (T.act || 0) - dt); T.go += ((T.act > 0 ? 1 : 0) - T.go) * (1 - Math.pow(0.05, dt)); if (T.act <= 0 && T.go < 0.006) T.go = 0;
+  const db = dt * T.rt * T.go; T.b += db; const op = Math.max(0, Math.min(1, (dynL - 0.42) / 0.45)); T.open += ((audible ? op : 0.3) - T.open) * (1 - Math.pow(op > T.open ? 0.22 : 0.5, dt));
+  for (let i = 0; i < 8; i++) { const v = Math.min(1, bandX(Math.floor(i * BANDS / 8), Math.floor((i + 1) * BANDS / 8)) * 1.15) * musicGate; T.bd[i] += (v - T.bd[i]) * (1 - Math.pow(v > T.bd[i] ? 0.0002 : 0.05, dt)); let m = 0; for (let b = Math.max(6, Math.floor(i * BANDS / 8)); b < (i + 1) * BANDS / 8; b++) m = Math.max(m, attNew[b] || 0); T.hb[i] = Math.max(T.hb[i] * Math.pow(0.03, dt), Math.min(1, m) * musicGate); }   // hb: la nota recién tocada, que enciende de golpe sus luces
+  const f = (k, v, a, b) => { T[k] += (v - T[k]) * (1 - Math.pow(v > T[k] ? a : b, dt)); }; f('hi', bandX(40, BANDS) * musicGate, 0.0005, 0.05); f('vo', Math.min(1, voice * 1.4) * musicGate, 0.01, 0.12); if (dropHit && !state.noFlash) T.fl = 0.5; T.fl *= Math.pow(0.03, dt);
+  if (pulse.on) T.k = 0.5 + 0.6 * pulse.k; T.k *= Math.pow(0.10, db);
+  // ---- la ciudad ----
+  const ck = [night, asp.toFixed(3), ...RGB.map(c => c.map(v => Math.round(v / 12)).join('.'))].join('|');
+  if (T.ck !== ck) { T.ck = ck; winCiudad(night, asp); const viv = (c, l) => { const [h_, s_] = hexToHsl(rgbToHex(...c.map(Math.round))); return hexToRgb(hsl(h_, Math.max(66, Math.min(94, s_)), l)); }; T.sp = [[255, 206, 138], viv(RGB[0], 60), viv(RGB[1], 62), viv(RGB[2], 62), [255, 176, 92], [236, 240, 255], [255, 46, 40]]; T.vt = [4, 5, 6].map(i => winVeta(T.sp[i])); T.ne = T.sp.map((c, i) => i && i < 4 ? winBarra(c) : null); T.sp = T.sp.map(winDisco); }
+  { const c = T.C, x = c.getContext('2d'), G = T.geo, u = G.ch, K = night ? 1 : 0.92; x.globalCompositeOperation = 'copy'; x.globalAlpha = 1; x.drawImage(T.base, 0, 0); x.globalCompositeOperation = 'lighter';
+    const refl = (sp, X, yg, r, len, a) => { x.globalAlpha = Math.min(1, a); x.drawImage(sp, X - r * 1.7, yg, r * 3.4, len); };   // su reflejo, estirado en el piso mojado
+    for (const l of T.L) { const b_ = l.q * 7.99, hb = T.hb[Math.floor(b_)], lv = T.bd[Math.floor(b_)] + 0.55 * hb, r = l.r * u * (1 + 0.16 * lv + 0.12 * hb), al = l.a * (l.far ? 0.60 + 0.35 * lv + 0.45 * T.k * nf : l.neon ? 0.42 + 0.85 * lv + 0.20 * T.k : 0.30 + 0.95 * lv + 0.12 * T.k); x.globalAlpha = Math.min(1, al * K); if (l.neon) x.drawImage(T.ne[l.t], l.x - r, l.y - r * 3, r * 2, r * 6); else x.drawImage(T.sp[l.t], l.x - r, l.y - r, r * 2, r * 2); if (l.far) refl(T.vt[0], l.x, l.g, r, Math.min(u, (l.g - l.y) * 1.15), al * 0.60); }
+    // los carros: vienen con luces blancas por la izquierda y se van con luces rojas por la derecha, al compás
+    for (let i = 0; i < 12; i++) { const vi = i % 2, k = ((T.b * 0.040 + (i * 0.618 + vi * 0.31)) % 1 + 1) % 1, z = 11 * Math.pow(0.034, vi ? 1 - k : k), X = G.cx + (vi ? 1 : -1) * (0.075 + 0.055 * (i % 4 > 1 ? 1 : 0)) / z * u, Y = G.hy + 0.128 / z * u, sep = 0.022 / z * u, r = (0.0085 + 0.013 * Math.min(1.8, 0.5 / z)) * u, al = Math.min(1, k * 7, (1 - k) * 9) * (0.62 + 0.30 * T.bd[vi ? 1 : 5] + 0.28 * T.k * nf) * K; if (al < 0.02) continue; const s = T.sp[vi ? 6 : 5];
+      for (const m of [-1, 1]) { x.globalAlpha = Math.min(1, al); x.drawImage(s, X + m * sep - r, Y - r, r * 2, r * 2); refl(T.vt[vi ? 2 : 1], X + m * sep, Y + r * 0.3, r, 0.20 / z * u + r * 2, al * 0.75); } }
+    x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; }
+  // ---- el agua en el vidrio (posiciones en altos de pantalla) ----
+  const wh = Math.round(Math.min(H * 0.8, asp < 1 ? 1150 : 860)), ww = Math.round(wh * asp), kW = ww + 'x' + wh;
+  if (!T.no) T.no = winGota();
+  if (T.key !== kW) { const v = T.S, nS = winCv(ww, wh); if (v) nS.getContext('2d').drawImage(v, 0, 0, ww, wh); T.S = nS; T.W = winCv(ww, wh); if (!T.F) { T.F = winCv(Math.min(320, 320 * asp), Math.min(320, 320 / asp)); } T.key = kW;
+    const g = nS.getContext('2d'); if (!v) { for (let i = 0; i < 420 * asp; i++) T.gotita(g, R() * asp, R(), 0.0018 + 0.0052 * Math.pow(R(), 3), wh); for (let i = 0; i < 26 * Math.max(0.8, asp); i++) T.D.push({ x: R() * asp, y: R(), r: 0.009 + 0.013 * R(), v: 0, e: 1, f: R() * 6.28, l: 0 }); } }
+  const S = T.S.getContext('2d'), F = T.F.getContext('2d'), fx = T.F.width / asp, fy = T.F.height;
+  // el vaho vuelve de a poco y las gotitas se van secando
+  T.ev += db; if (T.ev > 1) { T.ev -= 1; F.globalCompositeOperation = 'source-over'; F.fillStyle = 'rgba(0,0,0,.085)'; F.fillRect(0, 0, T.F.width, T.F.height); S.globalCompositeOperation = 'destination-out'; S.fillStyle = 'rgba(0,0,0,.012)'; S.fillRect(0, 0, ww, wh); S.globalCompositeOperation = 'source-over'; }
+  // cada nota deja un puñado de gotitas en su lugar: graves a la izquierda, agudos a la derecha
+  if (T.go > 0.2) { for (let b = 6; b < BANDS; b++) if (attNew[b] > 0.3 && R() < 0.75) { const X = (b / BANDS + (R() - 0.5) * 0.14) * asp, Y = R() * 0.92, n = 3 + Math.floor(R() * 5); for (let i = 0; i < n; i++) { const a = R() * 6.28, d = 0.045 * Math.sqrt(R()); T.gotita(S, X + Math.cos(a) * d, Y + Math.sin(a) * d, 0.0022 + 0.0055 * R() * R(), wh); } if (T.D.length < 74 * Math.max(0.75, asp)) T.D.push({ x: X, y: Y, r: 0.0085 + 0.004 * R(), v: 0, e: 0, f: R() * 6.28, l: 0 }); }
+    if (pulse.on) { const n = Math.round((2 + 3 * pulse.k + 4 * T.open) * Math.max(0.7, Math.min(1.5, asp))); for (let i = 0; i < n && T.D.length < 84 * Math.max(0.75, asp); i++) { T.n = (T.n + 0.6180339) % 1; const X = T.n * asp, Y = 0.03 + 0.72 * R(), r = 0.011 + 0.013 * R() + 0.005 * pulse.k; T.D.push({ x: X, y: Y, r, v: 0, e: 0, f: R() * 6.28, l: Y }); for (let j = 0; j < 6; j++) { const a = R() * 6.28, d = r * (1.5 + 1.6 * R()); T.gotita(S, X + Math.cos(a) * d, Y + Math.sin(a) * d, r * (0.10 + 0.16 * R()), wh); } }
+      for (const d of T.D) if (d.r > 0.0125 && R() < 0.30 + 0.45 * T.open + (d.r - 0.0125) * 30) d.v = Math.max(d.v, (0.10 + 0.22 * pulse.k) * (0.5 + d.r * 34)); } }
+  const w = T.W.getContext('2d'); w.globalCompositeOperation = 'copy'; w.drawImage(T.S, 0, 0); w.globalCompositeOperation = 'source-over';
+  F.lineCap = 'round'; F.strokeStyle = 'rgba(255,255,255,.9)';
+  for (const d of T.D) { d.e = Math.min(1, d.e + db * 7); if (d.v <= 0) continue; const y0 = d.y, x0 = d.x, av = d.v * db; d.y += av; d.x += av * 0.20 * Math.sin(d.y * 21 + d.f) + av * 0.10 * Math.sin(d.y * 57 + d.f * 3); d.v *= Math.pow(d.r > 0.022 ? 0.50 : 0.26, db); if (d.v < 0.006) d.v = 0;
+    F.lineWidth = d.r * 1.35 * fy; F.beginPath(); F.moveTo(x0 * fx, y0 * fy); F.lineTo(d.x * fx, d.y * fy); F.stroke();
+    // barre las gotitas de su camino y deja un hilo de cuentas
+    S.globalCompositeOperation = 'destination-out'; S.lineCap = 'round'; S.lineWidth = d.r * 1.75 * wh; S.beginPath(); S.moveTo(x0 * wh, y0 * wh); S.lineTo(d.x * wh, d.y * wh); S.stroke(); S.globalCompositeOperation = 'source-over';
+    if (d.y - d.l > d.r * (1.5 + 1.8 * R())) { d.l = d.y; T.gotita(S, d.x + (R() - 0.5) * d.r * 0.5, d.y - d.r * 1.5, d.r * (0.14 + 0.20 * R()), wh); d.r = Math.max(0.0095, d.r * 0.990); } }
+  // al tocarse, la grande se bebe a la otra
+  for (let i = 0; i < T.D.length; i++) { const a = T.D[i]; if (!a.r) continue; for (let j = i + 1; j < T.D.length; j++) { const b = T.D[j]; if (!b.r) continue; const dx = a.x - b.x, dy = a.y - b.y, q = (a.r + b.r) * 0.88; if (dx * dx + dy * dy < q * q) { const [g, c] = a.r > b.r ? [a, b] : [b, a], r3 = Math.cbrt(g.r ** 3 + c.r ** 3); g.r = Math.min(0.031, r3); g.v = Math.max(g.v, c.v, T.go > 0.2 ? 0.05 : 0); if (c.v > g.v * 0.9) g.y += (c.y - g.y) * 0.15; c.r = 0; } } }
+  T.D = T.D.filter(d => d.r > 0 && d.y < 1.06);
+  for (const d of T.D) { const im = 1 + 0.45 * (1 - d.e), r = d.r * im / 0.71 * wh, st = Math.min(0.55, d.v * 1.5), X = d.x * wh, Y = d.y * wh, q = 0.93 + 0.07 * Math.sin(d.f * 5); if (st > 0.03) for (let m = 3; m > 0; m--) { const r2 = r * (1 - m * 0.19), y2 = Y - r * m * (0.10 + st * 0.62); w.drawImage(T.no, X - r2 * q, y2 - r2, r2 * 2 * q, r2 * 2); }
+    w.globalAlpha = 0.55 + 0.45 * d.e; w.drawImage(T.no, X - r * q, Y - r * (1.04 + st * 0.4), r * 2 * q, r * 2 * (1.04 + st * 0.3)); w.globalAlpha = 1; }
+  // ---- a la tarjeta ----
+  const [cw, ch] = glCanvas(1), u = p.u; if (!T.tC) { T.tC = gl.createTexture(); T.tW = gl.createTexture(); T.tF = gl.createTexture(); }
+  glUpload(T.tC, T.C); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); glUpload(T.tW, T.W); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); glUpload(T.tF, T.F);
+  gl.useProgram(p.pr); [T.tC, T.tW, T.tF].forEach((t, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); }); gl.activeTexture(gl.TEXTURE0); gl.uniform1i(u.uC, 0); gl.uniform1i(u.uW, 1); gl.uniform1i(u.uF, 2);
+  gl.uniform2f(u.texel, 1 / cw, 1 / ch); gl.uniform2f(u.uRes, cw, ch); gl.uniform1f(u.uB, T.b % 4000); gl.uniform1f(u.uNight, night ? 1 : 0); gl.uniform1f(u.uHi, T.hi); gl.uniform1f(u.uVo, T.vo); gl.uniform1f(u.uOpen, T.open); gl.uniform1f(u.uP, T.k * nf * musicGate); gl.uniform1f(u.uFl, T.fl); gl.uniform3fv(u.uMel, melodyColor().map(v => v / 255)); gl.uniform3fv(u.uMist, night ? [0.020, 0.024, 0.042] : [0.05, 0.055, 0.06]);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch); gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  ctx.save(); ctx.imageSmoothingQuality = SMQ(); ctx.drawImage(GLX.c, 0, 0, W, H); if (night) bloom(GLX.c, 0.16 + 0.10 * T.k * nf + 0.05 * T.open); ctx.restore();
 }
+win_.gotita = (g, x, y, r, wh) => { const q = r / 0.71 * wh; g.drawImage(win_.no, x * wh - q, y * wh - q, q * 2, q * 2); };
 
 // ================= Escena: Estrobo =================
 // Fondo plano y la letra en minúsculas condensadas que aparece palabra a palabra;
@@ -9923,7 +9885,7 @@ function glCoverBind(p, unit = 5) {
 // al grabar: si el equipo no llega a 30 cuadros por segundo, las capas de luz suave (que no tienen bordes nítidos)
 // se calculan algo más pequeñas; el texto, la letra y lo dibujado a mano siguen a resolución completa
 let recGL = 1, recSlow = 0, recFast = 0, recDropped = false;
-const REC_SHARP = new Set(['playa', 'tren', 'medusas', 'cuencos', 'anillo', 'arco', 'fiordo', 'dunas', 'lago', 'ruta', 'autopista', 'light', 'aurora', 'mirador', 'disco', 'vitral', 'bloques', 'lenses', 'globes', 'reeds', 'icons', 'tubos', 'circles']);
+const REC_SHARP = new Set(['playa', 'tren', 'medusas', 'glass', 'cuencos', 'anillo', 'arco', 'fiordo', 'dunas', 'lago', 'ruta', 'autopista', 'light', 'aurora', 'mirador', 'disco', 'vitral', 'bloques', 'lenses', 'globes', 'reeds', 'icons', 'tubos', 'circles']);
 const REC_HEAVY = new Set(['playa', 'tren', 'medusas', 'fiordo', 'ciudad', 'ruta', 'lago', 'autopista', 'aurora', 'light', 'mirador', 'disco', 'bust', 'tubes', 'bokeh', 'fluid', 'eclipse']);
 function recPerf(ms, dt) {
   if (!recording) { recGL = 1; recSlow = recFast = 0; recDropped = false; return; }
