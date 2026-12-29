@@ -876,7 +876,7 @@
       <div class="row-set" id="installRow" hidden><span>Instalar como app <small id="installNote">Ábrela desde el escritorio o la pantalla de inicio, sin barra del navegador</small></span> <button class="primary keep" id="btnInstall">Instalar</button></div>
       <div class="set-sec">Escenas</div>
       <div class="row-set"><span>Ambiente de la Ruta <small>El modo del carro: en Auto sigue el tema (de noche, noche lluviosa; de día, atardecer)</small></span>
-        <div class="seg" role="group" aria-label="Ambiente de la Ruta" style="flex-wrap:wrap"><button data-ruta="auto">Auto</button><button data-ruta="dia">Día</button><button data-ruta="nublado">Nublado</button><button data-ruta="mar">Junto al mar</button><button data-ruta="tarde">Atardecer</button><button data-ruta="noche">Noche</button><button data-ruta="lluvia">Lluvia</button><button data-ruta="nochell">Noche lluviosa</button><button data-ruta="amanecer">Amanecer</button><button data-ruta="nieve">Nieve</button><button data-ruta="desierto">Desierto</button><button data-ruta="aurora">Aurora</button><button data-ruta="girasol">Girasoles</button><button data-ruta="luci">Luciérnagas</button></div>
+        <div class="seg" role="group" aria-label="Ambiente de la Ruta" style="flex-wrap:wrap"><button data-ruta="auto">Auto</button><button data-ruta="dia">Día</button><button data-ruta="nublado">Nublado</button><button data-ruta="mar">Junto al mar</button><button data-ruta="puente">Puente</button><button data-ruta="tarde">Atardecer</button><button data-ruta="noche">Noche</button><button data-ruta="lluvia">Lluvia</button><button data-ruta="nochell">Noche lluviosa</button><button data-ruta="amanecer">Amanecer</button><button data-ruta="nieve">Nieve</button><button data-ruta="desierto">Desierto</button><button data-ruta="aurora">Aurora</button><button data-ruta="girasol">Girasoles</button><button data-ruta="luci">Luciérnagas</button></div>
       </div>
       <div class="row-set"><span>Ambiente de la Navidad <small>La hora del día en la habitación: en Auto sigue el tema (de día, tarde; de noche, noche)</small></span>
         <div class="seg" role="group" aria-label="Ambiente de la Navidad" style="flex-wrap:wrap"><button data-nav="auto">Auto</button><button data-nav="dia">Mañana</button><button data-nav="tarde">Tarde</button><button data-nav="noche">Noche</button></div>
@@ -888,7 +888,7 @@
         <div class="seg" role="group" aria-label="Color del estrobo"><button data-strobe="bw">Blanco y negro</button><button data-strobe="lime">Lima</button><button data-strobe="palette">Paleta</button></div>
       </div>
       <a class="tt-link" href="https://www.tiktok.com/@sientelamusicaco" target="_blank" rel="noopener"><span class="tt-dot"></span><span>Síguenos en TikTok <small>@sientelamusicaco · canciones que se ven</small></span><span aria-hidden="true">↗</span></a>
-      <div id="verNote" style="text-align:center;font-size:11px;opacity:.5;margin-top:8px">Versión 387</div>
+      <div id="verNote" style="text-align:center;font-size:11px;opacity:.5;margin-top:8px">Versión 388</div>
     </div>
   </div>
   <div class="group">
@@ -15317,11 +15317,12 @@ const RUTA_AMB = {
   // luci: campo de pasto alto, de noche, con luciérnagas (usa el mismo terreno del campo de girasoles)
   nublado: { top: [0.40, 0.48, 0.60], hor: [0.80, 0.84, 0.87], gnd: [0.21, 0.32, 0.18], tree: [0.085, 0.20, 0.125], cl0: [0.90, 0.92, 0.95], cl1: [0.52, 0.58, 0.68], cov: 0.30, night: 0, lamp: 0, sun: 0, rain: 0, city: 0, pink: [0.66, 0.43, 0.54], cum: 0.8, cab: 2.0, env: [0, 0, 0, 0.22], nub: 1 },   // cielo cubierto, sin lluvia; en el coro se abre y bajan rayos de luz
   mar:     { top: [0.040, 0.066, 0.200], hor: [0.46, 0.285, 0.42], gnd: [0.026, 0.050, 0.050], tree: [0.014, 0.034, 0.044], cl0: [0.60, 0.38, 0.47], cl1: [0.17, 0.145, 0.31], cov: 0.55, night: 0.82, lamp: 0.9, sun: 0, rain: 0, city: 0, pink: [0.075, 0.034, 0.070], cum: 0.75, cab: 1.2, mar: 1 },   // carretera por la costa al anochecer: el mar abajo a la derecha, con olas que llegan al compás y se encienden con el golpe
+  puente:  { top: [0.010, 0.020, 0.072], hor: [0.120, 0.090, 0.215], gnd: [0.030, 0.031, 0.044], tree: [0.010, 0.013, 0.028], cl0: [0.155, 0.125, 0.25], cl1: [0.034, 0.038, 0.095], cov: 0.56, night: 0.95, lamp: 0.85, sun: 0, rain: 0, city: 0, pink: [0.03, 0.02, 0.04], cum: 0.45, cab: 1.1, pte: 1 },   // puente colgante de noche sobre la bahía: cada tirante es una cuerda que se enciende con su sonido
   luci:    { top: [0.016, 0.034, 0.088], hor: [0.070, 0.135, 0.205], gnd: [0.018, 0.036, 0.030], tree: [0.008, 0.018, 0.022], cl0: [0.085, 0.12, 0.19], cl1: [0.030, 0.045, 0.085], cov: 0.72, night: 0.88, lamp: 0, sun: 0, rain: 0, city: 0, pink: [0.02, 0.04, 0.035], cum: 0, cab: 1.05, sfl: 1, luci: 1 },
 };
 for (const k in RUTA_AMB) { const A = RUTA_AMB[k]; A.env = A.env || [0, 0, 0, 0]; A.snf = A.snf || 0; A.sfl = A.sfl || 0; }
 // en Auto, cada túnel sale a otro lugar (el orden alterna día y noche para que se note)
-const RUTA_VIAJE = ['tarde', 'aurora', 'dia', 'nublado', 'nochell', 'nieve', 'noche', 'desierto', 'lluvia', 'girasol', 'luci', 'mar', 'amanecer'];
+const RUTA_VIAJE = ['tarde', 'aurora', 'dia', 'nublado', 'nochell', 'nieve', 'noche', 'desierto', 'puente', 'lluvia', 'girasol', 'luci', 'mar', 'amanecer'];
 // Cada ambiente tiene su propio programa, con solo lo que usa: en Windows, el programa con todo junto tardaba 33 s en prepararse
 // (medido con el traductor de Direct3D). Va en dos etapas: la 0 (lo que se ve al abrir, unos 4 a 8 s) y la 1, que se prepara
 // después sin que se note y suma el túnel, los carros de frente, las casas y los momentos del coro. A la vista son idénticas.
@@ -15332,9 +15333,10 @@ function rutaSetup(amb = rutaAmb(), e = GLX.par ? 0 : 1) {
   const fs = `#define GIRA ${A.luci ? 2 : A.sfl ? 1 : 0}
     #define ETAPA ${e}
     #define MAR ${A.mar ? 1 : 0}
-    #define LUNA vec2(${A.mar ? '.86, .165' : '.4, .31'})
+    #define PTE ${A.pte ? 1 : 0}
+    #define LUNA vec2(${A.mar ? '.86, .165' : A.pte ? '.30, .27' : '.4, .31'})
     #define SOMBRA ${A.nub ? '.15' : '1.'}
-    #define CASAS ${e && A.night >= 0.9 ? 1 : 0}
+    #define CASAS ${e && A.night >= 0.9 && !A.pte ? 1 : 0}
     uniform vec2 uRes, uPiv; uniform float uAp; uniform float uDist, uT, uNight, uLamp, uSun, uRain, uCity, uTail, uSway, uP, uHi, uWip, uGlow, uHz, uBob, uCov, uCut, uCum, uCurve, uRoll;
     uniform vec3 uTop, uHor, uGnd, uTree, uPink, uCl0, uCl1, uC0, uC1, uC2, uMel, uCarC; uniform vec4 uOn[3], uWp, uTr[18], uTs[18], uTun, uBd[2]; uniform vec3 uTw; uniform float uOpen, uAir, uExpo, uWet, uFan, uDT, uSnF, uShf, uSfl; uniform vec4 uEnv, uTrn, uBrd, uFw[4]; uniform vec3 uFwK; uniform int uTn; uniform vec3 uStar;
     ${GLSL_NOISE}
@@ -15391,11 +15393,16 @@ function rutaSetup(amb = rutaAmb(), e = GLX.par ? 0 : 1) {
     // la boca del túnel: muro de piedra con su arco, y el cerro encima
     #if MAR
     #define MARB + 1.6 * step(3., w.x)
+    #elif PTE
+    #define MARB + 24. * step(5.7, abs(w.x + .9))
     #else
     #define MARB
     #endif
     vec4 tFace(vec2 w, float z, float px, vec3 hazeC, float fogK) { float a = z / K * px, e = length((w - TC) / TR), xx = w.x + .9;
       float hill = (14.5 * exp(-xx * xx / 620.) + 1.6 * n(vec2(w.x * .22, 3.)) + .5 * n(vec2(w.x * 1.1, 8.)) - 1.) * uTun.z, wallH = (7.7 + .5 * smoothstep(3., 0., abs(xx))) * min(1., uTun.z * 1.4), wm = bx(xx, -8.2, 8.2, a) * smoothstep(wallH + a, wallH - a, w.y);
+      #if PTE
+      hill -= (24. + 9. * n(vec2(w.x * .13, 5.))) * smoothstep(14., 66., abs(xx));   // la montaña baja hasta el agua a los dos lados
+      #endif
       float m = max(smoothstep(hill + a, hill - a, w.y), wm) * smoothstep(1. - a * .2, 1. + a * .2, e) * smoothstep(-a, a, w.y MARB);
       if (m <= 0.) return vec4(0.);
       vec3 g = uTree * (.8 + .55 * smoothstep(.42, .56, n(vec2(w.x * .55, w.y * .8))) + .35 * smoothstep(.55, .62, n(w * 1.7))) * (.7 + .5 * smoothstep(0., hill, w.y));
@@ -15455,6 +15462,65 @@ function rutaSetup(amb = rutaAmb(), e = GLX.par ? 0 : 1) {
       c += (bl * (.20 + .95 * E) + hazeC * .22) * smoothstep(.17 + aa, .02, abs(ds)) * min(1., .22 / aa) * .85;
       c += bl * E * .30 * smoothstep(.55, .68, enc) * smoothstep(0., .3, ds) * smoothstep(2.4, .4, ds);
       return mix(c, hazeC, (1. - exp(-z * .0060)) * .50); }
+    #endif
+    #if PTE
+    // ---- el puente colgante: dos planos de tirantes a los lados, su cable grande con bombillas y una torre cada 16 tiempos ----
+    uniform float uB;
+    const float PC = -.9, PX = 5.2, PB = 5.7, PH = 52., PL = 224., PW = 22.;   // centro, plano de los cables, borde del tablero, alto de la torre, distancia entre torres y altura sobre el agua
+    float pteZ(int k) { return (float(k) + 1. - fract((uDist - 3.5) / PL)) * PL; }
+    // la ciudad de la otra orilla: dos filas de edificios con ventanas; cada uno guarda un sonido, que lo enciende desde abajo
+    vec4 ciuP(vec2 p, float px, vec3 hz_) { vec4 o_ = vec4(0.);
+      for (int k = 0; k < 2; k++) { float fk = float(k), x = p.x * (15. + fk * 9.) + fk * 7.3 + 3., id = floor(x), f = fract(x), r1 = h1(id + fk * 71.), r2 = h1(id * 1.7 + 9. + fk * 13.), cl = smoothstep(.30, .72, n(vec2(id * .21 + fk * 3., 2.)));
+        float ht = (.008 + .026 * r1 + .125 * r1 * mix(r2, 1., .3) * cl * cl) * (1.15 - fk * .45), g_ = .04 + .13 * r2, st = ht * (r2 > .6 ? 1. - .22 * step(.24, abs(f - .5)) : 1.), m = smoothstep(px, -px, p.y - st) * smoothstep(g_, g_ + .03, f) * smoothstep(1. - g_, .97 - g_, f);
+        if (m <= 0.) continue; float bf = r2 * 7., lv = bandAt(bf); vec2 w = vec2(f * (5. + floor(r1 * 3.)), p.y * 330.), wi = floor(w), wf = fract(w); float q = h(wi + id * 3.1 + fk * 40.), on = step(.60, q) * bx(wf.x, .22, .78, .08) * bx(wf.y, .22, .70, .12);
+        vec3 c = mix(hz_ * (.20 + .26 * fk), uTop * .6, .35) * (.80 + .25 * exp(-p.y * 40.)); c += mix(vec3(1., .74, .42), mix(vec3(.66, .80, 1.), uC1, .4), step(.88, q)) * on * (.30 + .65 * fract(q * 13.) + .5 * uHi * step(.5, fract(q * 31.)));
+        c += bandC(bf) * (.10 + .8 * on) * smoothstep(lv + .10, lv - .10, p.y / st) * (.08 + .80 * lv);
+        c += vec3(1., .22, .14) * step(.09, st) * exp(-(pow((f - .5) / 15., 2.) + pow(p.y - st - .002, 2.)) / .0000035) * (.25 + .75 * uP); c = mix(c, hz_, .20 * fk);
+        o_ = mix(o_, vec4(c, 1.), m); }
+      return o_; }
+    // el agua, abajo y a los lados: noche honda con el reflejo de la ciudad estirado en vetas y el camino de la luna
+    vec3 aguaP(vec2 uv, float asp, float t, vec3 hz_) { float z = (HC + PW) * K / t, mx = uv.x * asp, X = (mx - .5 * asp) * z / K - uCurve * z * z, zz = z + uDist, ly = log(t + .012) * 11.;
+      float r1 = n(vec2(mx * 9. / (.10 + t * 2.2) , ly * 2.3 - uB * .22)), r2 = n(vec2(mx * 21. / (.10 + t * 2.2) + uB * .15, ly * 5.1 + uB * .17)), rip = mix(.5, r1 * .66 + r2 * .34, smoothstep(.0, .035, t) * .8 + .2), lj = exp(-t * 7.);
+      vec3 c = mix(uTop * .62, hz_ * .40, lj) * (.55 + .8 * rip); c = mix(c, c * (.7 + .6 * n(vec2(X * .09, zz * .05))), .8);
+      for (int k = 0; k < 2; k++) { float fk = float(k), x = (mx + (rip - .5) * (.008 + t * .12)) * (15. + fk * 9.) + fk * 7.3 + 3., id = floor(x), f = fract(x), r_ = h1(id + fk * 71.), q = h1(id * 1.7 + 9. + fk * 13.), cl = smoothstep(.30, .72, n(vec2(id * .21 + fk * 3., 2.))), ht = (.008 + .026 * r_ + .125 * r_ * mix(q, 1., .3) * cl * cl) * (1.15 - fk * .45), lv = bandAt(q * 7.);
+        float col_ = smoothstep(.0, .35, f) * smoothstep(1., .65, f) * exp(-t / (ht * 2.6)); c += (mix(vec3(1., .72, .42), bandC(q * 7.), .35 + .5 * lv) * (.10 + .75 * lv * lv + .10 * r_)) * col_ * (.45 + .85 * smoothstep(.36, .68, rip)) * .55; }
+      { float dx = (uv.x - LUNA.x) * asp, an = .020 + .16 * t; c += vec3(.74, .82, 1.) * exp(-dx * dx / (an * an)) * (.05 + .75 * smoothstep(.52, .72, rip)) * (.45 + .5 * uHi); }
+      return c; }
+    float pTop(float x) { return 1.55 - .5 * smoothstep(0., 14., x); }
+    // una torre: dos patas con estrías, vigas con arco y la luz que sube desde el piso con los graves
+    vec4 torre(vec2 uv, float asp, float zt, float px, vec3 hz_, float fk) { float a = zt / K * px, x = (uv.x - .5) * asp * zt / K - uCurve * zt * zt - PC, Y = HC + (uv.y - uHz) * zt / K, ax_ = abs(x), hw = pTop(Y);
+      if (ax_ > 11. || Y > PH + 9. || Y < -PW) return vec4(0.);
+      float leg = bx(ax_, PX - hw * .72, PX + hw, a) * step(Y, PH + 1.4) * (Y < 0. ? smoothstep(PB - a, PB + a, ax_) : 1.), arc = ax_ < PX ? 1.9 * (1. - sqrt(max(0., 1. - pow(ax_ / 4.6, 2.)))) : 0.;
+      float vg = max(max(bx(Y, 9.2 - arc, 12.4, a), bx(Y, 26.6 - arc * .8, 29.2, a)), bx(Y, 45.6 - arc * .8, 48.4, a)) * smoothstep(PX + a, PX - a, ax_), cap = bx(Y, PH + .9, PH + 2.1, a) * smoothstep(hw + .55 + a, hw + .55 - a, abs(ax_ - PX)), m = max(max(leg, vg), cap);
+      float lvB = bandAt(.4), sub = lvB * lvB * 1.15 * PH, w_ = (zt - uTw.z) / (6. + uTw.z * .22), kw = exp(-w_ * w_) * uTw.y; vec3 luz = mix(uC0, vec3(1., .78, .52), .42), l = luz * exp(-max(Y, 0.) / (13. + 9. * uOpen)) * (.24 + .15 * uOpen + .42 * kw);
+      l += bandC(clamp(Y / PH, 0., 1.) * 6.) * (smoothstep(sub + 5., sub - 9., Y) * (.07 + .22 * lvB) + (.05 + .30 * kw) * smoothstep(.45, .85, uOpen)); l += luz * .30 * (exp(-abs(Y - 12.8) / 3.2) + .8 * exp(-abs(Y - 29.6) / 3.2) + .9 * exp(-abs(Y - 48.8) / 2.6)) * (.5 + .7 * uOpen);
+      vec3 c = vec3(0.); float fg = 1. - exp(-zt * fk);
+      if (m > 0.) { float u = (ax_ - PX) / hw, es = 1. - .42 * smoothstep(.10 + a, .02, abs(abs(u - .1) - .34) * hw) * exp(-a * 2.), re = .72 + .42 * smoothstep(-.8, .9, u), jt = 1. - .22 * smoothstep(.10 + a, 0., abs(fract(Y / 4.4) - .5) * 4.4) * exp(-a * 3.);
+        float vgo = vg * (1. - leg), al = vgo > 0. ? .52 + .30 * smoothstep(.10, .34, abs(fract(ax_ / 1.45) - .5)) * exp(-a * 2.) : re; vec3 met = mix(uTop, hz_, .45) * .50 + vec3(.010, .012, .022);
+        c = (met + mix(vec3(.62, .60, .66), luz, .25) * l) * al * mix(es * jt, 1., vgo); c += mix(luz, vec3(1.), .25) * (smoothstep(.10 + a, .02, abs(abs(ax_ - PX) - hw + .10)) * leg * step(PX, ax_ + 9.) + vgo * smoothstep(.12 + a, .02, min(abs(Y - 12.28), min(abs(Y - 29.08), abs(Y - 48.28))))) * min(1., .16 / a) * (.10 + .30 * uOpen + .7 * kw + .3 * lvB * lvB); c = mix(c, hz_, fg); }
+      return vec4(c, m); }
+    vec3 puente(vec3 col, vec2 uv, float asp, float px, vec3 hz_, float fogK, inout float zOcc) { float fk = fogK * .30, pa = (uv.x - .5) * asp / K, bd_ = (uv.y - uHz) / K, zd = bd_ < 0. ? HC / -bd_ : 1e9; if (zd < 1e8 && abs(pa * zd - uCurve * zd * zd - PC) > PB) zd = 1e9;   // zd: donde el piso del puente tapa lo de atrás
+      for (int k = 1; k >= 0; k--) { float zt = pteZ(k); if (zt < .9 || zt > zOcc || zt > zd || inT(zt)) continue;
+        // el halo de la torre en la bruma
+        { float x = (uv.x - .5) * asp * zt / K - uCurve * zt * zt - PC, Y = HC + (uv.y - uHz) * zt / K; if (Y > 0.) col += mix(uC0, vec3(1., .75, .5), .3) * exp(-pow((abs(x) - PX) / 5.5, 2.)) * exp(-Y / (20. + 16. * uOpen)) * (.05 + .10 * bandAt(.4) + .06 * uOpen) * exp(-zt * fk) * smoothstep(2., 30., zt); }
+        #if ETAPA
+        // las caras de adentro de las patas y el techo de la viga (dan el grueso al pasar por debajo)
+        for (int sd = 0; sd < 2; sd++) { float sg = sd == 0 ? -1. : 1., z = planeZ(pa, PC + sg * 4.35); if (z > zt && z < zt + 3.4 && z < zOcc) { float Y = HC + (uv.y - uHz) * z / K; if (Y > 0. && Y < PH + 1.) { vec3 lz = mix(uC0, vec3(1., .80, .56), .28); col = mix((mix(uTop, hz_, .45) * .34 + lz * .40 * exp(-Y / 11.) * (.4 + .6 * uOpen)) * (1. - .3 * smoothstep(.12, 0., abs(fract(Y / 4.4) - .5) * 4.4)), hz_, 1. - exp(-z * fk)); zOcc = z; } } }
+        { float b1 = (uv.y - uHz) / K; if (b1 > 0.) for (int v = 0; v < 2; v++) { float z = ((v == 0 ? 26.6 : 9.2) - HC) / b1, X = pa * z - uCurve * z * z - PC; if (z > zt && z < zt + 3.4 && abs(X) < 4.4) { col = mix(uTop, hz_, .4) * .30 + mix(uC0, vec3(1., .80, .56), .4) * .16 * (.5 + .5 * uOpen); zOcc = z; } } }
+        #endif
+        vec4 T = torre(uv, asp, zt, px, hz_, fk); col = mix(col, T.rgb, T.a); if (T.a > .5) zOcc = zt; }
+      for (int sd = 0; sd < 2; sd++) { float cx = PC + (sd == 0 ? -PX : PX), z = planeZ(pa, cx); if (z <= 0. || z > 460. || z > zOcc || inT(z)) continue;
+        float Y = HC + (uv.y - uHz) * z / K; if (Y < -.4 || Y > PH + 3.) continue; float zz = z + uDist, f = fract((zz - 3.5) / PL) * 2. - 1., yc = 5. + (PH - 4.) * f * f, sl = (PH - 4.) * 4. * f / PL, a = z / K * px, az = z * z / abs(cx) * px / K, ac = length(vec2(a, az * sl)), fd = exp(-z * fk);
+        float g = fract(zz / 7. + .5) - .5, id = floor(zz / 7. + .5), bf = mod(id, 8.) * .875, lv = bandAt(bf), w_ = (z - uTw.z) / (3.5 + uTw.z * .20), kw = exp(-w_ * w_) * uTw.y; g *= 7.; vec3 bc = bandC(bf);
+        if (Y > 0. && Y < yc) { // el tirante: una cuerda que se ensancha al vibrar (más en su mitad) y se enciende con su sonido
+          float vb = sin(3.1416 * Y / yc), w = .042 + .13 * lv * lv * vb, s2 = w * w + az * az * .55, l = exp(-g * g / s2), k_ = .042 / sqrt(.0018 + az * az * .55), E = .10 + 1.25 * lv * lv + .95 * kw + .20 * uOpen;
+          col = mix(col, mix(mix(uTop, hz_, .6) * .9 + .02, hz_, 1. - fd), l * min(1., k_ * 1.6) * .85); vec3 br = mix(bc, vec3(1.), .30 * min(E, 1.));
+          col += br * E * l * mix(min(1., k_ * 2.6), 1., .16) * fd * (.75 + .5 * vb); col += bc * (lv * lv * .15 + kw * .08) * exp(-abs(g) / (.42 + az)) * fd; }
+        // el cable grande y sus bombillas
+        { float d = (Y - yc) / sqrt(1. + sl * sl), an = ac / sqrt(1. + sl * sl), m = smoothstep(.17 + an, .17 - an, abs(d)) * min(1., .4 / (an + .001)); col = mix(col, mix((mix(uTop, hz_, .5) * .34 + .008) * (1. + 1.6 * smoothstep(.02, .16, d)), hz_, 1. - fd), m);
+          float p = (fract(zz / 3.5) - .5) * 3.5, pe = mix(exp(-p * p * (1. + sl * sl) / .035), .30, smoothstep(.35, 1.7, az)), e2 = d * d, bl = (exp(-e2 / (.030 + an * an * .8)) * 1.3 + exp(-e2 / (.45 + an * an * 5.)) * .22 * (.4 + .6 * uOpen) * min(1., .35 / (an + .001))) * pe, br = .34 + .55 * uOpen + 1.1 * kw + .35 * bandAt(3.);
+          col += mix(vec3(1., .82, .54), bandC(3.), .16) * bl * br * min(1., .35 + .9 / (1. + an * 2.)) * fd; } }
+      return col; }
     #endif
     const float TX = -22., TY = 1.2;
     // el costado de un vagón (u: metros a lo largo, y: alto desde el riel): dos tonos con filete, puertas, ventanas con gente, techo y bogies
@@ -15534,6 +15600,8 @@ function rutaSetup(amb = rutaAmb(), e = GLX.par ? 0 : 1) {
       if (uTun.y > 0.) { float A1 = (uv.x - .5) * asp / K, b1 = (uv.y - uHz) / K, cx = 0., zw = 1e4, aa_ = dot(vec2(A1, b1) / TR, vec2(A1, b1) / TR), gZ = b1 < 0. ? HC / -b1 : 1e9;
         #if MAR
         if (b1 < 0. && A1 > 0. && gZ < 400. && !inT(gZ) && A1 * gZ - uCurve * gZ * gZ > 3.05) gZ = 2.7 / -b1;
+        #elif PTE
+        if (b1 < 0. && gZ < 460. && !inT(gZ) && abs(A1 * gZ - uCurve * gZ * gZ - PC) > PB) gZ = (HC + PW) / -b1;
         #endif
         for (int i = 0; i < 4; i++) { vec2 c0 = (vec2(-cx, HC) - TC) / TR, dd = vec2(A1, b1) / TR; float B = dot(c0, dd), C = dot(c0, c0) - 1.; zw = min((-B + sqrt(max(B * B - aa_ * C, 0.))) / max(aa_, 1e-9), 400.); cx = clamp(uCurve * zw * zw, -3., 3.); }
         if (uTun.x > .4 && gZ > uTun.x) { float z = uTun.x; vec4 f = tFace(vec2(A1 * z - uCurve * z * z, HC + b1 * z), z, px, hazeC, fogK); mF = f.a; fC = f.rgb; if (mF > .5) zOcc = z; }
@@ -15583,6 +15651,8 @@ function rutaSetup(amb = rutaAmb(), e = GLX.par ? 0 : 1) {
         if (moonM > 0.) col = mix(col, vec3(.97, .98, .93) * (.93 + .07 * n(mp * 60.)) - .08 * smoothstep(.014, .008, length(mp - vec2(.012, .01))) - .06 * smoothstep(.01, .005, length(mp + vec2(.016, .006))) - .05 * smoothstep(.008, .004, length(mp - vec2(-.004, -.02))), moonM);
         #if MAR
         col = mix(col, vec3(1., .93, .84) * (.80 + .07 * n(mp * 60.)) - .10 * smoothstep(.45, .62, n(mp * 38. + 4.)), moonM);
+        #elif PTE
+        { float lu = .5 * n(mp * 34. + 4.) + .3 * n(mp * 80. + 1.) + .2 * n(mp * 170.); col = mix(col, vec3(.94, .90, .80) * (.90 - .34 * smoothstep(.42, .62, lu)) * (1. - .22 * smoothstep(.020, .046, md)), moonM); }
         #endif
         if (uFwK.x > .5) for (int i = 0; i < 4; i++) { vec4 F = uFw[i]; if (F.z > 2.2 || F.z < -.55) continue; vec2 pq = vec2(mx, dy0);
           if (uFwK.x < 1.5) col += firew(pq, F); else if (F.z >= 0. && F.z <= 1.) { vec2 dr = vec2(.42, -.2); float sn = sin(3.1416 * F.z); col += mix(vec3(.9, .96, 1.), bandC(F.w * 7.), .3) * meteor(pq, F.xy + dr * F.z, dr, .24 * sn + .01) * sn * 1.15; } }
@@ -15594,12 +15664,17 @@ function rutaSetup(amb = rutaAmb(), e = GLX.par ? 0 : 1) {
         if (dy0 < .15 + px) { float m1 = .05 + .075 * n(vec2(mx * 1.1 + 3., 1.)) + .02 * n(vec2(mx * 4.3, 7.));
         #if MAR
         float tie = smoothstep(.60, .40, uv.x), isla = .024 * smoothstep(.085, .0, abs(uv.x - .665 + .02 * n(vec2(mx * 9., 2.)))) * (.75 + .5 * n(vec2(mx * 16., 6.))); m1 = max(m1 * tie * 1.35, isla) - .001;
+        #elif PTE
+        m1 *= .78;
         #endif
         if (uEnv.y > 0.) m1 = mix(m1, .022 + .085 * smoothstep(.5, .56, n(vec2(mx * 1.5 + 3., 1.))) + .035 * smoothstep(.44, .48, n(vec2(mx * 2.6 + 9., 4.))) + .006 * n(vec2(mx * 14., 7.)), uEnv.y);   // mesetas
         vec3 m1c = mix(uTop, hazeC, mix(.62, .3, uNight)) * mix(1., .7, uNight);
         m1c = mix(m1c, snowC() * mix(.95, .6, uNight), uEnv.x * smoothstep(.45, .62, n(vec2(mx * 9., dy0 * 26.)) * .55 + dy0 / m1 * .45));
         m1c = mix(m1c, mix(vec3(.74, .36, .24), vec3(.92, .58, .38), smoothstep(.35, .6, n(vec2(mx * .6, dy0 * 95.)))), uEnv.y * .8);
         col = mix(col, mix(m1c, hazeC, .35 * smoothstep(m1, 0., dy0)), smoothstep(m1 + px, m1 - px, dy0));
+        #if PTE
+        { vec4 cp_ = ciuP(vec2(mx, dy0), px, hazeC); col = mix(col, cp_.rgb, cp_.a); col += mix(uC0, hazeC * 2., .55) * exp(-dy0 * 26.) * (.04 + .06 * uGlow); } }
+        #else
         float bx = mx * 30., bid = floor(bx), bh = (.014 + .075 * h1(bid) * h1(bid + 7.)) * uCity;
         float sil = smoothstep(bh + px, bh - px, dy0) * step(.07, fract(bx)) * step(.001, uCity);
         vec3 silC = mix(mix(uGnd, hazeC, .5), hazeC * .22, uNight);
@@ -15622,6 +15697,7 @@ function rutaSetup(amb = rutaAmb(), e = GLX.par ? 0 : 1) {
         #endif
                           // la arboleda lejana, sobre el horizonte
         col = mix(col, mix(mix(uTree * 1.05, uGnd * .8, uEnv.y), hazeC, .3), smoothstep(tl + px, tl - px, dy0)); }
+        #endif
       } else {
         float t = max(uHz - uv.y, 1e-4), z = HC * K / t, X = (uv.x - .5) * asp * z / K - uCurve * z * z, zz = z + uDist, aa = z / K * px; gX = X; gz = z;
         float fog = 1. - exp(-z * fogK);
@@ -15641,6 +15717,11 @@ function rutaSetup(amb = rutaAmb(), e = GLX.par ? 0 : 1) {
         // la sombra de los árboles cae a manchas sobre la orilla de la vía
         if (uNight < 1. && uRain < 1.) rd *= 1. - .3 * SOMBRA * (1. - uNight) * (1. - uRain) * smoothstep(.47, .6, n(vec2(X * .7 + 3., zz * .22))) * smoothstep(.9, 2.7, abs(X + .9)) * step(secT(zz), .5) * (1. - uEnv.y);
         if (uEnv.x > 0.) rd = mix(rd, uGnd * (.92 + .1 * n(vec2(X * 3., zz))) * (1. + beam * 1.5), uEnv.x * max(smoothstep(2.1, 2.9, abs(X + .9) + (n(vec2(X * 1.1, zz * .35)) - .5) * 1.1), .16 * smoothstep(.45, .7, n(vec2(X * 1.6, zz * .12))))); }
+        #if PTE
+        { float xs = abs(X - PC), g = (fract(zz / 7. + .5) - .5) * 7., bf = mod(floor(zz / 7. + .5), 8.) * .875, lv = bandAt(bf), w_ = (z - uTw.z) / (3.5 + uTw.z * .2), kw = uTun.y <= 0. || uTun.x > z ? exp(-w_ * w_) * uTw.y : 0.;   // la acera de concreto y la luz de cada tirante sobre el piso
+          gnd = uGnd * (.85 + .3 * n(vec2(X * 2., zz * .8))) * (1. + beam * 2.) * (1. - .35 * smoothstep(.05 + aa, 0., abs(fract(zz / 3.5) - .5) * 3.5) * exp(-aa * 4.)); gnd = mix(gnd, gnd * 1.9, bx(xs, 2.92, 3.12, aa));
+          vec3 lz = bandC(bf) * (lv * lv * .55 + kw * .35) * exp(-g * g / (5. + z * .3)) * exp(-z * .010); gnd += lz * .55 * exp(-abs(xs - PX) / 1.3); rd += lz * exp(-abs(xs - PX) / 1.7) * (.7 + .6 * n(vec2(X * 5., zz * .7))); }
+        #else
         if (road < 1.) { gnd = uGnd * (.8 + .45 * n(vec2(X * .5, zz * .3))) * (.9 + .3 * n(vec2(X * 2.6, zz * .9))) + uGnd * beam * mix(2., .8, uEnv.x);
         if (uEnv.x > 0.) gnd = mix(gnd, uGnd * (.86 + .26 * n(vec2(X * .35, zz * .2))) * (1. + beam * .8), uEnv.x * .8) + vec3(.10, .75, .45) * uEnv.z * (.02 + .07 * bandAt(uv.x * 7.));
         if (uEnv.y > 0.) gnd *= 1. + uEnv.y * .13 * sin(zz * 2.4 + X * 1.3 + 5. * n(vec2(X * .3, zz * .2))) * exp(-z * .06);
@@ -15663,6 +15744,7 @@ function rutaSetup(amb = rutaAmb(), e = GLX.par ? 0 : 1) {
             gnd = mix(gnd, vec3(.95, .97, 1.) * mix(1., .35, uNight), smoothstep(.5, 0., abs(sx - .35 - .3 * sin(uT * 1.1 + zz * .3))) * .7); } }
         #endif
         }
+        #endif
         if (uTun.y <= 0. || uTun.x > z) { float w_ = (z - uTw.z) / (2.5 + uTw.z * .16); rd += mix(uC0, vec3(1.), .25) * (dash * 1.5 + edges * .5 + .07) * exp(-w_ * w_) * uTw.y * mix(.75, 1., uNight); }
         col = mix(gnd, rd, road);
         col *= 1. - .30 * SOMBRA * (1. - uNight) * (1. - uRain) * (1. - .7 * uEnv.w) * smoothstep(.46, .60, n(vec2(X * .022 + uT * .03, zz * .0145))) * smoothstep(3., 14., z);   // las sombras de las nubes corren por el campo
@@ -15671,10 +15753,15 @@ function rutaSetup(amb = rutaAmb(), e = GLX.par ? 0 : 1) {
         else col = mix(col, hazeC, fog);
         #if MAR
         { float eb = ME + .42 * (n(vec2(zz * .9, 6.)) - .5) + .22 * (n(vec2(zz * 4.3, 1.)) - .5) * exp(-z * .05), me = smoothstep(eb - aa, eb + aa, X); if (me > 0. && uv.x > .5 && !inT(z)) { float X2, z2; vec3 mc = marC(uv, asp, t, px, hazeC, X2, z2); mc *= 1. - .45 * smoothstep(1.3, .0, X - eb) * exp(-z * .05); col = mix(col, mc, me); if (me > .5) { gX = X2; gz = z2; } } }
+        #elif PTE
+        { float me = smoothstep(PB - aa, PB + aa, abs(X - PC)); if (me > 0. && !inT(z)) { col = mix(col, aguaP(uv, asp, t, hazeC), me); if (me > .5) gX = 1e3; } }
         #endif
       }
       if (uTun.y > 0.) { if (mW < 1. && mF < 1. && uTun.x < 6. && gz > uTun.y) col = mix(col, tExit(), smoothstep(4., 60., uTun.y) * mix(.85, .5, uNight));   // desde adentro, la salida deslumbra
         col = mix(col, tC, mW); col = mix(col, fC, mF); }
+      #if PTE
+      if (mW < 1. && mF < 1.) col = mix(puente(col, uv, asp, px, hazeC, fogK, zOcc), col, max(mW, mF));
+      #else
       // la carrilera va a lo lejos por la izquierda, sobre un terraplén; en el coro pasa el tren, con sus ventanas encendidas por el sonido
       { float pa = (uv.x - .5) * asp / K, z = planeZ(pa, TX); if (z > 0. && z < 420. && z < zOcc && !inT(z)) { float Y = HC - (uHz - uv.y) * z / K, a = z / K * px, fg = 1. - exp(-z * fogK * .85), zz = z + uDist;
           if (Y > -.1 && Y < TY + 4.2) { float em = bx(Y, 0., TY - .12 + .1 * n(vec2(zz * .9, 2.)), a); vec3 ec = mix(uGnd * (.62 + .3 * n(vec2(zz * .7, Y * 3.))), mix(vec3(.50, .47, .44), vec3(.05, .052, .07), uNight) * (.8 + .4 * n(vec2(zz * 5., Y * 9.)) * exp(-a * 6.)), smoothstep(TY - .5, TY - .3, Y));
@@ -15692,6 +15779,7 @@ function rutaSetup(amb = rutaAmb(), e = GLX.par ? 0 : 1) {
               float un = smoothstep(a, -a, sdBox(vec2(X, y - .45), vec2(1.15, .32), .08)); col = mix(col, mix(vec3(.05) * (1. - nt * .7), hazeC, fg), un); col = mix(col, mix(c, hazeC, fg), f); }
             vec3 lc = hl > 0. ? vec3(1., .94, .8) : vec3(1., .12, .07); for (int k = 0; k < 2; k++) { vec2 sp = proj(vec3(TX - 1.45 + (k == 0 ? -.95 : .95), TY + 1.18, z0), asp), d = vec2((uv.x - sp.x) * asp, uv.y - sp.y); float e2 = dot(d, d); col += lc * (exp(-e2 / (.00002 + .02 / (z0 * z0))) * .5 + (hl > 0. ? exp(-e2 / .004) * .32 : exp(-e2 / .0007) * .22)) * mix(.45, 1., uNight) * exp(-z0 * fogK * .5); } }
           if (uv.y < uHz && uNight > .5 && gz > z0 && gz < z0 + uTrn.y && gX < -6. && gX > TX - 1.) col += vec3(1., .74, .42) * exp(-(gX - TX) / 4.2) * .16 * exp(-gz * fogK) * (.7 + .5 * bandAt(fract(gz / 20.) * 7.)) * (1. - mW) * (1. - mF); } }
+      #endif
       float fz = 1e9;
       #if GIRA
       if (uSfl > .01 && mW < 1.) { vec4 g_ = girasoles(uv, asp, px, zOcc, hazeC, fogK * .55, fz); col = col * (1. - g_.a * uSfl * (1. - mW)) + g_.rgb * uSfl * (1. - mW); }
@@ -15756,6 +15844,7 @@ function rutaSetup(amb = rutaAmb(), e = GLX.par ? 0 : 1) {
           if (uv.y < uHz) { vec2 gp = vec2(gX - lp.x - .8, (gz - lp.z) * .6); col += vec3(1., .74, .4) * exp(-dot(gp, gp) / 5.) * .08; } } }
       col = mix(c0_, col, uAp);   // aparecen de a poco entre la bruma
       #endif
+      #if !PTE
       // arbolitos redondos a los dos lados (cada uno mira a la cámara): copa de bolas en tres tonos y su tronco; algunos, rosados
       // (qué árboles hay y dónde caen en pantalla lo calcula rutaTrees una vez por cuadro: aquí solo se pinta donde de verdad hay árbol)
       for (int i = 0; i < 18; i++) { if (i >= uTn) break; vec4 A_ = uTr[i], B_ = uTs[i]; if (A_.z > zOcc) continue; float z = A_.z, X = A_.w, r1 = B_.x, r2 = B_.y, id = B_.w, side = X < 0. ? -1. : 1.;
@@ -15799,7 +15888,8 @@ function rutaSetup(amb = rutaAmb(), e = GLX.par ? 0 : 1) {
           vec4 t = textureLod(uTreeTex, (vec2(var, 1. - fl) + vec2(lx > 0. ? 1. - q.x : q.x, q.y)) / vec2(4., 2.), 0.); if (t.a < .01) continue;
           vec3 pc = mix(t0, tb, smoothstep(.28, .36, t.r)); pc = mix(pc, t2, smoothstep(.52, .6, t.r)); pc = mix(pc, t3, smoothstep(.76, .84, t.r));
           col = mix(col, mix(pc, hazeC, fg), t.a); } }
-      #if !MAR
+      #endif
+      #if !MAR && !PTE
       // postes de luz a la derecha, con sus tres cables que cuelgan de poste a poste: pasan a contratiempo
       { for (int k = 0; k < 3; k++) {
           float xw = 3.8 + float(k - 1) * .55, z = planeZ(pa_, xw); if (z < 0. || z > zOcc || inT(z)) continue; float Y = HC - (uHz - uv.y) * z / K, f = fract((z + uDist) / SP - .5);
@@ -15965,11 +16055,11 @@ function rutaSetup(amb = rutaAmb(), e = GLX.par ? 0 : 1) {
 // qué tan listo está un ambiente: 1 completo, 0 lo que se ve al abrir, -1 todavía no (y lo pide)
 function rutaListo(amb) { if (ruta['p_' + amb + 1]?.listo) return 1; const p = ruta['p_' + amb + 0] || (GLX.par ? rutaSetup(amb, 0) : rutaSetup(amb, 1)); return p.listo ? (GLX.par ? 0 : 1) : -1; }
 // los árboles de este cuadro, de atrás hacia adelante: posición en pantalla, distancia y lado; y su forma (dos azares, variante y número)
-function rutaTrees(gl, u, dist, curve, asp, hz, des, sfl, mar) {
+function rutaTrees(gl, u, dist, curve, asp, hz, des, sfl, mar, pte) {
   const T = ruta.tr || (ruta.tr = { a: new Float32Array(72), b: new Float32Array(72) }), h1 = x => { const v = Math.sin(x * 127.1) * 43758.5453; return v - Math.floor(v); }, ss = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
   const base = Math.floor(dist / 7), fr = dist / 7 - base; let n = 0;
   for (let sd = 0; sd < 2; sd++) for (let i = 8; i >= 0; i--) {
-    const z = (i + 1 - fr) * 7, id = i + base + sd * 57; if (z < 1.2 || (mar && sd)) continue;
+    const z = (i + 1 - fr) * 7, id = i + base + sd * 57; if (z < 1.2 || (mar && sd) || pte) continue;
     const u3 = ((z + dist) / 448) % 3, r1 = h1(id), r2 = h1(id + 13.7); if (r1 < (mar ? 0.3 : sfl ? 0.72 : des ? 0.42 : u3 < 1 ? 0.1 : 0.6)) continue;
     if (ruta.zB > 0 && z > ruta.zA - 2 && z < ruta.zB + 2) continue;   // ni dentro del túnel
     const cK = ss(2, 2.14, u3) * ss(3, 2.86, u3); if (!des && !sfl && sd === 1 && cK > 0.02 && 4.9 + r2 * 2.6 > 60 + (3.3 - 60) * cK - 3.5) continue;   // nada de árboles en el agua
@@ -16145,7 +16235,7 @@ function rutaTrafico(dt, go, P) {
   rutaPetalos(dt, go);
 }
 // el gran momento del coro: cuando la canción se abre, pasa algo distinto en cada ambiente (tren, bandada, fuegos artificiales o lluvia de estrellas)
-const RUTA_MOM = { tarde: ['aves', 'mariposas'], girasol: ['mariposas', 'aves'], amanecer: ['mariposas', 'tren'], noche: ['fuegos'], aurora: ['estrellas'], luci: ['estrellas'], nublado: ['aves', 'tren'], mar: ['estrellas'] };   // si hay dos, se turnan
+const RUTA_MOM = { tarde: ['aves', 'mariposas'], girasol: ['mariposas', 'aves'], amanecer: ['mariposas', 'tren'], noche: ['fuegos'], aurora: ['estrellas'], luci: ['estrellas'], nublado: ['aves', 'tren'], mar: ['estrellas'], puente: ['estrellas'] };   // si hay dos, se turnan
 function rutaMomento(dt, go, amb, asp) {
   const M = ruta.mom || (ruta.mom = { cool: 8, up: false, tr: null, av: null, fw: new Float32Array(16).fill(9), i: 0, left: 0, b: 0 }), db = dt * ruta.rt * go, up = (ruta.open ?? 0) > 0.72, dentro = ruta.ins > 0.3 || (ruta.zB > 0 && ruta.zA < 60), list = RUTA_MOM[amb] || ['tren'], R = Math.random;
   M.cool -= db; if (M.amb !== amb) { M.amb = amb; M.kind = list[0]; M.turn = 0; M.left = 0; M.tr = M.av = null; if (M.mar) M.mar.out = true; M.fw.fill(9); M.cool = Math.min(M.cool, 4); }
@@ -16324,7 +16414,7 @@ function drawRuta(dt) {
   // el vidrio en el túnel: deja de llover, pero las gotas que ya traía se quedan (casi quietas) y solo se van donde pasa la plumilla; al salir se moja otra vez
   { const in_ = ruta.ins > 0.5; ruta.wet = (ruta.wet ?? 1) + ((in_ ? 0.6 : 1) - (ruta.wet ?? 1)) * (1 - Math.pow(in_ ? 0.93 : 0.12, dt)); ruta.fan = (ruta.fan ?? 1) + ((in_ ? 0.06 : 1) - (ruta.fan ?? 1)) * (1 - Math.pow(in_ ? 0.72 : 0.12, dt)); ruta.dt_ = ((ruta.dt_ ?? time) + dt * musicGate * (1 - 0.88 * ruta.ins)) % 1000;
     gl.uniform1f(p.u.uWet, A.rain * ruta.wet); gl.uniform1f(p.u.uFan, ruta.fan); gl.uniform1f(p.u.uDT, ruta.dt_); } gl.uniform1f(p.u.uExpo, ruta.expo);
-  gl.uniform4fv(p.u['uOn[0]'], ruta.on); gl.uniform1f(p.u.uB, ruta.b % 4000); rutaTrees(gl, p.u, ruta.dist % 13440, curve, cw / ch, hz, AT.env[1], AT.sfl, AT.mar);
+  gl.uniform4fv(p.u['uOn[0]'], ruta.on); gl.uniform1f(p.u.uB, ruta.b % 4000); rutaTrees(gl, p.u, ruta.dist % 13440, curve, cw / ch, hz, AT.env[1], AT.sfl, AT.mar, AT.pte);
   if (!ruta.treeTex) { ruta.treeTex = gl.createTexture(); glUpload(ruta.treeTex, ruta.treeAtlas || rutaTreeAtlas()); }
   gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, ruta.treeTex); gl.uniform1i(p.u.uTreeTex, 6); gl.activeTexture(gl.TEXTURE0);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);
