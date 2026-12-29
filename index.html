@@ -876,7 +876,7 @@
       <div class="row-set" id="installRow" hidden><span>Instalar como app <small id="installNote">Ábrela desde el escritorio o la pantalla de inicio, sin barra del navegador</small></span> <button class="primary keep" id="btnInstall">Instalar</button></div>
       <div class="set-sec">Escenas</div>
       <div class="row-set"><span>Ambiente de la Ruta <small>El modo del carro: en Auto sigue el tema (de noche, noche lluviosa; de día, atardecer)</small></span>
-        <div class="seg" role="group" aria-label="Ambiente de la Ruta" style="flex-wrap:wrap"><button data-ruta="auto">Auto</button><button data-ruta="dia">Día</button><button data-ruta="nublado">Nublado</button><button data-ruta="mar">Junto al mar</button><button data-ruta="puente">Puente</button><button data-ruta="tarde">Atardecer</button><button data-ruta="noche">Noche</button><button data-ruta="lluvia">Lluvia</button><button data-ruta="nochell">Noche lluviosa</button><button data-ruta="amanecer">Amanecer</button><button data-ruta="nieve">Nieve</button><button data-ruta="desierto">Desierto</button><button data-ruta="aurora">Aurora</button><button data-ruta="girasol">Girasoles</button><button data-ruta="luci">Luciérnagas</button></div>
+        <div class="seg" role="group" aria-label="Ambiente de la Ruta" style="flex-wrap:wrap"><button data-ruta="auto">Auto</button><button data-ruta="dia">Día</button><button data-ruta="nublado">Nublado</button><button data-ruta="mar">Junto al mar</button><button data-ruta="puente">Puente</button><button data-ruta="clasica">Clásica</button><button data-ruta="tarde">Atardecer</button><button data-ruta="noche">Noche</button><button data-ruta="lluvia">Lluvia</button><button data-ruta="nochell">Noche lluviosa</button><button data-ruta="amanecer">Amanecer</button><button data-ruta="nieve">Nieve</button><button data-ruta="desierto">Desierto</button><button data-ruta="aurora">Aurora</button><button data-ruta="girasol">Girasoles</button><button data-ruta="luci">Luciérnagas</button></div>
       </div>
       <div class="row-set"><span>Ambiente de la Navidad <small>La hora del día en la habitación: en Auto sigue el tema (de día, tarde; de noche, noche)</small></span>
         <div class="seg" role="group" aria-label="Ambiente de la Navidad" style="flex-wrap:wrap"><button data-nav="auto">Auto</button><button data-nav="dia">Mañana</button><button data-nav="tarde">Tarde</button><button data-nav="noche">Noche</button></div>
@@ -888,7 +888,7 @@
         <div class="seg" role="group" aria-label="Color del estrobo"><button data-strobe="bw">Blanco y negro</button><button data-strobe="lime">Lima</button><button data-strobe="palette">Paleta</button></div>
       </div>
       <a class="tt-link" href="https://www.tiktok.com/@sientelamusicaco" target="_blank" rel="noopener"><span class="tt-dot"></span><span>Síguenos en TikTok <small>@sientelamusicaco · canciones que se ven</small></span><span aria-hidden="true">↗</span></a>
-      <div id="verNote" style="text-align:center;font-size:11px;opacity:.5;margin-top:8px">Versión 388</div>
+      <div id="verNote" style="text-align:center;font-size:11px;opacity:.5;margin-top:8px">Versión 389</div>
     </div>
   </div>
   <div class="group">
@@ -15318,11 +15318,12 @@ const RUTA_AMB = {
   nublado: { top: [0.40, 0.48, 0.60], hor: [0.80, 0.84, 0.87], gnd: [0.21, 0.32, 0.18], tree: [0.085, 0.20, 0.125], cl0: [0.90, 0.92, 0.95], cl1: [0.52, 0.58, 0.68], cov: 0.30, night: 0, lamp: 0, sun: 0, rain: 0, city: 0, pink: [0.66, 0.43, 0.54], cum: 0.8, cab: 2.0, env: [0, 0, 0, 0.22], nub: 1 },   // cielo cubierto, sin lluvia; en el coro se abre y bajan rayos de luz
   mar:     { top: [0.040, 0.066, 0.200], hor: [0.46, 0.285, 0.42], gnd: [0.026, 0.050, 0.050], tree: [0.014, 0.034, 0.044], cl0: [0.60, 0.38, 0.47], cl1: [0.17, 0.145, 0.31], cov: 0.55, night: 0.82, lamp: 0.9, sun: 0, rain: 0, city: 0, pink: [0.075, 0.034, 0.070], cum: 0.75, cab: 1.2, mar: 1 },   // carretera por la costa al anochecer: el mar abajo a la derecha, con olas que llegan al compás y se encienden con el golpe
   puente:  { top: [0.010, 0.020, 0.072], hor: [0.120, 0.090, 0.215], gnd: [0.030, 0.031, 0.044], tree: [0.010, 0.013, 0.028], cl0: [0.155, 0.125, 0.25], cl1: [0.034, 0.038, 0.095], cov: 0.56, night: 0.95, lamp: 0.85, sun: 0, rain: 0, city: 0, pink: [0.03, 0.02, 0.04], cum: 0.45, cab: 1.1, pte: 1 },   // puente colgante de noche sobre la bahía: cada tirante es una cuerda que se enciende con su sonido
+  clasica: { top: [0.20, 0.37, 0.47], hor: [1.0, 0.73, 0.46], gnd: [0.34, 0.27, 0.21], tree: [0.20, 0.19, 0.15], cl0: [1, 0.86, 0.68], cl1: [0.68, 0.53, 0.55], cov: 0.56, night: 0.32, lamp: 0.62, sun: 1, rain: 0, city: 0, pink: [0.86, 0.20, 0.46], cum: 0.7, cab: 1.75, cla: 1 },   // carro antiguo por un pueblo de casas de colores al atardecer, con el color de una película vieja
   luci:    { top: [0.016, 0.034, 0.088], hor: [0.070, 0.135, 0.205], gnd: [0.018, 0.036, 0.030], tree: [0.008, 0.018, 0.022], cl0: [0.085, 0.12, 0.19], cl1: [0.030, 0.045, 0.085], cov: 0.72, night: 0.88, lamp: 0, sun: 0, rain: 0, city: 0, pink: [0.02, 0.04, 0.035], cum: 0, cab: 1.05, sfl: 1, luci: 1 },
 };
 for (const k in RUTA_AMB) { const A = RUTA_AMB[k]; A.env = A.env || [0, 0, 0, 0]; A.snf = A.snf || 0; A.sfl = A.sfl || 0; }
 // en Auto, cada túnel sale a otro lugar (el orden alterna día y noche para que se note)
-const RUTA_VIAJE = ['tarde', 'aurora', 'dia', 'nublado', 'nochell', 'nieve', 'noche', 'desierto', 'puente', 'lluvia', 'girasol', 'luci', 'mar', 'amanecer'];
+const RUTA_VIAJE = ['tarde', 'aurora', 'dia', 'nublado', 'nochell', 'nieve', 'noche', 'desierto', 'puente', 'clasica', 'lluvia', 'girasol', 'luci', 'mar', 'amanecer'];
 // Cada ambiente tiene su propio programa, con solo lo que usa: en Windows, el programa con todo junto tardaba 33 s en prepararse
 // (medido con el traductor de Direct3D). Va en dos etapas: la 0 (lo que se ve al abrir, unos 4 a 8 s) y la 1, que se prepara
 // después sin que se note y suma el túnel, los carros de frente, las casas y los momentos del coro. A la vista son idénticas.
@@ -15334,6 +15335,8 @@ function rutaSetup(amb = rutaAmb(), e = GLX.par ? 0 : 1) {
     #define ETAPA ${e}
     #define MAR ${A.mar ? 1 : 0}
     #define PTE ${A.pte ? 1 : 0}
+    #define PUE ${A.cla ? 1 : 0}
+    #define SOL ${A.cla ? '.5' : '.42'}
     #define LUNA vec2(${A.mar ? '.86, .165' : A.pte ? '.30, .27' : '.4, .31'})
     #define SOMBRA ${A.nub ? '.15' : '1.'}
     #define CASAS ${e && A.night >= 0.9 && !A.pte ? 1 : 0}
@@ -15341,7 +15344,7 @@ function rutaSetup(amb = rutaAmb(), e = GLX.par ? 0 : 1) {
     uniform vec3 uTop, uHor, uGnd, uTree, uPink, uCl0, uCl1, uC0, uC1, uC2, uMel, uCarC; uniform vec4 uOn[3], uWp, uTr[18], uTs[18], uTun, uBd[2]; uniform vec3 uTw; uniform float uOpen, uAir, uExpo, uWet, uFan, uDT, uSnF, uShf, uSfl; uniform vec4 uEnv, uTrn, uBrd, uFw[4]; uniform vec3 uFwK; uniform int uTn; uniform vec3 uStar;
     ${GLSL_NOISE}
     float h1(float x) { return fract(sin(x * 127.1) * 43758.5453); }
-    const float HC = 1.25, K = .55, SP = 14.;
+    const float HC = 1.25, K = .55, SP = ${A.cla ? '7.' : '14.'};
     uniform sampler2D uTreeTex;
     // la vía hace curvas suaves: todo se corre de lado con el cuadrado de la distancia
     vec2 proj(vec3 w, float asp) { return vec2(.5 + (w.x + uCurve * w.z * w.z) * K / (w.z * asp), uHz - (HC - w.y) * K / w.z); }
@@ -15398,6 +15401,30 @@ function rutaSetup(amb = rutaAmb(), e = GLX.par ? 0 : 1) {
     #else
     #define MARB
     #endif
+    #if PUE
+    uniform float uB;
+    // la puerta del pueblo: muro encalado con su arco de piedra, y encima la torre del reloj con su cúpula
+    vec4 tFace(vec2 w, float z, float px, vec3 hazeC, float fogK) { float a = z / K * px, ld = exp(-a * 5.), e = length((w - TC) / TR), xx = w.x + .9, ax = abs(xx), y = w.y;
+      float cu = length(vec2(xx, (y - 12.3) * .80)) - 1.95, tor = bx(xx, -2.35, 2.35, a) * smoothstep(12.3 + a, 12.3 - a, y), cup = smoothstep(a, -a, cu) * step(12.2, y), lin = bx(xx, -.42, .42, a) * bx(y, 14.4, 15.5, a), pun = max(smoothstep(a, -a, length(vec2(xx, (y - 15.5) * .9)) - .5) * step(15.45, y), max(bx(xx, -.05, .05, a) * bx(y, 15.9, 17.2, a), bx(xx, -.28, .28, a) * bx(y, 16.65, 16.77, a)));
+      float mu = bx(xx, -8.4, 8.4, a) * smoothstep(7.55 + a, 7.55 - a, y), cor = max(bx(xx, -8.5, 8.5, a) * bx(y, 7.05, 7.3, a), max(bx(xx, -2.7, 2.7, a) * bx(y, 11.95, 12.35, a), bx(xx, -2.55, 2.55, a) * bx(y, 7.9, 8.15, a)));
+      float m = max(max(mu, tor), max(max(cup, lin), max(pun, cor))) * smoothstep(1. - a * .2, 1. + a * .2, e) * smoothstep(-a, a, y); if (m <= 0.) return vec4(0.);
+      vec3 c = vec3(.80, .62, .47) * (.84 + .22 * n(vec2(w.x * .9, y * .8))) * (1. - .12 * smoothstep(.45, .75, n(vec2(w.x * 2., y * .4))) * ld), pie = vec3(.60, .44, .34);
+      c = mix(c, vec3(.76, .46, .24) * (.86 + .2 * n(vec2(w.x, y))), tor * step(8.0, y)); vec2 b = vec2(w.x / 1.1 + .5 * mod(floor(y / .5), 2.), y / .5), fb = abs(fract(b) - .5);
+      c = mix(c, pie * (.84 + .28 * h(floor(b))) * (1. - .28 * max(smoothstep(.45, .5, fb.x), smoothstep(.40, .5, fb.y)) * ld), max(smoothstep(1.25 + a, 1.25 - a, y), max(bx(ax, 3.75, 4.25, a), bx(ax, 5.8, 6.3, a)) * step(y, 7.05)));
+      float an = atan((w.x - TC.x) / TR.x, (y - TC.y) / TR.y), ring = smoothstep(1.17 + a * .2, 1.17 - a * .2, e); c = mix(c, vec3(.72, .54, .41) * (.86 + .22 * h1(floor(an * 7.))) * (1. - .35 * smoothstep(.43, .5, abs(fract(an * 7.) - .5))), ring);
+      c *= 1. - .34 * smoothstep(.8, 0., 7.05 - y) * step(y, 7.05) - .30 * smoothstep(.7, 0., 11.95 - y) * step(y, 11.95) * step(8.15, y);
+      { float tj = abs(fract(w.x / .34) - .5) * 2.; c = mix(c, vec3(.66, .33, .19) * (.72 + .36 * sqrt(max(0., 1. - tj * tj)) * ld), step(7.3, y) * step(2.35, ax) * mu); }                  // la hilada de tejas
+      c = mix(c, vec3(.92, .74, .56) * (.8 + .3 * smoothstep(-.1, .1, fract(y * 2.) - .5)), cor);
+      c = mix(c, mix(vec3(.62, .30, .18), vec3(.92, .56, .34), smoothstep(-1.7, 1.2, xx + (y - 12.3) * .5)) * (1. - .22 * smoothstep(.10, .0, abs(fract(asin(clamp(xx / 1.95 / sqrt(max(.05, 1. - pow((y - 12.3) * .41, 2.))), -1., 1.)) * 2.2) - .5)) * ld), cup); c = mix(c, vec3(.84, .64, .48), max(lin, pun));
+      float kw = .5 * uTw.y, el = length(vec2(xx, y - 10.05)); c = mix(c, pie * 1.15, smoothstep(1.32 + a, 1.32 - a, el)); vec3 cl = mix(vec3(.98, .88, .68), vec3(1., .80, .46), .5) * (.78 + .40 * kw); float ag = atan(xx, y - 10.05) / 6.2832;
+      #if ETAPA
+      cl = mix(cl, vec3(.22, .13, .09), max(smoothstep(.035, .02, abs(fract(ag * 12. + .5) - .5) / 12. * 6.2832 * el) * bx(el, .82, 1.02, a) , 0.) * ld); { vec2 q = vec2(xx, y - 10.05); for (int k = 0; k < 2; k++) { float t_ = floor(uB) * (k == 0 ? .5236 : .0436) + (k == 0 ? 0. : 5.2); vec2 d = vec2(sin(t_), cos(t_)); float l_ = dot(q, d); cl = mix(cl, vec3(.18, .10, .07), smoothstep(.055 + a, .03, abs(dot(q, vec2(d.y, -d.x)))) * bx(l_, -.12, k == 0 ? .84 : .56, a)); } }
+      #endif
+      c = mix(c, cl, smoothstep(1.14 + a, 1.14 - a, el));                                                               // el reloj avanza con cada golpe
+      { vec2 q = vec2(ax - 5.02, y - 4.3); float ar = max(abs(q.x) - .48, max(-q.y - .95, length(vec2(q.x, max(q.y - .5, 0.))) - .48)), lv = bandAt(xx < 0. ? 1.5 : 5.5); c = mix(c, pie * 1.1, smoothstep(.18 + a, .18 - a, ar)); c = mix(c, mix(vec3(.16, .11, .10), vec3(1., .72, .36), .25 + .75 * lv), smoothstep(a, -a, ar) * (1. - .7 * smoothstep(.05 + a, .02, abs(q.x)))); }
+      c += vec3(1., .62, .3) * uTun.w * (exp(-(e - 1.) * 9.) * .30 + exp(-(e - 1.) * 2.6) * .10); c *= .86 + .22 * smoothstep(0., 9., y);
+      return vec4(mix(c, hazeC, 1. - exp(-z * fogK * .7)), m * smoothstep(.0, .35, uTun.z)); }
+    #else
     vec4 tFace(vec2 w, float z, float px, vec3 hazeC, float fogK) { float a = z / K * px, e = length((w - TC) / TR), xx = w.x + .9;
       float hill = (14.5 * exp(-xx * xx / 620.) + 1.6 * n(vec2(w.x * .22, 3.)) + .5 * n(vec2(w.x * 1.1, 8.)) - 1.) * uTun.z, wallH = (7.7 + .5 * smoothstep(3., 0., abs(xx))) * min(1., uTun.z * 1.4), wm = bx(xx, -8.2, 8.2, a) * smoothstep(wallH + a, wallH - a, w.y);
       #if PTE
@@ -15414,6 +15441,7 @@ function rutaSetup(amb = rutaAmb(), e = GLX.par ? 0 : 1) {
       st += vec3(1., .62, .3) * uTun.w * (exp(-(e - 1.) * 9.) * .42 + exp(-(e - 1.) * 2.6) * .10) * mix(.5, 1., uNight);                                  // la luz que sale del túnel
       g *= mix(1., .55, uNight) * (.75 + .5 * smoothstep(.35, .65, n(vec2(w.x * .16 + 5., w.y * .3))));
       return vec4(mix(mix(g, st, wm), hazeC * mix(1., .75, uNight), 1. - exp(-z * fogK * mix(.8, .5, uNight))), m); }
+    #endif
     // ---- los momentos del coro ----
     // un fuego artificial: sube con su estela, abre en dos corolas de chispas con cola que se frenan, caen un poco y se apagan titilando
     vec3 firew(vec2 p, vec4 F) { float t = F.z, sd = F.w; vec2 q = p - F.xy; vec3 c1 = mix(bandC(sd * 7.), vec3(1., .9, .7), .12), c2 = vec3(1., .78, .36), c = vec3(0.);
@@ -15522,6 +15550,71 @@ function rutaSetup(amb = rutaAmb(), e = GLX.par ? 0 : 1) {
           col += mix(vec3(1., .82, .54), bandC(3.), .16) * bl * br * min(1., .35 + .9 / (1. + an * 2.)) * fd; } }
       return col; }
     #endif
+    #if PUE
+    // ---- el pueblo: dos hileras de casas coloniales pegadas (una cada 7 m), con su teja, sus balcones y sus flores ----
+    const float PC = -.9, WX = 5.4, EV = .75;   // centro de la calle, a qué distancia están las paredes y cuánto sale el alero
+    float casaH(float k) { float r = h1(k * 1.7 + .5); return r > .46 ? 6.25 : 3.92; }
+    vec3 acento(float r) { return r < .17 ? vec3(.10, .47, .50) : r < .34 ? vec3(.70, .17, .12) : r < .50 ? vec3(.86, .56, .12) : r < .66 ? vec3(.13, .30, .55) : r < .83 ? vec3(.20, .43, .24) : vec3(.62, .24, .36); }
+    vec3 solL(float Y, float z) { return mix(vec3(.58, .51, .58), vec3(1.10, .82, .56), .40 + .30 * smoothstep(.5, 6., Y) + .24 * smoothstep(8., 80., z)); }
+    float olaK(float z) { float w_ = (z - uTw.z) / (3.5 + uTw.z * .2); return uTun.y <= 0. || uTun.x > z ? exp(-w_ * w_) * uTw.y : 0.; }
+    // ventana o puerta de vidrio con su marco: guarda un sonido y se enciende con él
+    vec3 vano(vec3 c, vec2 q, vec2 s_, vec2 a, vec3 ma, float on, vec3 dk) { float fr = bx(q.x, -s_.x - .13, s_.x + .13, a.x) * bx(q.y, -s_.y - .10, s_.y + .16, a.y), gl = bx(q.x, -s_.x, s_.x, a.x) * bx(q.y, -s_.y, s_.y, a.y);
+      if (fr <= 0.) return c; c = mix(c, ma, fr); vec3 g = mix(dk, vec3(1., .72, .36) * (.62 + .30 * smoothstep(-s_.y, s_.y, q.y)), clamp(on, 0., 1.)) + vec3(1., .62, .26) * max(on - .6, 0.) * .5;
+      g = mix(g, ma * .72, max(smoothstep(.05 + a.x, .01, abs(q.x)), smoothstep(.045 + a.y, .01, abs(abs(q.y - .1) - s_.y * .42))) * exp(-a.x * 9.)); return mix(c, g, gl); }
+    // geranios y buganvilias: mata verde con flores
+    vec4 mata(vec2 p, float sd) { float e = n(p * 4. + sd) * .55 + n(p * 9. + sd * 3.) * .45, f; vec2 g_ = p * 8.5; g_.x += .5 * mod(floor(g_.y), 2.); vec2 i_ = floor(g_) + sd, c_ = fract(g_) - .5 - (vec2(h(i_ + 3.), h(i_ + 8.)) - .5) * .42; float l_ = length(c_); f = smoothstep(.40, .30, l_) * step(.42, h(i_ + 17.)); return vec4(mix(vec3(.13, .24, .10) * (.6 + 1.1 * e), mix(vec3(.86, .13, .32), vec3(1., .46, .30), step(.5, fract(sd * .37))) * (.62 + .5 * e + .35 * smoothstep(.34, .05, length(c_ - vec2(-.06, .09)))), f), e); }
+    vec3 pared(float u, float Y, float k, float h_, float z, float a, float az, float bf) { float r1 = h1(k * 1.3 + 2.), r2 = h1(k * 2.1 + 7.), dos = step(5., h_), lv = bandAt(bf), ld = exp(-az * 4.), on = .20 + 1.05 * lv * lv + .55 * olaK(z) + .16 * uOpen; vec2 A = vec2(az, a); vec3 ac = acento(r1), L = solL(Y, z);
+      vec3 c = mix(vec3(.95, .89, .78), mix(ac, vec3(1., .86, .66), .58), step(.55, r2)) * (.88 + .20 * n(vec2(u * 1.1 + k, Y * 1.7))); c *= 1. - .13 * smoothstep(.45, .75, n(vec2(u * 2.3 + k * 3., Y * .55))) * ld;
+      c = mix(c, ac * (.80 + .16 * n(vec2(u * 2., Y * 5. + k))), smoothstep(1.02 + a, 1.02 - a, Y)); c = mix(c, mix(ac, vec3(1., .92, .8), .5), bx(Y, 1.0, 1.09, a)); c *= 1. - .30 * smoothstep(.55, 0., Y);
+      c = mix(c, ac * .72, smoothstep(.16 + az, .16 - az, min(u, 7. - u)));                                       // la pilastra entre casa y casa
+      vec3 dk = mix(uTop * .30, vec3(.10, .08, .09), .5), ma = mix(ac, vec3(.42, .25, .13), step(.62, h1(k * 3.3))) * .92; c *= L;
+      float ud = r2 > .5 ? 1.75 : 5.25, uw = r2 > .5 ? 4.75 : 2.25;
+      // la puerta de madera con sus tableros
+      { vec2 q = vec2(u - ud, Y - 1.2); float fr = bx(q.x, -.78, .78, az) * smoothstep(2.62 + a, 2.62 - a, Y), pu = bx(q.x, -.62, .62, az) * smoothstep(2.46 + a, 2.46 - a, Y); if (fr > 0.) { vec3 md = mix(vec3(.36, .20, .10), ac * .8, .35) * (.82 + .24 * n(vec2(u * 9., Y * 1.4 + k)));
+          vec2 t = vec2(abs(abs(q.x) - .31), abs(fract(Y / .78) - .5) * .78); md *= 1. - .38 * max(smoothstep(.19, .23, t.x) , smoothstep(.27, .31, t.y)) * ld; md *= 1. - .6 * smoothstep(.03 + az, 0., abs(q.x)) * ld; c = mix(c, ma * L, fr); c = mix(c, md * L * .9, pu); } }
+      // la ventana de abajo, con su repisa llena de flores
+      c = vano(c, vec2(u - uw, Y - 1.85), vec2(.62, .70), A, ma * L, on, dk);
+      { vec2 q = vec2(u - uw, Y - 1.02); if (abs(q.x) < 1.05 && abs(q.y) < .34) { vec4 m = mata(vec2(u, Y), k); float f = smoothstep(.0, .16, m.a - .34 - 2.6 * q.y * q.y - .30 * pow(abs(q.x) / 1.0, 6.)); c = mix(c, vec3(.44, .22, .13) * L, bx(q.x, -.80, .80, az) * bx(q.y, -.24, -.06, a)); c = mix(c, m.rgb * L * 1.08, f); } }
+      if (dos > .5) { // segundo piso: dos puertas de balcón y el balcón de madera
+        c = vano(c, vec2(u - 2., Y - 4.42), vec2(.50, 1.0), A, ma * L, .20 + 1.05 * lv * lv + .55 * olaK(z), dk); c = vano(c, vec2(u - 5., Y - 4.42), vec2(.50, 1.0), A, ma * L, on * .9, dk);
+        c *= 1. - .34 * smoothstep(1.0, .0, 3.20 - Y) * smoothstep(3.30, 3.20, Y) * bx(u, .45, 6.55, .15 + az);                                             // su sombra en la pared
+        vec3 wd = mix(ma, vec3(.40, .23, .12), .35) * L; float bl_ = bx(fract(u / .24), .30, .70, min(az / .24, .5)); float ba = bx(u, .45, 6.55, az);
+        c = mix(c, wd * .92, bx(Y, 3.44, 4.18, a) * mix(.55, bl_, ld) * ba); c = mix(c, wd * 1.18, max(bx(Y, 4.16, 4.28, a), bx(Y, 3.18, 3.44, a) * .96) * ba); c = mix(c, wd * .55, bx(Y, 3.12, 3.20, a) * ba);
+        float g_ = abs(fract(u / 1.75 + .1) - .5) * 1.75; if (Y > 3.5 && Y < 4.75) { vec4 m = mata(vec2(u, Y), k + 5.); float f = smoothstep(0., .16, m.a - .30 - 3.2 * pow(Y - 4.28 + .12, 2.) - .9 * smoothstep(.45, .85, g_)) * ba; c = mix(c, m.rgb * L * 1.12, f); } }
+      c *= 1. - .48 * smoothstep(1.15, .1, h_ - Y); { float kw = olaK(z); c *= 1. + kw * (.30 + .55 * smoothstep(1., 5., Y)); c += vec3(1., .62, .28) * kw * .16; }   // el bombo sube por la calle encendiendo cada fachada; y                                                                  // la sombra del alero
+      return c; }
+    vec3 teja(float zz, float d, float a, float az, float k, float z) { float c_ = abs(fract(zz / .34) - .5) * 2., ld = exp(-az * 7.); vec3 t = mix(vec3(.60, .29, .16), vec3(.78, .44, .25), h(vec2(floor(zz / .34), floor(d / .42) + k))); t *= mix(.84, .58 + .50 * sqrt(max(0., 1. - c_ * c_)), ld) * (1. - .26 * smoothstep(.25, 0., fract(d / .42)) * ld); return t * mix(vec3(.62, .52, .56), vec3(1.10, .80, .52), .62); }
+    vec3 pueblo(vec3 col, vec2 uv, float asp, float px, vec3 hz_, float fogK, inout float zOcc) { float W_ = 0.; vec4 P0 = vec4(0.), P1 = vec4(0.), ov = vec4(0.); float fk = fogK * .62, pa = (uv.x - .5) * asp / K, b = (uv.y - uHz) / K;
+      for (int sd = 0; sd < 2; sd++) { float sg = sd == 0 ? -1. : 1., z = planeZ(pa, PC + sg * WX), ks = float(sd) * 977.; if (z <= 0. || z > 420.) continue; float dz = abs(pa * sg > 0. ? pa : 1e-4), az = z * z / WX * px / K, a = z / K * px;
+        float Y = HC + b * z, zz = z + uDist, id = floor(zz / 7.), h_ = casaH(id + ks); if (Y < 0.) continue; vec3 c = vec3(0.); vec4 o_ = vec4(0.); float m = 0., zh = z, wl = 0.;
+        if (Y > h_ - a) { // por encima de esta pared: su tejado, o el costado y el tejado de las casas que siguen
+          for (int i = 0; i < ${e ? 5 : 3}; i++) { float k_ = id + float(i), za = i == 0 ? z : k_ * 7. - uDist, zb = (k_ + 1.) * 7. - uDist, hh = casaH(k_ + ks), Ya = HC + b * za; if (Ya > 9.6) break; float Xa = (pa * za - uCurve * za * za - PC) * sg - WX;
+            if (i > 0 && Xa > 0. && Xa < 7.6) { float tp = hh + .40 * min(Xa, 7.6 - Xa); if (Ya < tp) { m = smoothstep(-a, a, tp - Ya); c = mix(vec3(.90, .82, .70), acento(h1((k_ + ks) * 1.3 + 2.)), .22) * (.80 + .2 * n(vec2(Xa * 1.4, Ya * 1.6 + k_))) * vec3(.56, .50, .58); c = mix(c, vec3(.42, .22, .14), smoothstep(.20 + a, .16, tp - Ya)); zh = za; break; } }
+            float dn = .40 - b / dz, d = (HC + b * za - hh - .40 * max(Xa, 0.)) / dn + max(Xa, 0.), zr = z + d / dz; if (dn > .001 && d > max(Xa, 0.) && d < 3.8 && zr < zb) { m = 1.; c = teja(zr + uDist, d, a, zr * zr / WX * px / K, k_, zr); zh = zr; break; } } }
+        else { m = 1.; wl = 1.; }   // la pared se pinta una sola vez, al final
+        // el alero visto desde abajo, con sus vigas, y la punta de las tejas
+        if (b > 0.) for (int j = 1; j >= 0; j--) { float k_ = id - float(j), ze = (casaH(k_ + ks) - .04 - HC) / b, xe = (pa * ze - uCurve * ze * ze - PC) * sg; if (abs(floor((ze + uDist) / 7.) - k_) < .5 && xe > WX - EV && xe < WX && ze > 0. && ze < 420.) { float bz = abs(fract((ze + uDist) / .7) - .5) * .7; c = vec3(.40, .24, .14) * (.50 + .30 * smoothstep(.13, .10, bz)) * mix(.8, 1.15, (WX - xe) / EV); m = 1.; wl = 0.; zh = ze; break; } }
+        { float z2 = planeZ(pa, PC + sg * (WX - EV)), Y2 = HC + b * z2, zz2 = z2 + uDist, h2 = casaH(floor(zz2 / 7.) + ks), a2 = z2 / K * px, az2 = z2 * z2 / WX * px / K; if (z2 > 0. && z2 < 420.) { float c_ = abs(fract(zz2 / .34) - .5) * 2., on = bx(Y2, h2 - .10 - .05 * (1. - c_) * exp(-az2 * 6.), h2 + .10 + .07 * sqrt(max(0., 1. - c_ * c_)) * exp(-az2 * 6.), a2); if (on > 0.) { o_ = vec4(mix(vec3(.80, .44, .24), vec3(.36, .17, .10), step(Y2, h2 - .02) * .8) * vec3(1.05, .80, .56) * (.82 + .3 * h1(floor(zz2 / .34))), on); c = mix(m > 0. ? c : col, o_.rgb, on); m = max(m, on); if (wl < .5) zh = z2; } } }
+        if (m > 0. && zh < zOcc && !inT(zh)) { W_ = 0.; if (wl > .5) { W_ = 1.; P0 = vec4(zz - id * 7., Y, id + ks, h_); P1 = vec4(z, a, az, mod(id + float(sd) * 3., 8.) * .875); ov = o_; zOcc = zh; } else col = mix(col, mix(c, hz_, 1. - exp(-zh * fk)), m); if (m > .5) zOcc = zh; } }
+      if (W_ > .5) { vec3 c = pared(P0.x, P0.y, P0.z, P0.w, P1.x, P1.y, P1.z, P1.w); col = mix(mix(c, ov.rgb, ov.a), hz_, 1. - exp(-P1.x * fk)); }
+      // los bombillos que cruzan la calle de alero a alero: de izquierda a derecha, de los graves a los platillos
+      for (int i = ${e ? 6 : 3}; i >= 0; i--) { float zs = (float(i) + .5 - fract(uDist / 14.)) * 14.; if (zs < .8 || zs > zOcc || inT(zs)) continue; float x = pa * zs - uCurve * zs * zs - PC, Y = HC + b * zs, a = zs / K * px; if (abs(x) > WX || Y < 2.2 || Y > 4.4) continue;
+        float q = x / (WX - EV * .5), ba_ = .05 * uTail * sin(uB * 3.1416 + float(i) * 2.), yc = 3.62 - .62 * (1. - q * q) + ba_ * (1. - q * q), fd = exp(-zs * fk * .8), kw = olaK(zs);
+        col = mix(col, vec3(.10, .07, .06), smoothstep(.016 + a, .004, abs(Y - yc)) * min(1., .03 / a) * .9 * fd);
+        float bi = floor(x / .74), xb = (bi + .5) * .74, qb = xb / (WX - EV * .5), yb = 3.62 - .62 * (1. - qb * qb) + ba_ * (1. - qb * qb) - .15; vec2 p = vec2(x - xb, Y - yb); float lv = bandAt(clamp((qb * .5 + .5) * 7., 0., 6.9)), E = .22 + 1.25 * lv * lv + .85 * kw + .30 * uOpen, d = length(p * vec2(1., .86));
+        if (abs(qb) < 1.) { col = mix(col, vec3(.16, .11, .08), bx(p.x, -.028, .028, a) * bx(p.y, .055, .14, a) * fd); vec3 bc = mix(vec3(1., .74, .36), bandC((qb * .5 + .5) * 7.), .20); col = mix(col, mix(vec3(.80, .52, .28), vec3(1., .93, .74), min(E, 1.)), smoothstep(.068 + a, .068 - a, d) * min(1., .12 / a));
+          col += bc * E * (exp(-d * d / (.012 + a * a)) * .55 + exp(-d * d / .11) * .24) * min(1., .16 / a) * fd; } }
+      return col; }
+    #define CROMO(v) mix(mix(vec3(.98, .93, .82), vec3(.60, .52, .46), smoothstep(-.9, -.05, -(v))), mix(vec3(.30, .23, .21), vec3(.88, .72, .54), smoothstep(.1, .95, -(v))), smoothstep(.02, -.06, v))
+    // la iglesia al fondo de la calle, a contraluz: dos torres con sus campanas, el frontón y la cúpula
+    vec4 iglesia(vec2 p, float px) { vec2 q = vec2(abs(p.x), p.y); float a = px, tx = q.x - .050, m = max(bx(q.x, -1., .040, a) * step(p.y, .098 + .020 * sqrt(max(0., 1. - pow(q.x / .040, 2.)))), bx(tx, -.0145, .0145, a) * step(p.y, .140));
+      float cu = length((vec2(tx, p.y - .140)) * vec2(1., .80)) - .0125; m = max(m, smoothstep(a, -a, cu) * step(.139, p.y)); m = max(m, bx(tx, -.017, .017, a) * max(bx(p.y, .100, .1035, a), bx(p.y, .1385, .142, a)));
+      m = max(m, max(bx(tx, -.0009, .0009, a) * bx(p.y, .15, .170, a), bx(tx, -.0038, .0038, a) * bx(p.y, .1625, .1642, a))); m = max(m, max(bx(q.x, -1., .001, a) * bx(p.y, .11, .136, a), bx(q.x, -1., .0042, a) * bx(p.y, .1285, .1303, a)));
+      if (m <= 0.) return vec4(0.); float ar = max(bx(tx, -.0062, .0062, a) * step(.108, p.y) * step(p.y, .124 + .006 * sqrt(max(0., 1. - pow(tx / .0062, 2.)))), 0.); vec3 c = mix(vec3(.80, .58, .42), vec3(.52, .36, .34), smoothstep(.02, .14, p.y)) * (.80 + .14 * n(p * 160.));
+      c *= 1. - .28 * max(smoothstep(.0012 + a, 0., abs(q.x - .0405)), bx(p.y, .0975, .0995, a)); vec2 ro = p - vec2(0., .078); float rr = length(ro); c = mix(c, vec3(.34, .22, .22), smoothstep(.0135 + a, .0135 - a, rr)); c = mix(c, mix(vec3(1., .72, .34), bandC(3.5), .3) * (.30 + .8 * bandAt(3.5)), smoothstep(.0115 + a, .0115 - a, rr) * (1. - .5 * smoothstep(.0012 + a, .0004, abs(sin(atan(ro.x, ro.y) * 4.)) * rr)));
+      vec2 ca = vec2(tx * sign(p.x) - .0022 * uTail * sin(uB * 3.1416), p.y - .1165); float bell = smoothstep(a, -a, max(abs(ca.x) - .0030 - .0016 * smoothstep(.003, -.004, ca.y), abs(ca.y) - .0045)); vec3 cie = mix(uHor * 1.02, uCl0, .3);   // por los arcos se ve el cielo y la campana, que se mece con el golpe
+      c = mix(c, mix(cie, vec3(.24, .15, .12), bell), ar); return vec4(c, m); }
+    #endif
     const float TX = -22., TY = 1.2;
     // el costado de un vagón (u: metros a lo largo, y: alto desde el riel): dos tonos con filete, puertas, ventanas con gente, techo y bogies
     float gWin = 0.;
@@ -15613,7 +15706,7 @@ function rutaSetup(amb = rutaAmb(), e = GLX.par ? 0 : 1) {
         float dy0 = uv.y - uHz, ty = clamp(dy0 / (1. - uHz), 0., 1.), mx = uv.x * asp;
         vec3 mid = mix(uHor, uTop, .55) + vec3(.16, .0, .06) * uSun;
         col = ty < .32 ? mix(hazeC, mid, smoothstep(0., .32, ty)) : mix(mid, uTop, smoothstep(.32, 1., ty));
-        vec2 sp = vec2((uv.x - .42) * asp, dy0 - .05); float sdn = length(sp);
+        vec2 sp = vec2((uv.x - SOL) * asp, dy0 - .05); float sdn = length(sp);
         if (uSun > 0.) { col += uSun * mix(uC0, vec3(1., .8, .5), .65) * (exp(-sdn * sdn * 26.) * .6 + exp(-sdn * sdn * 4.) * .3);
         col += uSun * vec3(1., .82, .5) * pow(n(normalize(sp + 1e-5) * 2.6 + vec2(3.)), 2.) * exp(-sdn * 3.) * .24 * smoothstep(.07, .16, sdn);   // rayos de sol
         col = mix(col, mix(vec3(1., .72, .42), vec3(1., .98, .82), smoothstep(-.07, .07, sp.y)), uSun * smoothstep(.084, .08, sdn)); }
@@ -15642,7 +15735,7 @@ function rutaSetup(amb = rutaAmb(), e = GLX.par ? 0 : 1) {
         // nubes grandes de torre sobre el horizonte (pintadas con el mismo ruido que las demás): cima clara, panza en sombra
         if (uCum > 0.) { vec2 q = vec2(mx * 1.1 + uT * .004, dy0);
           float env = (.16 + .3 * n(vec2(q.x * 1.5 + 7., 2.))) * smoothstep(.22, .5, n(vec2(q.x * 1.1 + 3., 9.)));
-          env *= 1. - uSun * exp(-pow((uv.x - .42) * asp / .2, 2.)) * .92;                    // el sol queda despejado
+          env *= 1. - uSun * exp(-pow((uv.x - SOL) * asp / .2, 2.)) * .92;                    // el sol queda despejado
           if (dy0 < .02 + env * 1.8 && uCum > 0.) {
           float bil = fbm(vec2(q.x * 4.2, q.y * 5.5) + 11.), bil2 = n(vec2(q.x * 15., q.y * 17.) + 4.);
           float dC = dy0 - .012 - env * (.35 + 1.25 * bil + .14 * bil2), t = -dC / max(env, .02) + (bil - .5) * 1.2 + (bil2 - .5) * .3;
@@ -15666,13 +15759,20 @@ function rutaSetup(amb = rutaAmb(), e = GLX.par ? 0 : 1) {
         float tie = smoothstep(.60, .40, uv.x), isla = .024 * smoothstep(.085, .0, abs(uv.x - .665 + .02 * n(vec2(mx * 9., 2.)))) * (.75 + .5 * n(vec2(mx * 16., 6.))); m1 = max(m1 * tie * 1.35, isla) - .001;
         #elif PTE
         m1 *= .78;
+        #elif PUE
+        { float x_ = mx * 3.1 + .55; m1 = .030 + .070 * pow(.5 + .5 * sin(x_ * 2.3), 1.3) + .034 * (1. - abs(sin(x_ * 4.1 + .8))) + .016 * n(vec2(mx * 17., 3.)) + .006 * n(vec2(mx * 46., 5.)); }   // la cordillera, con sus filos
         #endif
         if (uEnv.y > 0.) m1 = mix(m1, .022 + .085 * smoothstep(.5, .56, n(vec2(mx * 1.5 + 3., 1.))) + .035 * smoothstep(.44, .48, n(vec2(mx * 2.6 + 9., 4.))) + .006 * n(vec2(mx * 14., 7.)), uEnv.y);   // mesetas
         vec3 m1c = mix(uTop, hazeC, mix(.62, .3, uNight)) * mix(1., .7, uNight);
+        #if PUE
+        m1c = mix(vec3(.50, .47, .52), vec3(.86, .62, .48), smoothstep(.35, .7, n(vec2(mx * 14. + dy0 * 40., dy0 * 22.))) * .55 + .15);
+        #endif
         m1c = mix(m1c, snowC() * mix(.95, .6, uNight), uEnv.x * smoothstep(.45, .62, n(vec2(mx * 9., dy0 * 26.)) * .55 + dy0 / m1 * .45));
         m1c = mix(m1c, mix(vec3(.74, .36, .24), vec3(.92, .58, .38), smoothstep(.35, .6, n(vec2(mx * .6, dy0 * 95.)))), uEnv.y * .8);
         col = mix(col, mix(m1c, hazeC, .35 * smoothstep(m1, 0., dy0)), smoothstep(m1 + px, m1 - px, dy0));
-        #if PTE
+        #if PUE
+        { vec4 ig = iglesia(vec2((uv.x - .5) * asp + uCurve * 9000. * K * .02, dy0) * .86, px); col = mix(col, mix(ig.rgb, hazeC, .12 + .30 * exp(-dy0 * 18.)), ig.a * (uTun.x > 0. ? 1. - smoothstep(0., .35, uTun.z) : 1.)); } }
+        #elif PTE
         { vec4 cp_ = ciuP(vec2(mx, dy0), px, hazeC); col = mix(col, cp_.rgb, cp_.a); col += mix(uC0, hazeC * 2., .55) * exp(-dy0 * 26.) * (.04 + .06 * uGlow); } }
         #else
         float bx = mx * 30., bid = floor(bx), bh = (.014 + .075 * h1(bid) * h1(bid + 7.)) * uCity;
@@ -15712,7 +15812,7 @@ function rutaSetup(amb = rutaAmb(), e = GLX.par ? 0 : 1) {
         edges = smoothstep(lw + aa, lw - aa, abs(abs(X + .9) - 2.65));
         vec3 paint = mix(mix(vec3(.93, .9, .8), vec3(.5, .47, .36), uNight), mix(vec3(1., .72, .08), vec3(.62, .40, .05), uNight), step(abs(X + .9), 1.3));   // la del centro, amarilla: es una vía de doble sentido
         asf += vec3(.075, .068, .056) * beam;
-        asf += uSun * vec3(1., .62, .32) * exp(-pow((uv.x - .42) * asp / .09, 2.)) * smoothstep(4., 45., z) * .3;   // el sol se refleja en la vía
+        asf += uSun * vec3(1., .62, .32) * exp(-pow((uv.x - SOL) * asp / .09, 2.)) * smoothstep(4., 45., z) * .3;   // el sol se refleja en la vía
         rd = mix(asf, paint * (.3 + 1. * beam + (1. - uNight) * .7), max(dash * .9, edges * .8));
         // la sombra de los árboles cae a manchas sobre la orilla de la vía
         if (uNight < 1. && uRain < 1.) rd *= 1. - .3 * SOMBRA * (1. - uNight) * (1. - uRain) * smoothstep(.47, .6, n(vec2(X * .7 + 3., zz * .22))) * smoothstep(.9, 2.7, abs(X + .9)) * step(secT(zz), .5) * (1. - uEnv.y);
@@ -15721,6 +15821,13 @@ function rutaSetup(amb = rutaAmb(), e = GLX.par ? 0 : 1) {
         { float xs = abs(X - PC), g = (fract(zz / 7. + .5) - .5) * 7., bf = mod(floor(zz / 7. + .5), 8.) * .875, lv = bandAt(bf), w_ = (z - uTw.z) / (3.5 + uTw.z * .2), kw = uTun.y <= 0. || uTun.x > z ? exp(-w_ * w_) * uTw.y : 0.;   // la acera de concreto y la luz de cada tirante sobre el piso
           gnd = uGnd * (.85 + .3 * n(vec2(X * 2., zz * .8))) * (1. + beam * 2.) * (1. - .35 * smoothstep(.05 + aa, 0., abs(fract(zz / 3.5) - .5) * 3.5) * exp(-aa * 4.)); gnd = mix(gnd, gnd * 1.9, bx(xs, 2.92, 3.12, aa));
           vec3 lz = bandC(bf) * (lv * lv * .55 + kw * .35) * exp(-g * g / (5. + z * .3)) * exp(-z * .010); gnd += lz * .55 * exp(-abs(xs - PX) / 1.3); rd += lz * exp(-abs(xs - PX) / 1.7) * (.7 + .6 * n(vec2(X * 5., zz * .7))); }
+        #elif PUE
+        { float xs = min(abs(X - PC), WX), azg = z * z / HC * px / K, ld = exp(-max(aa / .30, azg / .21) * 1.1), kw = olaK(z); vec2 q = vec2(X / .30, zz / .21); q.x += .5 * mod(floor(q.y), 2.) + .10 * sin(q.y * 2.1); vec2 ip = floor(q), fp = fract(q) - .5; float rr = h(ip), bev = smoothstep(.50, .26, length(fp * vec2(1., 1.06)) - .05 + .10 * (rr - .5));   // empedrado: cada piedra con su bulto
+          vec3 pi_ = mix(mix(vec3(.30, .26, .25), vec3(.40, .33, .28), rr), vec3(.46, .34, .26), step(.86, rr)) * (.60 + .46 * bev); pi_ = mix(vec3(.335, .285, .25), pi_, ld) * (.86 + .26 * n(vec2(X * .8, zz * .25))); pi_ *= 1. - .14 * exp(-pow((abs(X - PC - 1.45) - .75) / .3, 2.));
+          float sl = exp(-pow((uv.x - SOL) * asp / .15, 2.)) * smoothstep(3., 34., z); rd = pi_ * vec3(1.02, .86, .74) + vec3(1., .62, .30) * sl * (.16 + mix(.16, .62 * bev * smoothstep(.35, .95, rr), ld)); rd += pi_ * vec3(1., .85, .62) * beam * 1.2;
+          rd += vec3(1., .66, .30) * (kw * .42 * mix(.6, bev, ld)) ;                                                       // el bombo corre por las piedras
+          vec2 lo = vec2(xs / .38, zz / .38); vec2 lf = abs(fract(lo) - .5); gnd = mix(vec3(.52, .33, .24), vec3(.60, .42, .31), h(floor(lo))) * (.88 + .2 * n(vec2(X * 3., zz * 2.))) * (1. - .30 * smoothstep(.44, .49, max(lf.x, lf.y)) * exp(-azg * 3.)); gnd *= vec3(.86, .72, .64); gnd = mix(gnd, vec3(.80, .66, .52), bx(xs, 2.88, 3.10, aa)); gnd *= 1. - .35 * smoothstep(1.6, .2, WX - xs);
+          float hi_ = floor(zz / 7.), lv = bandAt(mod(hi_ + (X > PC ? 3. : 0.), 8.) * .875), g = fract(zz / 7.) * 7. - 3.5; vec3 lz = vec3(1., .66, .32) * (lv * lv * .55 + kw * .2) * exp(-g * g / 7.) * exp(-z * .012); gnd += lz * .55; rd += lz * .42 * exp(-(WX - xs) / 1.8); dash = 0.; edges = 0.; }
         #else
         if (road < 1.) { gnd = uGnd * (.8 + .45 * n(vec2(X * .5, zz * .3))) * (.9 + .3 * n(vec2(X * 2.6, zz * .9))) + uGnd * beam * mix(2., .8, uEnv.x);
         if (uEnv.x > 0.) gnd = mix(gnd, uGnd * (.86 + .26 * n(vec2(X * .35, zz * .2))) * (1. + beam * .8), uEnv.x * .8) + vec3(.10, .75, .45) * uEnv.z * (.02 + .07 * bandAt(uv.x * 7.));
@@ -15759,7 +15866,9 @@ function rutaSetup(amb = rutaAmb(), e = GLX.par ? 0 : 1) {
       }
       if (uTun.y > 0.) { if (mW < 1. && mF < 1. && uTun.x < 6. && gz > uTun.y) col = mix(col, tExit(), smoothstep(4., 60., uTun.y) * mix(.85, .5, uNight));   // desde adentro, la salida deslumbra
         col = mix(col, tC, mW); col = mix(col, fC, mF); }
-      #if PTE
+      #if PUE
+      if (mW < 1. || uTun.x > 2.) { bool ant = uTun.x > 2.; float zo_ = ant && max(mW, mF) > .5 ? uTun.x : zOcc; col = mix(pueblo(col, uv, asp, px, hazeC, fogK, zo_), col, ant ? 0. : mW); if (mW < .5) zOcc = min(zOcc, zo_); }   // las casas de este lado tapan la puerta, no al revés
+      #elif PTE
       if (mW < 1. && mF < 1.) col = mix(puente(col, uv, asp, px, hazeC, fogK, zOcc), col, max(mW, mF));
       #else
       // la carrilera va a lo lejos por la izquierda, sobre un terraplén; en el coro pasa el tren, con sus ventanas encendidas por el sonido
@@ -15788,6 +15897,7 @@ function rutaSetup(amb = rutaAmb(), e = GLX.par ? 0 : 1) {
       if (uEnv.w > 0.) { float dh_ = uv.y - uHz; col = mix(col, hazeC * 1.04, uEnv.w * (1. - mW) * (1. - mF) * exp(-dh_ * dh_ / (dh_ > 0. ? .006 : .012)) * (.45 + .75 * n(vec2(uv.x * asp * 2.2 + uT * .05, dh_ * 14.))) * mix(.95, .4, uOpen)); }
       // ---- al borde de la vía: árboles en dos planos y la baranda (cada uno en su plano vertical) ----
       float pa_ = (uv.x - .5) * asp / K;
+      #if !PUE
       for (int sd = 0; sd < 2; sd++) {
         float sg = sd == 0 ? -1. : 1., edge = sd == 0 ? 3.8 : 2.;
         { float z = planeZ(pa_, sg * (edge + .55));
@@ -15804,6 +15914,7 @@ function rutaSetup(amb = rutaAmb(), e = GLX.par ? 0 : 1) {
             col = mix(col, mix(bc, vec3(1.), .3 + .3 * kw) * (.45 + .75 * e_), max(line * smoothstep(.02, .5, e_) * mix(.4, .95, uNight), dot_ * (.35 + .65 * min(e_ * 1.6, 1.))) * fd);
             col += bc * exp(-(Y - .6) * (Y - .6) / (Y > .6 ? .035 : .16)) * e_ * fd * mix(.07, .3, uNight); } } }
       }
+      #endif
       // casas al lado izquierdo (de noche, en la pradera y la costa), en tres dimensiones de verdad: la fachada con su hastial, la pared que
       // mira a la vía y el tejado, cada cara en su plano (por eso giran al pasar y no parecen recortadas). Las ventanas van sobre su pared;
       // las encendidas dan luz cálida que titila con los agudos, y hay un farol junto a la puerta. Quedan bien retiradas de la carretera.
@@ -15844,7 +15955,7 @@ function rutaSetup(amb = rutaAmb(), e = GLX.par ? 0 : 1) {
           if (uv.y < uHz) { vec2 gp = vec2(gX - lp.x - .8, (gz - lp.z) * .6); col += vec3(1., .74, .4) * exp(-dot(gp, gp) / 5.) * .08; } } }
       col = mix(c0_, col, uAp);   // aparecen de a poco entre la bruma
       #endif
-      #if !PTE
+      #if !PTE && !PUE
       // arbolitos redondos a los dos lados (cada uno mira a la cámara): copa de bolas en tres tonos y su tronco; algunos, rosados
       // (qué árboles hay y dónde caen en pantalla lo calcula rutaTrees una vez por cuadro: aquí solo se pinta donde de verdad hay árbol)
       for (int i = 0; i < 18; i++) { if (i >= uTn) break; vec4 A_ = uTr[i], B_ = uTs[i]; if (A_.z > zOcc) continue; float z = A_.z, X = A_.w, r1 = B_.x, r2 = B_.y, id = B_.w, side = X < 0. ? -1. : 1.;
@@ -15889,7 +16000,7 @@ function rutaSetup(amb = rutaAmb(), e = GLX.par ? 0 : 1) {
           vec3 pc = mix(t0, tb, smoothstep(.28, .36, t.r)); pc = mix(pc, t2, smoothstep(.52, .6, t.r)); pc = mix(pc, t3, smoothstep(.76, .84, t.r));
           col = mix(col, mix(pc, hazeC, fg), t.a); } }
       #endif
-      #if !MAR && !PTE
+      #if !MAR && !PTE && !PUE
       // postes de luz a la derecha, con sus tres cables que cuelgan de poste a poste: pasan a contratiempo
       { for (int k = 0; k < 3; k++) {
           float xw = 3.8 + float(k - 1) * .55, z = planeZ(pa_, xw); if (z < 0. || z > zOcc || inT(z)) continue; float Y = HC - (uHz - uv.y) * z / K, f = fract((z + uDist) / SP - .5);
@@ -15909,17 +16020,34 @@ function rutaSetup(amb = rutaAmb(), e = GLX.par ? 0 : 1) {
       vec2 pa = vec2(uv.x * asp, uv.y);
       // farolas a la izquierda, con su brazo sobre la vía: pasa una por cada tiempo de la canción
       #if GIRA != 2
-      for (int i = 0; i < 5; i++) {
+      for (int i = 0; i < ${A.cla && e ? 8 : 5}; i++) {
         float zl = (float(i) + 1. - fract(uDist / SP)) * SP; if (zl < .8 || zl > zOcc || inT(zl)) continue;
-        vec2 g = proj(vec3(-5., 0., zl), asp), t = proj(vec3(-5., 5.3, zl), asp), hd = proj(vec3(-3.3, 5.75, zl), asp); float r = .08 * K / zl, fg = 1. - exp(-zl * fogK);
+        vec2 g = proj(vec3(-5., 0., zl), asp), t = proj(vec3(-5., 5.3, zl), asp), hd = proj(vec3(-3.3, 5.75, zl), asp);
+        #if PUE
+        t = proj(vec3(-4.35, 2.95, zl), asp); g = proj(vec3(-4.35, 0., zl), asp); hd = proj(vec3(-4.35, 3.28, zl), asp);
+        #endif
+        float r = .08 * K / zl, fg = 1. - exp(-zl * fogK);
         float pole = smoothstep(r + px * .7, r - px * .7, abs((uv.x - g.x) * asp)) * step(g.y, uv.y) * step(uv.y, t.y);
         float arm = smoothstep(r * .8 + px * .7, r * .8 - px * .7, sdSeg(pa, vec2(t.x * asp, t.y), vec2(hd.x * asp, hd.y)));
         float head = smoothstep(px, -px, sdBox(pa - vec2(hd.x * asp, hd.y), vec2(.34, .08) * K / zl, .05 * K / zl));
+        #if PUE
+        { vec2 q = (pa - vec2(hd.x * asp, hd.y)) * zl / K; float a_ = px * zl / K, w_ = .13 + .10 * (q.y + .25); arm = smoothstep(a_, -a_, max(abs(q.x) - w_ - .03, abs(q.y) - .30)); head = max(smoothstep(a_, -a_, max(abs(q.x) - .27 + (q.y - .28) * .9, abs(q.y - .40) - .11)), smoothstep(.05 + a_, .05 - a_, length(q - vec2(0., .56)))); pole = max(pole, bx(q.y, -3.28, -2.75, a_) * bx(q.x, -.11, .11, a_));
+          float vi = smoothstep(a_, -a_, max(abs(q.x) - w_ + .015, abs(q.y) - .255)) * (1. - smoothstep(.022 + a_, .008, abs(q.x)) * .8); arm *= 1. - vi; col = mix(col, vec3(1., .80, .46), vi * .9); }   // farol de hierro con sus vidrios
+        #endif
         col = mix(col, mix(poleC, hazeC, fg), max(max(pole, arm), head));
         vec2 d = vec2((uv.x - hd.x) * asp, uv.y - hd.y + .1 * K / zl); float fade = exp(-zl * .012);
         vec3 lc = mix(mod(float(i) + floor(uDist / SP), 2.) < .5 ? uC0 : uC2, vec3(1., .86, .62), .5);
+        
+        #if PUE
+        lc = vec3(1., .74, .40); d.y -= .1 * K / zl;
+        #endif
         if (uLamp <= 0.) continue; float bl_ = .62 + .95 * bandAt(1.6 * log2(zl / 3.4)), rb = (.005 + .3 / zl) * (.5 + .6 * foc) * (.86 + .2 * bl_); lc *= bl_;
-        if (max(abs(d.x), abs(d.y)) < rb * 11.) { L += lc * bokeh(d, rb) * fade * uLamp * 1.2;
+        #if PUE
+        #define BOK(d, r) (exp(-dot(d, d) / (r * r * .55)) * .55 + exp(-dot(d, d) / (r * r * 7.)) * .20)
+        #else
+        #define BOK(d, r) bokeh(d, r)
+        #endif
+        if (max(abs(d.x), abs(d.y)) < rb * 11.) { L += lc * BOK(d, rb) * fade * uLamp * 1.2;
         L += lc * (exp(-abs(d.x) / (rb * .1)) * exp(-abs(d.y) / (rb * 1.7)) + exp(-abs(d.y) / (rb * .1)) * exp(-abs(d.x) / (rb * 1.7))) * fade * uLamp * uNight * .55; }   // destello en cruz
         if (d.y <= 0. && uv.y > g.y && abs(d.x) < (rb * .8 - d.y * .32) * 2.7) L += lc * exp(-pow(d.x / (rb * .8 + max(-d.y, 0.) * .32), 2.)) * step(d.y, 0.) * smoothstep(g.y, g.y + .06, uv.y) * fade * uLamp * mix(.03, .12, uRain);   // el cono de luz en el aire
         if (uv.y < uHz) { vec2 dw = vec2(gX + 3.3, (gz - zl) * .45); float w_ = dot(dw, dw) / 14.; if (w_ < 7.) L += lc * exp(-w_) * fade * uLamp * .16; }                    // su charco de luz en el suelo
@@ -15945,16 +16073,53 @@ function rutaSetup(amb = rutaAmb(), e = GLX.par ? 0 : 1) {
           if (away > .5 && !mo) {   // visto por detrás: stops alargados, placa y parachoques (para que no parezca que viene de frente)
             col = mix(col, bc * .45, smoothstep(aa, -aa, sdBox(q - vec2(0., .33), vec2(.9, .07), .04)));
             col = mix(col, vec3(1., .12, .07) * mix(.95, 1.1, uNight), smoothstep(aa, -aa, sdBox(vec2(abs(q.x) - (tk ? .78 : .62), q.y - .68), vec2(tk ? .16 : .22, .065), .03)));
-            col = mix(col, vec3(1., .78, .1) * mix(1., .5, uNight), smoothstep(aa, -aa, sdBox(q - vec2(0., .5), vec2(.2, .065), .015))); } }
+            col = mix(col, vec3(1., .78, .1) * mix(1., .5, uNight), smoothstep(aa, -aa, sdBox(q - vec2(0., .5), vec2(.2, .065), .015))); }
+          #if PUE
+          if (!mo && !tk) { float ax = abs(q.x); vec3 pin = mix(kc, vec3(.90, .80, .62), .30) * .80; float cu = min(sdBox(q - vec2(0., .62), vec2(.93, .36), .26), length((vec2(ax - .68, q.y - .70)) * vec2(1., .95)) - .22); body = smoothstep(aa, -aa, cu);
+            float hw2 = mix(.78, .54, smoothstep(.92, 1.5, q.y)); col = mix(col, mix(vec3(.95, .87, .72) * (.62 + .4 * smoothstep(1.1, 1.5, q.y)), hazeC, fg), smoothstep(aa, -aa, sdBox(vec2(q.x, q.y - 1.16), vec2(hw2, .35), .25))); col = mix(col, mix(mix(uHor * .55, vec3(.2, .17, .18), smoothstep(1.3, 1.0, q.y)), hazeC, fg), smoothstep(aa, -aa, sdBox(vec2(q.x, q.y - 1.13), vec2(hw2 - .11, .17), .12)));
+            vec3 bc2 = pin * (.55 + .55 * smoothstep(.35, .95, q.y)) + vec3(.5, .4, .28) * exp(-pow((q.y - .90 + .16 * ax * ax) / .035, 2.)) * step(ax, .52); col = mix(col, mix(bc2, hazeC, fg), body); float pa2 = sdBox(q - vec2(0., .52), vec2(.46, .10), .09);
+            if (away < .5) { col = mix(col, mix(CROMO((q.y - .52) * 8.), hazeC, fg), smoothstep(.03 + aa, .03 - aa, pa2)); col = mix(col, mix(vec3(.10, .07, .07), hazeC, fg), smoothstep(aa, -aa, pa2) * step(.45, fract(q.y * 18.))); vec2 fa = vec2(ax - .68, q.y - .70); col = mix(col, mix(CROMO(fa.y * 7.), hazeC, fg), smoothstep(.15 + aa, .15 - aa, length(fa))); col = mix(col, vec3(1., .94, .78), smoothstep(.115 + aa, .115 - aa, length(fa))); }
+            else col = mix(col, vec3(1., .14, .08), smoothstep(.08 + aa, .08 - aa, length(vec2(ax - .76, q.y - .72))));
+            col = mix(col, mix(CROMO((q.y - .33) * 13.), hazeC, fg), smoothstep(aa, -aa, sdBox(q - vec2(0., .33), vec2(.98, .07), .065))); }
+          if (tk) { float ax = abs(q.x), y_ = q.y; vec3 fr_ = y_ < 1.0 ? vec3(.74, .16, .11) : y_ < 2.02 ? vec3(.95, .82, .56) : vec3(.10, .42, .46); fr_ = mix(fr_, vec3(.92, .62, .12), bx(y_, .98, 1.06, aa) + bx(y_, 1.98, 2.06, aa) + bx(y_, 2.54, 2.60, aa)); float rb_ = abs(fract(q.x * 3.2) - .5) + abs(fract(y_ * 3.2 + .1) - .5); fr_ = mix(fr_, mix(vec3(.95, .85, .6), vec3(.13, .30, .55), step(.5, fract(floor(q.x * 3.2) * .5))), smoothstep(.30, .24, rb_) * bx(y_, 2.10, 2.52, aa));   // la chiva: roja, crema y azul verdosa, con sus rombos pintados
+            col = mix(col, mix(fr_ * (.62 + .3 * smoothstep(.3, 2.6, y_)), hazeC, fg), max(body, cab)); col = mix(col, mix(uHor * .42 + .06, hazeC, fg), smoothstep(aa, -aa, sdBox(vec2(ax - .42, y_ - 1.52), vec2(.34, .34), .06))); if (away < .5) { float pa2 = sdBox(q - vec2(0., .68), vec2(.36, .24), .10); col = mix(col, mix(CROMO((y_ - .68) * 4.), hazeC, fg), smoothstep(.035 + aa, .035 - aa, pa2)); col = mix(col, vec3(.12, .08, .07), smoothstep(aa, -aa, pa2) * step(.4, fract(q.x * 14.))); }
+            col = mix(col, mix(CROMO((y_ - .30) * 13.), hazeC, fg), smoothstep(aa, -aa, sdBox(q - vec2(0., .30), vec2(1.06, .07), .06))); }
+          #endif
+          }
         float hx = mo ? 0. : tk ? .8 : .62, hy = mo ? .86 : tk ? .7 : .66;
         for (int k = 0; k < 2; k++) { if (mo && k == 1) break; vec3 w = vec3(xl + (k == 0 ? -hx : hx), hy, zo); vec2 s = proj(w, asp), g = proj(vec3(w.x, 0., zo), asp);
           vec2 d = vec2((uv.x - s.x) * asp, uv.y - s.y); float fade = exp(-zo * .012) * smoothstep(1.5, 3.5, zo), r = (.004 + .22 / zo) * (.55 + .6 * foc) * mix(1., .55, away) * mix(.62, 1., uNight);
+          #if PUE
+          fade *= .34; r *= .7;   // de tarde, las farolas del carro apenas brillan
+          #endif
           vec3 hc = mix(vec3(1., .96, .88), vec3(1., .09, .06), away);
           if (max(abs(d.x) * .3, abs(d.y)) < r * 6. + .06) L += hc * ((away > .5 ? .5 * exp(-dot(d, d) / (r * r)) : bokeh(d, r) * 1.2) + exp(-abs(d.y) / (.0025 + .02 / zo)) * exp(-abs(d.x) / (.05 + 1.6 / zo)) * .6 * (1. - .7 * away)) * fade * br * mix(.4, 1., uNight);
           if (uv.y <= g.y) L += hc * exp(-pow((d.x + wob) / (r * 1.2), 2.)) * smoothstep(g.y, g.y - .14 - .9 / zo, uv.y) * fade * br * wet * .6; }
         if (tk) for (int k = -1; k < 2; k++) { vec2 s = proj(vec3(xl + float(k) * .5, 2.62, zo), asp), d = vec2((uv.x - s.x) * asp, uv.y - s.y) * zo; L += vec3(1., .55, .15) * exp(-dot(d, d) / .006) * exp(-zo * .012) * mix(.5, 1., uNight); } }
       #endif
       // el carro de adelante (dos tonos planos, luneta, placa, stops de barra): sus luces frenan con el bombo
+      #if PUE
+      { const float zc = 8.; float sc = K / zc; vec2 c = proj(vec3(uSway, 0., zc), asp), q = vec2((uv.x - c.x) * asp, uv.y - c.y) / sc; q.y -= .03 * uTail + .016 * sin(uWip * 2.); q.x += (q.y - .2) * uRoll * 1.2;
+        if (abs(q.x) < 1.5 && q.y > -.4 && q.y < 1.9) { float aa = px / sc, ax = abs(q.x); vec3 pin = mix(uCarC, vec3(dot(uCarC, vec3(.33))) * vec3(1.08, 1., .9), .36) * .92, crema = vec3(.95, .87, .72);
+          col *= 1. - .66 * smoothstep(1.2, .7, ax) * smoothstep(-.16, -.02, q.y) * smoothstep(.32, .1, q.y);
+          col = mix(col, vec3(.035, .03, .032), smoothstep(aa, -aa, sdBox(vec2(ax - .70, q.y - .17), vec2(.13, .18), .06)));
+          float cuerpo = sdBox(q - vec2(0., .64), vec2(.94, .35), .24), aleta = sdBox(vec2(ax - .81, q.y - .90), vec2(.115, .16), .10), body = smoothstep(aa, -aa, min(cuerpo, aleta));
+          float hw = mix(.80, .54, smoothstep(.92, 1.52, q.y)), cab = smoothstep(aa, -aa, sdBox(vec2(q.x, q.y - 1.17), vec2(hw, .36), .26)); L *= 1. - .9 * max(body, cab);
+          // el techo crema y la luneta panorámica, con el cielo y los aleros que pasan reflejados
+          col = mix(col, mix(crema * .62, crema * 1.04, smoothstep(1.05, 1.5, q.y)), cab); float lu = sdBox(vec2(q.x, q.y - 1.14 + .05 * q.x * q.x), vec2(hw - .11, .175), .13); col = mix(col, CROMO((q.y - 1.14) * 5.), cab * smoothstep(.035 + aa, .035 - aa, lu));
+          { vec3 g = mix(vec3(.22, .19, .20), uHor * .92, smoothstep(.98, 1.34, q.y)); g = mix(g, vec3(.30, .19, .14), .55 * smoothstep(.02, -.02, abs(fract(uDist / 7. * .5 + q.y * .9 + abs(q.x) * .7) - .5) - .16)); g += .22 * smoothstep(.06, .0, abs(q.x + q.y * .5 - .42)); col = mix(col, g, smoothstep(aa, -aa, lu)); }
+          // la carrocería: brillo de esmalte arriba, el cielo se refleja en la tapa del baúl
+          vec3 bc = pin * (.50 + .55 * smoothstep(.34, .98, q.y)); bc = mix(bc, mix(pin, uHor, .52), smoothstep(.80, .95, q.y - .10 * q.x * q.x) * (1. - smoothstep(.55, .75, ax)) * .75); bc += vec3(1., .85, .62) * .30 * exp(-pow((q.y - .93 - .06 * (1. - ax)) / .025, 2.)) * smoothstep(.68, .5, ax); bc *= 1. - .35 * smoothstep(.03, .0, abs(ax - .66 - .04 * (q.y - .6))) * step(q.y, .92); bc = mix(bc, crema * (.66 + .3 * smoothstep(.45, .7, q.y)), smoothstep(.70, .72, ax) * smoothstep(.58 + aa, .58 - aa, q.y) * .9);
+          col = mix(col, bc, body); col = mix(col, bc * 1.18 + .05, smoothstep(aa, -aa, abs(aleta + .02) - .012) * step(.97, q.y));
+          // cromo: moldura con su V, manija, placa, parachoques con uñas
+          col = mix(col, CROMO((q.y - .82) * 40.), smoothstep(aa, -aa, abs(q.y - .82 + .10 * max(.22 - ax, 0.)) - .012) * step(ax, .60)); col = mix(col, CROMO((q.y - .705) * 30.), smoothstep(aa, -aa, sdBox(q - vec2(0., .705), vec2(.10, .022), .02)));
+          { float pl = sdBox(q - vec2(0., .565), vec2(.20, .07), .02); col = mix(col, CROMO((q.y - .565) * 10.), smoothstep(.022 + aa, .022 - aa, pl)); col = mix(col, vec3(.93, .74, .28), smoothstep(aa, -aa, pl)); col = mix(col, vec3(.16, .11, .08), smoothstep(aa, -aa, abs(q.y - .565) - .030) * step(ax, .15) * step(.35, fract(q.x * 20.))); }
+          { float bu = min(sdBox(q - vec2(0., .345), vec2(.99, .072), .07), sdBox(vec2(ax - .40, q.y - .375), vec2(.048, .125), .045)); col = mix(col, vec3(.10, .07, .07), smoothstep(.02 + aa, -.0, bu) * .8); col = mix(col, CROMO((q.y - .345) * 13.), smoothstep(aa, -aa, bu)); }
+          // luces redondas en la punta de la aleta, con su bisel
+          { vec2 l1 = vec2(ax - .81, q.y - .80), l2 = vec2(ax - .81, q.y - .605); float d1 = length(l1), d2 = length(l2); col = mix(col, CROMO(l1.y * 9.), smoothstep(.105 + aa, .105 - aa, d1)); col = mix(col, vec3(1., .12, .07) * (.50 + .75 * uTail + .25 * smoothstep(.06, .0, length(l1 - vec2(-.02, .025)))), smoothstep(.080 + aa, .080 - aa, d1)); col = mix(col, vec3(1., .5, .35) * (.6 + .6 * uTail), smoothstep(.026 + aa, .026 - aa, d1));
+            col = mix(col, CROMO(l2.y * 12.), smoothstep(.070 + aa, .070 - aa, d2)); col = mix(col, vec3(.96, .86, .70), smoothstep(.050 + aa, .050 - aa, d2)); } }
+        vec2 gc = proj(vec3(uSway, 0., zc), asp); for (int k = 0; k < 2; k++) { vec2 d = (q - vec2(k == 0 ? -.81 : .81, .80)) * sc; float e2 = dot(d, d); L += vec3(1., .09, .05) * (exp(-e2 / .00016) * .5 * uTail + exp(-e2 / .0022) * .26 * uTail); L += vec3(1., .09, .05) * exp(-pow((d.x + wob) / .02, 2.)) * smoothstep(0., -.16, uv.y - gc.y) * step(uv.y, gc.y) * (.12 + .5 * uTail) * wet * .5; } }
+      #else
       { const float zc = 8.; float sc = K / zc; vec2 c = proj(vec3(uSway, 0., zc), asp), q = vec2((uv.x - c.x) * asp, uv.y - c.y) / sc; q.y -= .02 * uTail + .012 * sin(uWip * 2.); q.x += (q.y - .2) * uRoll;   // cabecea al frenar, rebota con el compás y se ladea al moverse
         if (abs(q.x) < 1.5 && q.y > -.4 && q.y < 1.8) {
           float aa = px / sc, fg = (1. - exp(-zc * fogK)) * .6;
@@ -15994,6 +16159,7 @@ function rutaSetup(amb = rutaAmb(), e = GLX.par ? 0 : 1) {
         for (int k = 0; k < 2; k++) { vec2 d = (q - vec2(k == 0 ? -.6 : .6, .69)) * sc;
           L += vec3(1., .07, .05) * (exp(-pow(d.x / (.03 + .03 * uTail), 2.) - pow(d.y / (.013 + .014 * uTail), 2.)) * (.3 + 1.1 * uTail) + exp(-abs(d.y) / .004) * exp(-abs(d.x) / (.03 + .09 * uTail)) * .5 * uTail) * mix(.5, 1., uNight);
           L += vec3(1., .07, .05) * exp(-pow((d.x + wob) / .02, 2.)) * smoothstep(0., -.16, uv.y - gc.y) * step(uv.y, gc.y) * (.25 + .7 * uTail) * wet * .5; } }
+      #endif
       col += L;
       if (uShf > .01) { vec2 sp = vec2((uv.x - mix(-.12, .42, uSun)) * asp, uv.y - mix(1.25, uHz + .05, uSun)); float an = atan(sp.x, sp.y), r_ = length(sp), sh_ = n(vec2(an * mix(15., 9., uSun) + uT * .035, 3.)) * .65 + n(vec2(an * 31. - uT * .05, 8.)) * .35;   // rayos de sol entre las hojas
         col += mix(vec3(1., .95, .74), vec3(1., .72, .42), uSun) * smoothstep(.48, .78, sh_) * uShf * exp(-r_ * mix(.75, 1.7, uSun)) * smoothstep(0., .22, r_) * smoothstep(uHz - .2, uHz + .06, uv.y); }
@@ -16046,6 +16212,9 @@ function rutaSetup(amb = rutaAmb(), e = GLX.par ? 0 : 1) {
       { float edge = mm * (1. - mm) * 4., up = dot(normalize(off + 1e-5), vec2(-.55, .83));
         col += (uHor + .25) * edge * max(up, 0.) * .22; col *= 1. - edge * max(-up, 0.) * .25; col += uHor * .07 * smear; col += vec3(1.) * pow(mm, 4.) * .06; }
       col = mix(col, col * .96 + uHor * .04, uRain * .5);
+      #if PUE
+      { float l = dot(col, vec3(.3, .59, .11)); col = mix(vec3(l), col, .90); col = mix(col, col * vec3(1.05, .98, .84) + vec3(.030, .018, .016), .85); col = mix(col, vec3(1., .93, .78), .20 * smoothstep(.72, 1.25, l)); vec2 v_ = (vUv - vec2(.5, .62)) * vec2(1.1, 1.25); col *= 1. - .42 * dot(v_, v_); }   // color de película: negros tibios, altas doradas
+      #endif
       col *= 1. - .3 * smoothstep(.84, 1.02, vUv.y);                                   // la franja oscura de arriba del parabrisas
       o = vec4(col, 1.);
     }`, c0 = fs.indexOf('float h(vec2 p)');
@@ -16186,6 +16355,83 @@ function rutaWheel(Lo, tones, hor) {
   x.strokeStyle = deep; x.lineWidth = Math.max(1.5, 2 * u); x.beginPath(); x.arc(0, 0, R * 0.87, 0, 6.2832); x.stroke(); x.beginPath(); x.arc(0, 0, R - 1, 0, 6.2832); x.stroke();
   x.strokeStyle = edge; x.lineWidth = Math.max(1, R * 0.006); for (let i = 0; i < 90; i++) { const a = i / 90 * 6.2832; x.beginPath(); x.moveTo(Math.cos(a) * R * 0.882, Math.sin(a) * R * 0.882); x.lineTo(Math.cos(a + 0.022) * R * 0.905, Math.sin(a + 0.022) * R * 0.905); x.stroke(); }
 }
+// ---- la cabina clásica: tablero pintado con franja de nogal, cromo, relojes de carátula marfil y volante delgado ----
+const cromoG = (x, y0, y1, k = 1) => { const g = x.createLinearGradient(0, y0, 0, y1); for (const [t, a] of [[0, [255, 249, 234]], [0.28, [196, 184, 168]], [0.47, [92, 80, 74]], [0.56, [70, 58, 54]], [0.72, [214, 190, 158]], [1, [128, 112, 100]]]) g.addColorStop(t, rgba(a.map(v => v * k), 1)); return g; };
+function rutaCabinaC(A, Lo, hor) {
+  const { vertical, dy, dh, u, R, wx, wy, rw, rh, rx, ry, mw, mh, mx, my, gr, gy, hb } = Lo, F = 'Georgia, "Times New Roman", serif';
+  const c = ruta.cab || (ruta.cab = document.createElement('canvas')); c.width = W; c.height = H; const x = c.getContext('2d'); x.lineCap = 'round'; x.lineJoin = 'round';
+  let sd = 11; const R_ = () => (sd = sd * 16807 % 2147483647) / 2147483647, sm = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }, horCss = a => rgba(hor.map(v => Math.min(255, v * 255)), a);
+  const topY = X => dy - H * 0.008 * Math.sin(Math.PI * X / W) - hb * sm((X - (wx - R * 1.05)) / (R * 0.3)) * sm(((wx + R * 1.05) - X) / (R * 0.3)), linea = o => { x.beginPath(); for (let i = 0; i <= 120; i++) { const X = W * i / 120; x[i ? 'lineTo' : 'moveTo'](X, topY(X) + o); } };
+  const tira = (o, w) => { x.save(); linea(o + w * 0.9); x.strokeStyle = 'rgba(20,10,6,.5)'; x.lineWidth = w; x.stroke(); for (const [d, l, k] of [[0, 1, '#6a5c54'], [-0.10, 0.72, '#cdbfae'], [-0.20, 0.34, '#fff7e6'], [0.26, 0.16, '#e2bd8c']]) { linea(o + d * w); x.strokeStyle = k; x.lineWidth = Math.max(0.8, w * l); x.stroke(); } x.restore(); };
+  // el capó, visto por el parabrisas: esmalte, el cielo reflejado, su nervio de cromo y el adorno
+  { const yb = dy + dh * 0.06, y0 = dy - H * 0.036, yt = dy - H * (vertical ? 0.036 : 0.056), cx = W * 0.5, wL = W * (vertical ? 0.62 : 0.52); x.fillStyle = '#1d3436'; x.fillRect(0, y0, W, yb - y0);
+    const cap = () => { x.beginPath(); x.moveTo(cx - wL, yb); x.bezierCurveTo(cx - wL * 0.93, yt + (y0 - yt) * 0.55, cx - wL * 0.55, yt, cx, yt); x.bezierCurveTo(cx + wL * 0.55, yt, cx + wL * 0.93, yt + (y0 - yt) * 0.55, cx + wL, yb); x.closePath(); }; cap(); const g = x.createLinearGradient(0, yt, 0, dy + H * 0.012); g.addColorStop(0, '#e9c79a'); g.addColorStop(0.10, '#8fae9d'); g.addColorStop(0.38, '#4b7d79'); g.addColorStop(1, '#27494b'); x.fillStyle = g; x.fill();
+    x.save(); x.clip(); const s_ = x.createRadialGradient(cx, yt, 0, cx, yt, W * 0.20); s_.addColorStop(0, horCss(0.70)); s_.addColorStop(1, horCss(0)); x.fillStyle = s_; x.fillRect(0, yt, W, H * 0.09); x.restore();
+    x.fillStyle = cromoG(x, yt - H * 0.004, yb); x.beginPath(); x.moveTo(cx - 2.2 * u, yt); x.lineTo(cx + 2.2 * u, yt); x.lineTo(cx + 8 * u, yb); x.lineTo(cx - 8 * u, yb); x.closePath(); x.fill();
+    const a = H * 0.016; x.fillStyle = cromoG(x, yt - a * 1.5, yt + a * 0.4); x.beginPath(); x.moveTo(cx, yt - a * 1.5); x.quadraticCurveTo(cx + a * 0.30, yt - a * 0.5, cx + a * 1.7, yt - a * 0.45); x.quadraticCurveTo(cx + a * 0.6, yt + a * 0.05, cx + a * 0.3, yt + a * 0.4); x.lineTo(cx - a * 0.3, yt + a * 0.4); x.quadraticCurveTo(cx - a * 0.6, yt + a * 0.05, cx - a * 1.7, yt - a * 0.45); x.quadraticCurveTo(cx - a * 0.30, yt - a * 0.5, cx, yt - a * 1.5); x.fill(); }
+  // la pintura del tablero, con el brillo del esmalte
+  linea(0); x.lineTo(W, H); x.lineTo(0, H); x.closePath(); { const g = x.createLinearGradient(0, dy - hb, 0, H); g.addColorStop(0, '#4f7f7a'); g.addColorStop(0.42, '#3d6a68'); g.addColorStop(0.7, '#2b5052'); g.addColorStop(1, '#152c31'); x.fillStyle = g; x.fill(); }
+  x.save(); x.clip();
+  // la franja de nogal: veta larga y ondulada, con su barniz
+  const wy0 = ry - rh * 0.17, wy1 = vertical ? ry + rh * 1.09 : ry + rh * 1.15, madera = (X0, Y0, w, h) => { x.save(); x.beginPath(); x.rect(X0, Y0, w, h); x.clip(); const g = x.createLinearGradient(0, Y0, 0, Y0 + h); g.addColorStop(0, '#9a5f33'); g.addColorStop(0.4, '#7c4723'); g.addColorStop(1, '#4e2a15'); x.fillStyle = g; x.fillRect(X0, Y0, w, h);
+      const kx = Array.from({ length: 5 }, () => [X0 + R_() * w, Y0 + R_() * h, 0.05 + R_() * 0.10]);
+      for (let i = 0; i < 64; i++) { const y0 = Y0 + h * (i + R_()) / 64, f = R_() * 6, a = 0.06 + 0.20 * R_() * R_(); x.strokeStyle = R_() < 0.72 ? `rgba(44,20,8,${a})` : `rgba(222,150,86,${a * 0.8})`; x.lineWidth = Math.max(0.7, h * (0.003 + 0.010 * R_())); x.beginPath(); for (let j = 0; j <= 60; j++) { const X = X0 + w * j / 60; let Y = y0 + h * 0.018 * Math.sin(j * 0.19 + f) + h * 0.010 * Math.sin(j * 0.47 + f * 2); for (const [a_, b_, r_] of kx) { const dx = (X - a_) / (w * r_), dY = Y - b_; Y += dY / (Math.abs(dY) + h * 0.05) * h * 0.08 * Math.exp(-dx * dx) * Math.exp(-Math.abs(dY) / (h * 0.14)); } x[j ? 'lineTo' : 'moveTo'](X, Y); } x.stroke(); }
+      const b = x.createLinearGradient(0, Y0, 0, Y0 + h); b.addColorStop(0, 'rgba(255,226,176,.34)'); b.addColorStop(0.16, 'rgba(255,226,176,.10)'); b.addColorStop(0.3, 'rgba(255,226,176,0)'); b.addColorStop(1, 'rgba(20,8,2,.28)'); x.fillStyle = b; x.fillRect(X0, Y0, w, h); x.restore(); };
+  madera(0, wy0, W, wy1 - wy0);
+  const barra = (Y, t) => { x.fillStyle = 'rgba(18,8,4,.42)'; x.fillRect(0, Y + t * 0.6, W, t); x.fillStyle = cromoG(x, Y - t / 2, Y + t / 2); x.fillRect(0, Y - t / 2, W, t); }; barra(wy0, Math.max(3, 7 * u)); barra(wy1, Math.max(3, 7 * u));
+  // el cojín de cuero de arriba, con su costura
+  linea(0); for (let i = 120; i >= 0; i--) { const X = W * i / 120; x.lineTo(X, topY(X) + dh * 0.105); } x.closePath(); { const g = x.createLinearGradient(0, dy - hb, 0, dy + dh * 0.12); g.addColorStop(0, '#a8683a'); g.addColorStop(1, '#7a4526'); x.fillStyle = g; x.fill(); }
+  linea(dh * 0.018); x.strokeStyle = 'rgba(255,212,150,.42)'; x.lineWidth = dh * 0.022; x.stroke(); linea(1); x.strokeStyle = horCss(0.75); x.lineWidth = Math.max(1.5, 2.4 * u); x.stroke(); linea(dh * 0.092); x.strokeStyle = 'rgba(40,18,8,.5)'; x.lineWidth = dh * 0.03; x.stroke();
+  linea(dh * 0.066); x.setLineDash([9 * u, 6 * u]); x.strokeStyle = 'rgba(250,226,184,.72)'; x.lineWidth = Math.max(1, 2 * u); x.stroke(); x.setLineDash([]); tira(dh * 0.112, Math.max(3, 7 * u));
+  x.restore();
+  // ---- los relojes: bisel de cromo, carátula marfil y números de época ----
+  x.save(); linea(dh * 0.125); x.lineTo(W, H); x.lineTo(0, H); x.closePath(); x.clip(); x.fillStyle = '#35605f'; x.beginPath(); x.roundRect(wx - R * 0.76, gy - gr * 1.36, R * 1.52, gr * 2.72, gr * 1.36); x.fill(); x.strokeStyle = 'rgba(255,240,210,.22)'; x.lineWidth = Math.max(1, 2 * u); x.stroke(); x.restore();
+  for (const [gx, red] of [[Lo.g0x, 0], [Lo.g1x, 1]]) {
+    x.save(); x.shadowColor = 'rgba(10,6,4,.6)'; x.shadowBlur = 16 * u; x.shadowOffsetY = 6 * u; x.fillStyle = cromoG(x, gy - gr * 1.2, gy + gr * 1.2); x.beginPath(); x.arc(gx, gy, gr * 1.17, 0, 7); x.fill(); x.restore();
+    x.fillStyle = '#2a1a12'; x.beginPath(); x.arc(gx, gy, gr * 1.045, 0, 7); x.fill(); const g = x.createRadialGradient(gx, gy - gr * 0.2, gr * 0.1, gx, gy, gr); g.addColorStop(0, '#f8ecd0'); g.addColorStop(0.75, '#ead6ac'); g.addColorStop(1, '#bf9f6c'); x.fillStyle = g; x.beginPath(); x.arc(gx, gy, gr, 0, 7); x.fill();
+    if (red) { x.strokeStyle = 'rgba(186,44,26,.9)'; x.lineWidth = gr * 0.07; x.lineCap = 'butt'; x.beginPath(); x.arc(gx, gy, gr * 0.90, (70 - 90) * Math.PI / 180, (120 - 90) * Math.PI / 180); x.stroke(); x.lineCap = 'round'; }
+    x.fillStyle = '#3a2214'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    for (let d = -120; d <= 120; d += 10) { const a = (d - 90) * Math.PI / 180, big = d % 30 === 0, r0 = gr * (big ? 0.80 : 0.87), r1 = gr * 0.94; x.strokeStyle = big ? '#3a2214' : 'rgba(58,34,20,.62)'; x.lineWidth = Math.max(0.8, (big ? 2.6 : 1.3) * u); x.beginPath(); x.moveTo(gx + Math.cos(a) * r0, gy + Math.sin(a) * r0); x.lineTo(gx + Math.cos(a) * r1, gy + Math.sin(a) * r1); x.stroke();
+      if (d % 60 === 0) { x.font = `700 ${Math.round(gr * 0.225)}px ${F}`; x.fillText(String((d + 120) / 60 * (red ? 2 : 30)), gx + Math.cos(a) * gr * 0.60, gy + Math.sin(a) * gr * 0.60); } }
+    x.font = `italic 600 ${Math.round(gr * 0.155)}px ${F}`; x.fillStyle = 'rgba(58,34,20,.75)'; x.fillText(red ? 'r.p.m.' : 'km/h', gx, gy + gr * 0.42);
+    x.save(); x.beginPath(); x.arc(gx, gy, gr, 0, 7); x.clip(); x.fillStyle = 'rgba(255,255,255,.13)'; x.beginPath(); x.ellipse(gx - gr * 0.25, gy - gr * 0.62, gr * 0.95, gr * 0.5, -0.35, 0, 7); x.fill(); x.restore(); }
+  // ---- la radio de baquelita con marco de cromo, perillas y teclas marfil ----
+  x.save(); x.shadowColor = 'rgba(10,5,2,.65)'; x.shadowBlur = 20 * u; x.shadowOffsetY = 7 * u; x.fillStyle = cromoG(x, ry - rh * 0.05, ry + rh * 1.05); x.beginPath(); x.roundRect(rx - rw * 0.022, ry - rh * 0.048, rw * 1.044, rh * 1.096, rh * 0.17); x.fill(); x.restore();
+  { const g = x.createLinearGradient(0, ry, 0, ry + rh); g.addColorStop(0, '#3a2318'); g.addColorStop(1, '#1b0f0a'); x.fillStyle = g; x.beginPath(); x.roundRect(rx, ry, rw, rh, rh * 0.13); x.fill(); }
+  x.fillStyle = cromoG(x, Lo.dsy, Lo.dsy + Lo.dsh, 0.9); x.beginPath(); x.roundRect(Lo.dsx - rh * 0.022, Lo.dsy - rh * 0.022, Lo.dsw + rh * 0.044, Lo.dsh + rh * 0.044, rh * 0.075); x.fill(); x.fillStyle = '#1c0f06'; x.beginPath(); x.roundRect(Lo.dsx, Lo.dsy, Lo.dsw, Lo.dsh, rh * 0.06); x.fill();
+  for (let i = 0; i < 6; i++) { const bw = Lo.dsw / 6, bx = Lo.dsx + i * bw + bw * 0.09, by = ry + rh * 0.75, w = bw * 0.82, h = rh * 0.155, g = x.createLinearGradient(0, by, 0, by + h); g.addColorStop(0, '#fbf0d6'); g.addColorStop(0.7, '#e2cda2'); g.addColorStop(1, '#a98d62'); x.fillStyle = 'rgba(0,0,0,.5)'; x.beginPath(); x.roundRect(bx, by + h * 0.14, w, h, h * 0.24); x.fill(); x.fillStyle = g; x.beginPath(); x.roundRect(bx, by, w, h, h * 0.24); x.fill(); x.fillStyle = '#4a2d1a'; x.font = `700 ${Math.round(rh * 0.085)}px ${F}`; x.fillText(String(i + 1), bx + w / 2, by + h * 0.52); }
+  for (const kx of [rx + rw * 0.1, rx + rw * 0.9]) { const ky = ry + rh * 0.44, kr = rh * 0.185; x.save(); x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 10 * u; x.shadowOffsetY = 4 * u; const g = x.createRadialGradient(kx - kr * 0.3, ky - kr * 0.4, kr * 0.1, kx, ky, kr); g.addColorStop(0, '#fff6e0'); g.addColorStop(0.7, '#e3cfa6'); g.addColorStop(1, '#a88b60'); x.fillStyle = g; x.beginPath(); for (let i = 0; i <= 72; i++) { const a = i / 72 * 6.2832, q = kr * (1 + 0.035 * Math.cos(i * Math.PI / 1.5)); x[i ? 'lineTo' : 'moveTo'](kx + Math.cos(a) * q, ky + Math.sin(a) * q); } x.fill(); x.restore();
+    x.fillStyle = cromoG(x, ky - kr * 0.72, ky + kr * 0.72); x.beginPath(); x.arc(kx, ky, kr * 0.72, 0, 7); x.fill(); x.fillStyle = '#3a2115'; x.beginPath(); x.arc(kx, ky, kr * 0.64, 0, 7); x.fill(); }
+  x.fillStyle = 'rgba(246,226,186,.8)'; x.font = `italic 600 ${Math.round(rh * 0.08)}px ${F}`; x.fillText('Volumen', rx + rw * 0.1, ry + rh * 0.76); x.fillText('Sintonía', rx + rw * 0.9, ry + rh * 0.76);
+  // la rejilla del parlante: láminas de cromo
+  const rejilla = (X, Y, w, h, n) => { x.fillStyle = cromoG(x, Y - h * 0.05, Y + h * 1.05); x.beginPath(); x.roundRect(X - h * 0.05, Y - h * 0.05, w + h * 0.1, h * 1.1, h * 0.16); x.fill(); x.fillStyle = '#150b07'; x.beginPath(); x.roundRect(X, Y, w, h, h * 0.12); x.fill(); x.save(); x.clip(); const p = w / n; for (let i = 0; i < n; i++) { const g = x.createLinearGradient(X + i * p, 0, X + (i + 0.62) * p, 0); g.addColorStop(0, '#8d7c6d'); g.addColorStop(0.35, '#f4e6cd'); g.addColorStop(1, '#5a4a41'); x.fillStyle = g; x.fillRect(X + (i + 0.19) * p, Y, p * 0.62, h); } const s_ = x.createLinearGradient(0, Y, 0, Y + h); s_.addColorStop(0, 'rgba(12,5,2,.55)'); s_.addColorStop(0.25, 'rgba(12,5,2,0)'); s_.addColorStop(1, 'rgba(12,5,2,.35)'); x.fillStyle = s_; x.fillRect(X, Y, w, h); x.restore(); };
+  if (vertical) rejilla(rx, ry + rh * 1.22, rw, rh * 0.42, 34); else { rejilla(W * 0.75, ry + rh * 0.12, W * 0.055, rh * 0.72, 9);
+    // la guantera de nogal con su botón y el nombre en cromo
+    const X = W * 0.825, Y = ry - rh * 0.02, w = W * 0.15, h = rh * 1.0; x.strokeStyle = 'rgba(24,10,4,.75)'; x.lineWidth = Math.max(2, 3.5 * u); x.beginPath(); x.roundRect(X, Y, w, h, h * 0.1); x.stroke(); x.strokeStyle = 'rgba(255,214,160,.30)'; x.lineWidth = Math.max(1, 1.4 * u); x.beginPath(); x.roundRect(X + 3 * u, Y + 3 * u, w, h, h * 0.1); x.stroke();
+    x.font = `italic 700 ${Math.round(h * 0.155)}px ${F}`; x.save(); x.shadowColor = 'rgba(15,6,2,.8)'; x.shadowBlur = 3 * u; x.shadowOffsetY = 2.5 * u; x.fillStyle = cromoG(x, Y + h * 0.32, Y + h * 0.48); x.fillText('Siente la música', X + w / 2, Y + h * 0.40, w * 0.88); x.fillRect(X + w * 0.14, Y + h * 0.53, w * 0.72, Math.max(1.5, 2.4 * u)); x.beginPath(); x.arc(X + w / 2, Y + h * 0.76, h * 0.062, 0, 7); x.fillStyle = cromoG(x, Y + h * 0.69, Y + h * 0.83); x.fill(); x.restore(); }
+  // ---- parales finos, techo de paño y retrovisor redondeado ----
+  const pT = W * (vertical ? 0.08 : 0.06), pB = W * 0.013, hh0 = H * (vertical ? 0.028 : 0.044), pano = x.createLinearGradient(0, 0, 0, H * 0.7); pano.addColorStop(0, '#4a3324'); pano.addColorStop(1, '#6b4a33');
+  if (!vertical) for (const s of [0, 1]) { const X = v => s ? W - v : v; x.fillStyle = pano; x.beginPath(); x.moveTo(X(0), 0); x.lineTo(X(pT), 0); x.lineTo(X(pB), topY(X(pB)) + 3); x.lineTo(X(0), topY(X(0)) + 3); x.closePath(); x.fill(); for (const [o, w, k] of [[0, 8, '#4d4039'], [0, 5, '#cfbfab'], [-1, 2, '#fff5e2']]) { x.strokeStyle = k; x.lineWidth = Math.max(1, w * u); x.beginPath(); x.moveTo(X(pT + o * u), 0); x.lineTo(X(pB + o * u), topY(X(pB))); x.stroke(); } }
+  x.fillStyle = pano; x.beginPath(); x.moveTo(0, 0); x.lineTo(W, 0); x.lineTo(W, hh0); x.quadraticCurveTo(W / 2, hh0 * 0.25, 0, hh0); x.closePath(); x.fill(); for (const [w, k] of [[8, '#4d4039'], [5, '#cfbfab'], [1.6, '#fff5e2']]) { x.strokeStyle = k; x.lineWidth = Math.max(1, w * u); x.beginPath(); x.moveTo(W, hh0); x.quadraticCurveTo(W / 2, hh0 * 0.25, 0, hh0); x.stroke(); }
+  x.fillStyle = cromoG(x, 0, my + mh * 0.3); x.fillRect(mx - mw * 0.02, 0, mw * 0.04, my + mh * 0.3); x.save(); x.shadowColor = 'rgba(20,10,5,.5)'; x.shadowBlur = 12 * u; x.shadowOffsetY = 4 * u; x.fillStyle = cromoG(x, my, my + mh); x.beginPath(); x.roundRect(mx - mw / 2, my, mw, mh, mh * 0.5); x.fill(); x.restore();
+  { const gm = x.createLinearGradient(0, my, 0, my + mh); gm.addColorStop(0, rgba(A.top.map(v => v * 235), 1)); gm.addColorStop(0.55, horCss(0.95)); gm.addColorStop(0.6, '#7d5238'); gm.addColorStop(1, '#3a241a'); x.save(); x.beginPath(); x.roundRect(mx - mw * 0.465, my + mh * 0.11, mw * 0.93, mh * 0.78, mh * 0.39); x.clip(); x.fillStyle = gm; x.fillRect(mx - mw / 2, my, mw, mh); x.globalAlpha = 0.14; x.fillStyle = '#fff'; x.beginPath(); x.moveTo(mx - mw * 0.2, my); x.lineTo(mx - mw * 0.05, my); x.lineTo(mx - mw * 0.22, my + mh); x.lineTo(mx - mw * 0.37, my + mh); x.fill(); x.restore(); }
+  // la penumbra de abajo y la sombra del volante
+  x.save(); x.globalCompositeOperation = 'source-atop'; { const g = x.createLinearGradient(0, dy + dh * 0.45, 0, H); g.addColorStop(0, 'rgba(16,8,6,0)'); g.addColorStop(1, 'rgba(16,8,6,.62)'); x.fillStyle = g; x.fillRect(0, dy, W, dh); }
+  x.shadowColor = 'rgba(12,5,2,.55)'; x.shadowBlur = 26 * u; x.shadowOffsetX = 20000; x.shadowOffsetY = 18 * u; x.translate(wx - 20000, wy); x.scale(1, 0.94); x.drawImage(ruta.wheel, -ruta.wheel.width / 2, -ruta.wheel.height / 2); x.restore();
+}
+// el volante clásico: aro marfil delgado con muescas, varillas y medio aro de cromo para el pito
+function rutaVolanteC(Lo, hor) {
+  const { R, u } = Lo, S = Math.ceil(R * 2 + 20), c = ruta.wheel || (ruta.wheel = document.createElement('canvas')); c.width = c.height = S; const x = c.getContext('2d'); x.translate(S / 2, S / 2); x.lineCap = 'round'; x.lineJoin = 'round';
+  const varilla = (x0, y0, x1, y1, w) => { for (const [k, l, o] of [['#4a3c36', 1, 0], ['#b7a797', 0.74, -0.06], ['#fff8e8', 0.26, -0.18]]) { x.strokeStyle = k; x.lineWidth = Math.max(1, w * l); x.beginPath(); x.moveTo(x0, y0 + o * w); x.lineTo(x1, y1 + o * w); x.stroke(); } };
+  for (const s of [-1, 1]) for (const o of [-0.075, 0, 0.075]) varilla(s * R * 0.14, R * (0.03 + o * 0.8), s * R * 0.93, R * (-0.03 + o), R * 0.032);
+  for (const o of [-0.06, 0.06]) varilla(R * o * 0.8, R * 0.18, R * o, R * 0.93, R * 0.032);
+  for (const [k, w, o] of [['#4a3c36', 0.040, 0], ['#b7a797', 0.030, -0.002], ['#fff8e8', 0.010, -0.006]]) { x.strokeStyle = k; x.lineWidth = Math.max(1, R * w); x.beginPath(); x.arc(0, R * (0.02 + o), R * 0.60, 0.03 * Math.PI, 0.97 * Math.PI); x.stroke(); }
+  x.fillStyle = cromoG(x, -R * 0.20, R * 0.26); x.beginPath(); x.arc(0, R * 0.03, R * 0.225, 0, 7); x.fill(); { const g = x.createRadialGradient(-R * 0.05, -R * 0.06, R * 0.02, 0, R * 0.03, R * 0.18); g.addColorStop(0, '#6fa39c'); g.addColorStop(1, '#234a4b'); x.fillStyle = g; x.beginPath(); x.arc(0, R * 0.03, R * 0.178, 0, 7); x.fill(); }
+  x.fillStyle = cromoG(x, -R * 0.08, R * 0.14); for (let i = 0; i < 5; i++) { const h = [0.045, 0.085, 0.125, 0.085, 0.045][i] * R; x.beginPath(); x.roundRect((i - 2) * R * 0.045 - R * 0.013, R * 0.03 - h / 2, R * 0.026, h, R * 0.013); x.fill(); }   // el emblema: cinco barras de sonido
+  const aro = (r0, r1, k) => { x.fillStyle = k; x.beginPath(); x.arc(0, 0, r1, 0, 6.2832); x.arc(0, 0, r0, 0, 6.2832, true); x.fill('evenodd'); }, g = x.createLinearGradient(0, -R, 0, R); g.addColorStop(0, '#f7e9cc'); g.addColorStop(0.5, '#e4d0a8'); g.addColorStop(1, '#a88a62'); aro(R * 0.905, R, '#6b5238'); aro(R * 0.913, R * 0.992, g);
+  x.fillStyle = '#dcc69c'; for (let i = 0; i < 84; i++) { const a = i / 84 * 6.2832; if (Math.abs(Math.sin(a)) < 0.12) continue; x.beginPath(); x.arc(Math.cos(a) * R * 0.912, Math.sin(a) * R * 0.912, R * 0.017, 0, 7); x.fill(); }
+  x.strokeStyle = 'rgba(92,64,38,.42)'; x.lineWidth = R * 0.02; x.beginPath(); x.arc(0, 0, R * 0.925, 0, 6.2832); x.stroke(); x.strokeStyle = 'rgba(255,253,244,.85)'; x.lineWidth = R * 0.014; x.beginPath(); x.arc(0, 0, R * 0.965, -2.75, -0.39); x.stroke(); x.strokeStyle = rgba(hor.map(v => Math.min(255, v * 255)), 0.8); x.lineWidth = Math.max(1, 2 * u); x.beginPath(); x.arc(0, 0, R * 0.985, -2.4, -0.74); x.stroke();
+}
 // las copas de los árboles, pintadas una vez: cuatro árboles distintos, cada uno en dos capas (atrás y adelante). Cada mata es redonda,
 // con el borde festoneado, luz arriba a la izquierda, sombra por debajo y manchas de hojas claras y oscuras. Se guarda la luz en grises.
 function rutaTreeAtlas() {
@@ -16235,7 +16481,7 @@ function rutaTrafico(dt, go, P) {
   rutaPetalos(dt, go);
 }
 // el gran momento del coro: cuando la canción se abre, pasa algo distinto en cada ambiente (tren, bandada, fuegos artificiales o lluvia de estrellas)
-const RUTA_MOM = { tarde: ['aves', 'mariposas'], girasol: ['mariposas', 'aves'], amanecer: ['mariposas', 'tren'], noche: ['fuegos'], aurora: ['estrellas'], luci: ['estrellas'], nublado: ['aves', 'tren'], mar: ['estrellas'], puente: ['estrellas'] };   // si hay dos, se turnan
+const RUTA_MOM = { tarde: ['aves', 'mariposas'], girasol: ['mariposas', 'aves'], amanecer: ['mariposas', 'tren'], noche: ['fuegos'], aurora: ['estrellas'], luci: ['estrellas'], nublado: ['aves', 'tren'], mar: ['estrellas'], puente: ['estrellas'], clasica: ['aves'] };   // si hay dos, se turnan
 function rutaMomento(dt, go, amb, asp) {
   const M = ruta.mom || (ruta.mom = { cool: 8, up: false, tr: null, av: null, fw: new Float32Array(16).fill(9), i: 0, left: 0, b: 0 }), db = dt * ruta.rt * go, up = (ruta.open ?? 0) > 0.72, dentro = ruta.ins > 0.3 || (ruta.zB > 0 && ruta.zA < 60), list = RUTA_MOM[amb] || ['tren'], R = Math.random;
   M.cool -= db; if (M.amb !== amb) { M.amb = amb; M.kind = list[0]; M.turn = 0; M.left = 0; M.tr = M.av = null; if (M.mar) M.mar.out = true; M.fw.fill(9); M.cool = Math.min(M.cool, 4); }
@@ -16364,7 +16610,7 @@ function drawRuta(dt) {
   ruta.spd = (ruta.spd || 1) + ((0.82 + 0.45 * Math.min(1, dynL * 1.2) + 0.14 * Math.max(0, (ruta.open ?? 0.5) - 0.5)) - (ruta.spd || 1)) * (1 - Math.pow(0.67, dt));
   const per = Math.max(0.3, Math.min(1, tempo.period || 0.5)), go = (ruta.go = (ruta.go || 0) + (((ruta.act = audible ? 2.5 : Math.max(0, (ruta.act || 0) - dt)) > 0 ? 1 : 0) - (ruta.go || 0)) * (1 - Math.pow(0.02, dt))), groove = (ruta.b = (ruta.b || 0) + dt * ruta.rt * go);
   const tun = ruta.tunW = rutaTunel(dt, go), curve = (ruta.cv ?? 1) * 0.0015 * Math.sin(ruta.b * Math.PI / 20) * Math.sin(ruta.b * Math.PI / 53);
-  ruta.dist += dt * ruta.rt * go * 14 * ruta.spd;
+  ruta.dist += dt * ruta.rt * go * 14 * ruta.spd * (AT.cla ? 0.5 + 0.5 * ruta.ins : 1);   // por el pueblo se va despacio: un farol por golpe
   // el de adelante frena con el bombo (resorte: se enciende de golpe y suelta) y se mece con la melodía
   if (pulse.on) { ruta.tailV += 9 + pulse.k * 10; ruta.beats++; ruta.rpmV += 2.2 + pulse.k * 2; ruta.pendV += ruta.pendDir * (0.7 + pulse.k * 0.8); ruta.pendDir = -ruta.pendDir; }
   ruta.tailV += (-ruta.tail * 60 - ruta.tailV * 9) * dt; ruta.tail = Math.max(0, ruta.tail + ruta.tailV * dt);
@@ -16414,7 +16660,7 @@ function drawRuta(dt) {
   // el vidrio en el túnel: deja de llover, pero las gotas que ya traía se quedan (casi quietas) y solo se van donde pasa la plumilla; al salir se moja otra vez
   { const in_ = ruta.ins > 0.5; ruta.wet = (ruta.wet ?? 1) + ((in_ ? 0.6 : 1) - (ruta.wet ?? 1)) * (1 - Math.pow(in_ ? 0.93 : 0.12, dt)); ruta.fan = (ruta.fan ?? 1) + ((in_ ? 0.06 : 1) - (ruta.fan ?? 1)) * (1 - Math.pow(in_ ? 0.72 : 0.12, dt)); ruta.dt_ = ((ruta.dt_ ?? time) + dt * musicGate * (1 - 0.88 * ruta.ins)) % 1000;
     gl.uniform1f(p.u.uWet, A.rain * ruta.wet); gl.uniform1f(p.u.uFan, ruta.fan); gl.uniform1f(p.u.uDT, ruta.dt_); } gl.uniform1f(p.u.uExpo, ruta.expo);
-  gl.uniform4fv(p.u['uOn[0]'], ruta.on); gl.uniform1f(p.u.uB, ruta.b % 4000); rutaTrees(gl, p.u, ruta.dist % 13440, curve, cw / ch, hz, AT.env[1], AT.sfl, AT.mar, AT.pte);
+  gl.uniform4fv(p.u['uOn[0]'], ruta.on); gl.uniform1f(p.u.uB, ruta.b % 4000); rutaTrees(gl, p.u, ruta.dist % 13440, curve, cw / ch, hz, AT.env[1], AT.sfl, AT.mar, AT.pte || AT.cla);
   if (!ruta.treeTex) { ruta.treeTex = gl.createTexture(); glUpload(ruta.treeTex, ruta.treeAtlas || rutaTreeAtlas()); }
   gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, ruta.treeTex); gl.uniform1i(p.u.uTreeTex, 6); gl.activeTexture(gl.TEXTURE0);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);
@@ -16426,10 +16672,10 @@ function drawRuta(dt) {
   // ---- la cabina (se vuelve a dibujar solo si cambia el tamaño, el ambiente o los colores) ----
   const [hh] = hexToHsl(rgbToHex(...mix(0.5).map(Math.round))), [ha, sa] = hexToHsl(rgbToHex(...RGB[1].map(Math.round)));
   const key = [W, H, amb, Math.round(hh / 8), Math.round(ha / 8), horT.map(v => Math.round(v * 12)).join('.')].join();
-  const acc = hexToRgb(hsl(ha, Math.max(72, sa), 70));
+  const acc = AT.cla ? [255, 192, 108] : hexToRgb(hsl(ha, Math.max(72, sa), 70));
   if (ruta.key !== key) { ruta.key = key; const T = (l, s = 13) => hsl(hh, s, Math.min(62, l * AT.cab));
     const tones = { deep: T(3.4), base: T(6.4), mid: T(9.4), lite: T(14.5), edge: T(25, 16), acc };
-    rutaWheel(Lo, tones, horT); rutaCabin(AT, Lo, tones, horT); }
+    if (AT.cla) { rutaVolanteC(Lo, horT); rutaCabinaC(AT, Lo, horT); } else { rutaWheel(Lo, tones, horT); rutaCabin(AT, Lo, tones, horT); } }
   ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   // el limpiaparabrisas (con lluvia): brazo con su bisagra y la plumilla, al compás
   if (A.rain > 0.02) { const an = wa0 + (wa1 - wa0) * (0.5 - 0.5 * Math.cos(wphi)), wl = Lo.wl, al = wl * 0.71, k = H / 1000;
@@ -16448,7 +16694,7 @@ function drawRuta(dt) {
     ctx.fillStyle = '#0b0c10'; ctx.beginPath(); ctx.arc(Lo.pivX, Lo.pivY, 19 * k, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(170,176,192,.35)'; ctx.lineWidth = 1.5 * k; ctx.stroke(); }
   if (ruta.mom && ruta.mom.mar) rutaMariposas(ruta.mom.mar, hz, curve, yv);
   if (AT.luci) rutaLuciernagas(dt, go, hz, curve, yv);
-  if (ruta.pet.length && ruta.ins < 0.5) { const pk_ = [rgba(A.pink.map(v => Math.min(255, v * 270)), 1), rgba(A.sun ? [255, 176, 92] : [255, 226, 236], 1), rgba(mix(0.4), 1)]; if (AT.env[0]) pk_.fill('#f6faff'); if (AT.mar) { pk_[0] = '#f3b9d2'; pk_[1] = '#ffe3ee'; } if (AT.env[1]) pk_.fill('#f0c68c'); if (AT.sfl) { pk_[0] = '#ffc21f'; pk_[1] = '#ffdf6e'; pk_[2] = '#f79a12'; } ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, yv); ctx.clip();
+  if (ruta.pet.length && ruta.ins < 0.5) { const pk_ = [rgba(A.pink.map(v => Math.min(255, v * 270)), 1), rgba(A.sun ? [255, 176, 92] : [255, 226, 236], 1), rgba(mix(0.4), 1)]; if (AT.env[0]) pk_.fill('#f6faff'); if (AT.mar) { pk_[0] = '#f3b9d2'; pk_[1] = '#ffe3ee'; } if (AT.cla) { pk_[0] = '#d8376f'; pk_[1] = '#f0729a'; pk_[2] = '#ffb27a'; } if (AT.env[1]) pk_.fill('#f0c68c'); if (AT.sfl) { pk_[0] = '#ffc21f'; pk_[1] = '#ffdf6e'; pk_[2] = '#f79a12'; } ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, yv); ctx.clip();
     for (const p of ruta.pet) { const k = 0.55 * H / p.z, X = W * (AT.mar ? (vertical ? 0.30 : 0.45) : 0.5) + (p.x + curve * p.z * p.z) * k, Y = H * (1 - hz) + (1.25 - p.y) * k, r = p.s * k; ctx.globalAlpha = Math.min(1, (36 - p.z) / 8) * 0.95; ctx.fillStyle = pk_[p.c * 3 | 0]; ctx.beginPath(); ctx.ellipse(X, Y, r, r * (0.35 + 0.3 * Math.abs(Math.cos(p.r))), p.r, 0, 6.2832); ctx.fill(); }
     ctx.restore(); }
   // (arriba la cabina es casi toda transparente: se copian solo el techo con el retrovisor, los parales y el tablero)
@@ -16470,7 +16716,7 @@ function drawRuta(dt) {
   { const fy0 = Math.max(0, Math.floor(dy - R * 0.25 - Lo.hb)), fh = H - fy0, f = ruta.fx || (ruta.fx = document.createElement('canvas'));
     const fk = GLX.lite && !recording ? 0.5 : 1, fw_ = Math.ceil(W * fk), fh_ = Math.ceil(fh * fk); if (f.width !== fw_ || f.height !== fh_) { f.width = fw_; f.height = fh_; }
     const fc = f.getContext('2d'); fc.setTransform(fw_ / W, 0, 0, fh_ / fh, 0, 0); fc.globalCompositeOperation = 'source-over'; fc.clearRect(0, 0, W, fh); fc.globalCompositeOperation = 'lighter';
-    const lampC = mix(0).map((c, i) => c * 0.5 * (1 - 0.7 * ruta.ins) + [255, 200, 120][i] * (0.5 + 0.35 * ruta.ins)), t = ruta.ins > 0.5 ? (ruta.dist / 7) % 1 : ((ruta.dist / 14) % 1 - 0.4) / 0.6, lamp = Math.max(A.lamp * (1 - ruta.ins), ruta.ins * 0.85) * musicGate;
+    const lampC = mix(0).map((c, i) => c * 0.5 * (1 - 0.7 * ruta.ins) + [255, 200, 120][i] * (0.5 + 0.35 * ruta.ins)), t = ruta.ins > 0.5 ? (ruta.dist / 7) % 1 : ((ruta.dist / (AT.cla ? 7 : 14)) % 1 - 0.4) / 0.6, lamp = Math.max(A.lamp * (1 - ruta.ins), ruta.ins * 0.85) * musicGate;
     if (t > 0 && lamp > 0.01) { const yb = dy - fy0 - dh * 0.15 + t * dh * 1.3, th = dh * 0.34, a = Math.sin(Math.PI * t) * lamp * 0.26;
       const g = fc.createLinearGradient(0, yb - th, W * 0.16, yb + th); g.addColorStop(0, rgba(lampC, 0)); g.addColorStop(0.5, rgba(lampC, a)); g.addColorStop(1, rgba(lampC, 0)); fc.fillStyle = g; fc.fillRect(0, 0, W, fh); }
     const rad = (X, Y, r, c, a) => { if (a < 0.01) return; const g = fc.createRadialGradient(X, Y, 0, X, Y, r); g.addColorStop(0, rgba(c, a)); g.addColorStop(1, rgba(c, 0)); fc.fillStyle = g; fc.fillRect(X - r, Y - r, r * 2, r * 2); };
@@ -16517,7 +16763,7 @@ function drawRuta(dt) {
     [[rx + rw * 0.1, ruta.vol], [rx + rw * 0.9, prog]].forEach(([kx, v]) => { const a = (-135 + 270 * v - 90) * Math.PI / 180, ky = ry + rh * 0.44, kr = rh * 0.185;
       ctx.strokeStyle = rgba(lightAcc, 0.95); ctx.lineWidth = Math.max(2, kr * 0.11); ctx.beginPath(); ctx.moveTo(kx + Math.cos(a) * kr * 0.22, ky + Math.sin(a) * kr * 0.22); ctx.lineTo(kx + Math.cos(a) * kr * 0.58, ky + Math.sin(a) * kr * 0.58); ctx.stroke(); }); }
   // ---- la portada cuelga del retrovisor (una foto instantánea) y se mece al compás ----
-  { const img = coverClean || coverAny, ps = vertical ? W * 0.2 : H * 0.15, len = H * (vertical ? 0.026 : 0.03), b = 1 - 0.3 * A.night, m = ps * 0.07;
+  { const img = coverClean || coverAny, ps = (vertical ? W * 0.2 : H * 0.15) * (AT.cla && !vertical ? 0.74 : 1), len = H * (vertical ? 0.026 : 0.03), b = 1 - 0.3 * A.night, m = ps * 0.07;
     ctx.save(); ctx.translate(Lo.mx, Lo.my + Lo.mh * 0.92); ctx.rotate(ruta.pend);
     ctx.strokeStyle = 'rgba(225,225,235,.75)'; ctx.lineWidth = Math.max(1.2, 1.6 * u); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, len + m); ctx.stroke();
     ctx.translate(0, len); ctx.rotate(ruta.pend * 0.35 + 0.03);
